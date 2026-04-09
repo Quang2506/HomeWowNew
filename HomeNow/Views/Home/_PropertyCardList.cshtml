@@ -1,0 +1,247 @@
+﻿@using System
+@using System.Linq
+@using System.Collections.Generic
+@using HomeNow.Resources
+@model IEnumerable<Core.Models.PropertyListItemViewModel>
+
+@{
+    Layout = null;
+}
+
+
+
+@foreach (var item in Model ?? Enumerable.Empty<Core.Models.PropertyListItemViewModel>())
+{
+    var tags = (item.InforTags ?? new List<string>())
+        .Select(t => (t ?? "").Trim())
+        .Where(t => t.Length > 0)
+        .ToList();
+
+    if (!tags.Any())
+    {
+        var rawInfor = item.InforProperty ?? "";
+        tags = rawInfor
+            .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .ToList();
+    }
+
+    var thumb = (item.ThumbnailUrl ?? "").Trim();
+    if (!string.IsNullOrEmpty(thumb) &&
+        !thumb.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+        !thumb.StartsWith("/"))
+    {
+        thumb = "/" + thumb;
+    }
+
+    var detailUrl = Url.Action("Detail", "Property", new { id = item.PropertyId });
+
+    var maxTagShow = 2;
+    var displayTags = tags.Take(maxTagShow).ToList();
+    var hiddenTagCount = Math.Max(0, tags.Count - displayTags.Count);
+
+    <div class="property-card property-card--hero">
+       <div class="property-card-media">
+           <a class="property-card-link property-card-link--image"
+              href="@detailUrl">
+               <img src="@(thumb.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? thumb : Url.Content("~" + thumb))"
+                    alt="@item.Title"
+                    loading="lazy"
+                    decoding="async" />
+           </a>
+
+           @if (item.IsVrAvailable)
+           {
+               <div class="property-vr-badge property-vr-badge--top" aria-label="360 view">
+                   <span>360</span>
+               </div>
+           }
+
+           <div class="property-card-fav js-fav-toggle @(item.IsFavorite ? "is-fav" : "")"
+                data-id="@item.PropertyId"
+                role="button"
+                tabindex="0"
+                aria-label="@HomeTexts.Favorite_Title">
+               <i class="fa-solid fa-heart fa-heart_card"></i>
+           </div>
+       </div>
+
+        <a class="property-card-link property-card-link--body"
+           href="@detailUrl">
+
+            <div class="property-card-body">
+                <div class="property-card-title">@item.Title</div>
+
+                <div class="property-card-price">
+                    @item.PriceShort
+                </div>
+
+                <div class="property-card-address">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>@item.Address</span>
+                </div>
+
+                @if (displayTags.Any())
+                {
+                    <div class="property-card-meta-inline">
+                        @for (int i = 0; i < displayTags.Count; i++)
+                        {
+                            if (i > 0)
+                            {
+                                <span class="property-card-meta-sep">•</span>
+                            }
+
+                            <span class="property-card-meta-item">@displayTags[i]</span>
+                        }
+
+                        @if (hiddenTagCount > 0)
+                        {
+                            <span class="property-card-meta-sep">•</span>
+                            <span class="property-card-meta-more-wrap">
+                                <span class="property-card-meta-more"
+                                      role="button"
+                                      tabindex="0"
+                                      aria-expanded="false">
+                                    +@hiddenTagCount
+                                </span>
+
+                                <span class="property-card-meta-tooltip">
+
+                                    <span class="property-card-meta-tooltip-close"
+                                          role="button"
+                                          tabindex="0"
+                                          aria-label="Close">
+                                        ×
+                                    </span>
+
+
+                                    <span class="property-card-meta-tooltip-inner">
+                                        @for (int i = 0; i < tags.Count; i++)
+                                        {
+                                            <span class="property-card-meta-tooltip-item">@tags[i]</span>
+                                            if (i < tags.Count - 1)
+                                            {
+                                                <span class="property-card-meta-tooltip-sep">•</span>
+                                            }
+                                        }
+                                    </span>
+                                </span>
+                            </span>
+                        }
+                    </div>
+                }
+
+                <div class="property-card-bottom">
+                    <span class="property-card-meta-item property-card-meta-item-area">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <span>@item.Area m²</span>
+                    </span>
+
+                    <div class="property-view-count" title="Lượt xem">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>@string.Format(HomeTexts.Property_ViewCount_Format, item.ViewCountText)</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+}
+
+<script>
+    (function () {
+        if (window.__propertyCardMetaMoreInit) return;
+        window.__propertyCardMetaMoreInit = true;
+
+        function isMobileMetaMode() {
+            return window.matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches;
+        }
+
+        function setCardOpenState(wrap, isOpen) {
+            if (!wrap) return;
+
+            var card = wrap.closest(".property-card");
+            var btn = wrap.querySelector(".property-card-meta-more");
+
+            if (isOpen) {
+                wrap.classList.add("is-open");
+                if (card) card.classList.add("is-meta-open");
+                if (btn) btn.setAttribute("aria-expanded", "true");
+            } else {
+                wrap.classList.remove("is-open");
+                if (card) card.classList.remove("is-meta-open");
+                if (btn) btn.setAttribute("aria-expanded", "false");
+            }
+        }
+
+        function closeAllMetaPopups() {
+            var opened = document.querySelectorAll(".property-card-meta-more-wrap.is-open");
+            for (var i = 0; i < opened.length; i++) {
+                setCardOpenState(opened[i], false);
+            }
+        }
+
+        document.addEventListener("click", function (e) {
+            var moreBtn = e.target.closest(".property-card-meta-more");
+            var closeBtn = e.target.closest(".property-card-meta-tooltip-close");
+            var tooltip = e.target.closest(".property-card-meta-tooltip");
+
+            if (closeBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var closeWrap = closeBtn.closest(".property-card-meta-more-wrap");
+                setCardOpenState(closeWrap, false);
+                return;
+            }
+
+            if (moreBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                if (!currentWrap) return;
+
+                if (isMobileMetaMode()) {
+                    var willOpen = !currentWrap.classList.contains("is-open");
+                    closeAllMetaPopups();
+                    setCardOpenState(currentWrap, willOpen);
+                }
+
+                return;
+            }
+
+            if (tooltip) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
+            closeAllMetaPopups();
+        }, true);
+
+        document.addEventListener("keydown", function (e) {
+            var moreBtn = e.target.closest(".property-card-meta-more");
+
+            if ((e.key === "Enter" || e.key === " ") && moreBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                if (!currentWrap) return;
+
+                var willOpen = !currentWrap.classList.contains("is-open");
+                closeAllMetaPopups();
+                setCardOpenState(currentWrap, willOpen);
+            }
+
+            if (e.key === "Escape") {
+                closeAllMetaPopups();
+            }
+        }, true);
+
+        window.addEventListener("resize", function () {
+            closeAllMetaPopups();
+        });
+    })();
+</script>

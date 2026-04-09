@@ -1,0 +1,399 @@
+﻿@model List<Core.ViewModels.PropertyListViewModel>
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Properties";
+    var getWardsUrl = Url.Action("GetWards", "Property", new { area = "Admin" });
+    var selectedWardId = (Request["wardId"] ?? "").Trim();
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Properties</h2>
+    </div>
+
+    <div>
+        <a class="btn-create" href="@Url.Action("Create", "Property", new { area = "Admin" })">
+            + Create Property
+        </a>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <input class="search-input"
+           name="q"
+           value="@Request["q"]"
+           placeholder="Search title or address..."
+           autocomplete="off" />
+
+    <div style="display:flex;width:50%">
+        <select name="cityId" class="filter-select">
+            <option value="">City</option>
+
+            @foreach (var c in ViewBag.CityList)
+            {
+                <option value="@c.Value" @(Request["cityId"] == c.Value ? "selected" : null)>@c.Text</option>
+            }
+        </select>
+
+        <select name="wardId" class="filter-select" data-selected="@selectedWardId">
+            <option value="">Ward</option>
+
+            @if (ViewBag.WardList != null)
+            {
+                foreach (var w in ViewBag.WardList)
+                {
+                    <option value="@w.Value" @(Request["wardId"] == w.Value ? "selected" : null)>@w.Text</option>
+                }
+            }
+        </select>
+
+        <select name="status" class="filter-select">
+            <option value="">Status</option>
+            <option value="draft" @(Request["status"] == "draft" ? "selected" : null)>Draft</option>
+            <option value="published" @(Request["status"] == "published" ? "selected" : null)>Published</option>
+            <option value="rented" @(Request["status"] == "rented" ? "selected" : null)>Rented</option>
+            <option value="sold" @(Request["status"] == "sold" ? "selected" : null)>Sold</option>
+            <option value="hidden" @(Request["status"] == "hidden" ? "selected" : null)>Hidden</option>
+        </select>
+
+        <select name="listingType" class="filter-select">
+            <option value="">Listing</option>
+            <option value="rent" @(Request["listingType"] == "rent" ? "selected" : null)>Rent</option>
+            <option value="sale" @(Request["listingType"] == "sale" ? "selected" : null)>Sale</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn-search">
+        Search
+    </button>
+</form>
+
+<table class="property-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cover</th>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Listing</th>
+            <th>Price</th>
+            <th>Phone</th>
+            <th>Created</th>
+            <th>VR</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr>
+                <td>@x.Id</td>
+
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(x.CoverImageUrl))
+                    {
+                        <img src="@FixUrl(x.CoverImageUrl)" class="cover-img" />
+                    }
+                </td>
+
+                <td class="title-cell">
+                    @x.Title
+                </td>
+
+                <td>@x.PropertyType</td>
+
+                <td>
+                    <span class="badge badge-listing">
+                        @x.ListingType
+                    </span>
+                </td>
+
+                <td>
+                    @String.Format("{0:N0}", x.Price)
+                </td>
+
+                <td>
+                    @if (x.OwnerId.HasValue)
+                    {
+                        <a class="owner-phone-link"
+                           href="@Url.Action("LandlordProperties", "User", new { area = "Admin", id = x.OwnerId.Value })">
+                            @(string.IsNullOrWhiteSpace(x.OwnerPhone) ? "(chưa có SĐT)" : x.OwnerPhone)
+                        </a>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+
+                <td>
+                    @x.CreatedDate
+                </td>
+
+                <td>
+                    @if (x.IsVrAvailable)
+                    {
+                        <a class="btn-vr"
+                           href="@Url.Action("Index", "VrScene", new { area = "Admin", propertyId = x.Id })">
+                            VR Scenes
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="badge badge-no">
+                            No
+                        </span>
+                    }
+                </td>
+
+                <td>
+                    <span class="badge badge-status">
+                        @x.Status
+                    </span>
+                </td>
+
+                <td>
+                    <div class="actions">
+                        <a class="btn-edit"
+                           href="@Url.Action("Edit", "Property", new { area = "Admin", id = x.Id })">
+                            Edit
+                        </a>
+
+                        @using (Html.BeginForm("Delete", "Property",
+                            new { area = "Admin", id = x.Id },
+                            FormMethod.Post,
+                            new { style = "display:inline;" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn-delete"
+                                    onclick="return confirm('Delete this property?');">
+                                Delete
+                            </button>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: black;
+    }
+
+    .page-subtitle {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .toolbar {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        color: black;
+    }
+
+    .search-input {
+        width: 28%;
+        padding: 7px;
+        border-radius: 4px;
+        border: none;
+        border-bottom: 1px solid #eee;
+    }
+
+    .filter-select {
+        padding: 7px;
+        border-radius: 4px;
+        color: black;
+        border-bottom: 1px solid #eee;
+    }
+
+    .btn-search {
+        padding: 7px 14px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 4px;
+    }
+
+    .btn-create {
+        background: #16a34a;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .property-table {
+        color: black;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .property-table th {
+            text-align: left;
+            padding: 5px;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .property-table td {
+            padding: 2px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .property-table tr:hover {
+            background: #f9fafb;
+        }
+
+    .cover-img {
+        width: 70px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    .title-cell {
+        font-weight: 600;
+        width: 35%;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        color: brown;
+    }
+
+    .badge-listing {
+        background: fixed;
+    }
+
+    .badge-vr {
+        color: brown;
+        background: #bbf7d0;
+    }
+
+    .badge-no {
+        background: #f3f4f6;
+    }
+
+    .badge-status {
+        color: brown;
+        background: #fef9c3;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        border: none;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+    }
+
+    .btn-vr {
+        background: #0ea5e9;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .owner-phone-link {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .owner-phone-link:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
+<script>
+    $(document).ready(function () {
+        var $city = $("select[name=cityId]");
+        var $ward = $("select[name=wardId]");
+        var selectedWard = ($ward.attr("data-selected") || "").trim();
+
+        function loadWards(cityId) {
+            if (!cityId) {
+                $ward.html("<option value=''>Ward</option>");
+                return;
+            }
+
+            $.get('@getWardsUrl', { cityId: cityId }, function (data) {
+                var html = "<option value=''>Ward</option>";
+
+                data.forEach(function (x) {
+                    var selected = String(x.Value) === String(selectedWard) ? " selected='selected'" : "";
+                    html += "<option value='" + x.Value + "'" + selected + ">" + x.Text + "</option>";
+                });
+
+                $ward.html(html);
+            });
+        }
+
+        $city.change(function () {
+            selectedWard = "";
+            loadWards($(this).val());
+        });
+
+        if ($city.val()) {
+            loadWards($city.val());
+        }
+    });
+</script>

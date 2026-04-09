@@ -1,0 +1,463 @@
+@model List<Core.Models.VrScene>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">
+        @TempData["ok"]
+    </div>
+}
+
+@if (TempData["pipelineError"] != null)
+{
+    <div class="alert-error">
+        @TempData["pipelineError"]
+    </div>
+}
+
+@if (TempData["pipelineLines"] != null)
+{
+    <div class="pipeline-log">
+        <pre>@TempData["pipelineLines"]</pre>
+    </div>
+}
+
+<style>
+    :root {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --primary: #2563eb;
+        --primary-700: #1d4ed8;
+        --success: #16a34a;
+        --success-700: #15803d;
+        --danger: #dc2626;
+        --danger-700: #b91c1c;
+        --dark-btn: #111827;
+        --dark-btn-hover: #0b1220;
+    }
+
+    .alert-success {
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #065f46;
+        font-weight: 600;
+    }
+
+    .alert-error {
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-weight: 600;
+    }
+
+    .pipeline-log {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        color: #e2e8f0;
+        overflow: auto;
+    }
+
+        .pipeline-log pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+    @@media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0b0f1a;
+            --card: #101826;
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --border: #1f2937;
+            --primary: #3b82f6;
+            --primary-700: #2563eb;
+            --success: #22c55e;
+            --success-700: #16a34a;
+            --danger: #ef4444;
+            --danger-700: #dc2626;
+            --dark-btn: #e5e7eb;
+            --dark-btn-hover: #ffffff;
+        }
+    }
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 8px 0 16px;
+        flex-wrap: wrap;
+    }
+
+        .page-header h2 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-create,
+    .btn-multires {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        color: #fff !important;
+        text-decoration: none;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: background .18s ease, transform .06s ease, box-shadow .18s ease;
+    }
+
+    .btn-create {
+        background: var(--primary);
+        box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 2px 10px rgba(37,99,235,.18);
+    }
+
+        .btn-create:hover {
+            background: var(--primary-700);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 2px rgba(0,0,0,.06), 0 8px 20px rgba(37,99,235,.22);
+        }
+
+    .btn-multires {
+        background: var(--dark-btn);
+        box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 2px 10px rgba(17,24,39,.14);
+    }
+
+        .btn-multires:hover {
+            background: var(--dark-btn-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-create:active,
+        .btn-multires:active {
+            transform: translateY(0);
+        }
+
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead th {
+            background: color-mix(in srgb, var(--card) 90%, var(--border) 10%);
+            color: var(--muted);
+            font-size: 12.5px;
+            letter-spacing: .02em;
+            font-weight: 700;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .table tbody td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr {
+            transition: background .16s ease;
+        }
+
+            .table tbody tr:hover {
+                background: color-mix(in srgb, var(--card) 94%, var(--border) 6%);
+            }
+
+        .table td img {
+            display: block;
+            width: 120px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0,0,0,.05);
+        }
+
+        .table td:last-child {
+            white-space: nowrap;
+        }
+
+            .table td:last-child a,
+            .table td:last-child button {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 12px;
+                margin-right: 8px;
+                font-weight: 600;
+                font-size: 13px;
+                background: #fff0;
+                color: var(--text);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                text-decoration: none;
+                cursor: pointer;
+                transition: background .16s ease, border-color .16s ease, transform .06s ease;
+            }
+
+                .table td:last-child a:hover,
+                .table td:last-child button:hover {
+                    background: color-mix(in srgb, var(--card) 90%, var(--border) 10%);
+                    transform: translateY(-1px);
+                }
+
+            .table td:last-child form button {
+                background: color-mix(in srgb, var(--danger) 5%, transparent);
+                border-color: color-mix(in srgb, var(--danger) 20%, var(--border) 80%);
+                color: color-mix(in srgb, var(--danger-700) 70%, var(--danger) 30%);
+            }
+
+                .table td:last-child form button:hover {
+                    background: color-mix(in srgb, var(--danger) 10%, transparent);
+                    border-color: color-mix(in srgb, var(--danger) 35%, var(--border) 65%);
+                }
+
+            .table td:last-child a[href*="/Edit"] {
+                background: color-mix(in srgb, var(--primary) 6%, transparent);
+                border-color: color-mix(in srgb, var(--primary) 25%, var(--border) 75%);
+                color: var(--primary-700);
+            }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card) 80%, var(--border) 20%);
+        color: var(--text);
+    }
+
+        .badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+    .badge--success {
+        background: color-mix(in srgb, var(--success) 8%, transparent);
+        border-color: color-mix(in srgb, var(--success) 30%, var(--border) 70%);
+        color: var(--success-700);
+    }
+
+    .badge--multires {
+        background: color-mix(in srgb, var(--primary) 10%, transparent);
+        border-color: color-mix(in srgb, var(--primary) 30%, var(--border) 70%);
+        color: var(--primary-700);
+    }
+
+    .badge--eq {
+        background: rgba(255,255,255,.04);
+        border-color: var(--border);
+        color: var(--muted);
+    }
+
+    .actions_Hport .btn-primary {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        padding: 6px 10px;
+        border-radius: 8px;
+        color: #fff !important;
+        text-decoration: none;
+    }
+
+        .actions_Hport .btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+    .scene-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .scene-key {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    @@media (max-width: 640px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-create,
+        .btn-multires {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table th:nth-child(2),
+        .table td:nth-child(2) {
+            display: none;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h2>VR Scenes</h2>
+
+    <div class="header-actions">
+        <a class="btn-create"
+           href="@Url.Action("Create", "VrScene", new { area = "Admin", propertyId = ViewBag.PropertyId })">
+            + Add VR Scene
+        </a>
+
+        <a class="btn-multires"
+           href="@Url.Action("Run", "VrAutoPipeline", new { area = "Admin", propertyId = ViewBag.PropertyId })">
+            Generate Multires
+        </a>
+    </div>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Scene</th>
+            <th>Preview</th>
+            <th>Default</th>
+            <th>Mode</th>
+            <th>Hotspots</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            var mode = string.IsNullOrWhiteSpace(s.PanoType) ? "equirectangular" : s.PanoType.ToLower();
+
+            <tr>
+                <td>
+                    <div class="scene-meta">
+                        <strong>@s.Title</strong>
+                        <span class="scene-key">@s.SceneKey</span>
+                    </div>
+                </td>
+
+                <td>
+                    <img src="@FixUrl(s.PanoramaUrl)" alt="Preview of @s.Title" />
+                </td>
+
+                <td>
+                    @if (s.IsDefault)
+                    {
+                        <span class="badge badge--success">Default</span>
+                    }
+                </td>
+
+                <td>
+                    @if (mode == "multires")
+                    {
+                        <span class="badge badge--multires">multires</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge--eq">equirectangular</span>
+                    }
+                </td>
+
+                <td class="actions_Hport">
+                    <a class="btn btn-primary btn-sm"
+                       href="@Url.Action("Index", "VrHotspot", new { area = "Admin", sceneId = s.Id })">
+                        Edit/Create
+                    </a>
+                </td>
+
+                <td class="actions">
+                    <a href="@Url.Action("Edit", "VrScene", new { area = "Admin", id = s.Id })">Edit</a>
+
+                    @using (Html.BeginForm(
+                        "Delete",
+                        "VrScene",
+                        new { area = "Admin" },
+                        FormMethod.Post,
+                        new { style = "display:inline" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@s.Id" />
+                        <input type="hidden" name="propertyId" value="@ViewBag.PropertyId" />
+                        <button type="submit">Delete</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

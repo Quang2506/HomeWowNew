@@ -1,0 +1,961 @@
+﻿@model HomeNow.ViewModels.VrViewModel
+@using System.Globalization
+@using System.Linq
+@using System.Web
+@using System.Collections.Generic
+@using System.IO
+@using System.Web.Script.Serialization
+
+@functions{
+    public class MultiresJsonConfig
+    {
+        public string type { get; set; }
+        public double hfov { get; set; }
+        public MultiresJsonInner multiRes { get; set; }
+    }
+
+    public class MultiresJsonInner
+    {
+        public string shtHash { get; set; }
+        public string equirectangularThumbnail { get; set; }
+        public string missingTiles { get; set; }
+        public string path { get; set; }
+        public string fallbackPath { get; set; }
+        public string extension { get; set; }
+        public int tileResolution { get; set; }
+        public int maxLevel { get; set; }
+        public int cubeResolution { get; set; }
+    }
+
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p)) return "";
+
+        if (p.StartsWith("http://") || p.StartsWith("https://"))
+            return p;
+
+        if (p.StartsWith("~/")) return Url.Content(p);
+
+        if (p.StartsWith("/")) return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public string Js(string s)
+    {
+        return HttpUtility.JavaScriptStringEncode(s ?? "");
+    }
+
+    public string GetMultiresBasePath(Core.Models.VrScene s)
+    {
+        return FixUrl("/Assets/VrTiles/" + s.PropertyId + "/" + s.SceneKey);
+    }
+
+    public MultiresJsonConfig ReadMultiresConfig(Core.Models.VrScene s)
+    {
+        try
+        {
+            var virtualPath = "~/Assets/VrTiles/" + s.PropertyId + "/" + s.SceneKey + "/config.json";
+            var physicalPath = Server.MapPath(virtualPath);
+
+            if (string.IsNullOrWhiteSpace(physicalPath) || !File.Exists(physicalPath))
+                return null;
+
+            var json = File.ReadAllText(physicalPath);
+            var serializer = new JavaScriptSerializer();
+            return serializer.Deserialize<MultiresJsonConfig>(json);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public string NormalizeLangCode(string lang)
+    {
+        lang = (lang ?? "").Trim();
+
+        if (string.IsNullOrWhiteSpace(lang))
+            return "vi";
+
+        lang = lang.ToLowerInvariant();
+
+        if (lang == "vi" || lang == "vi-vn")
+            return "vi";
+
+        if (lang == "en" || lang == "en-us")
+            return "en";
+
+        if (lang == "zh" || lang == "zh-cn")
+            return "zh-CN";
+
+        return "vi";
+    }
+
+    public string GetSceneDisplayTitle(Core.Models.VrScene s, string rawLang)
+    {
+        var lang = NormalizeLangCode(rawLang);
+
+        if (s == null)
+            return "";
+
+        if (s.Translations != null && s.Translations.Any())
+        {
+            var exact = s.Translations.FirstOrDefault(t => t.LangCode == lang);
+            if (exact != null && !string.IsNullOrWhiteSpace(exact.Title))
+                return exact.Title;
+
+            if (lang == "vi")
+            {
+                var vi = s.Translations.FirstOrDefault(t => t.LangCode == "vi");
+                if (vi != null && !string.IsNullOrWhiteSpace(vi.Title))
+                    return vi.Title;
+            }
+
+            if (lang == "en")
+            {
+                var en = s.Translations.FirstOrDefault(t => t.LangCode == "en");
+                if (en != null && !string.IsNullOrWhiteSpace(en.Title))
+                    return en.Title;
+            }
+
+            if (lang == "zh-CN")
+            {
+                var zh = s.Translations.FirstOrDefault(t => t.LangCode == "zh-CN");
+                if (zh != null && !string.IsNullOrWhiteSpace(zh.Title))
+                    return zh.Title;
+            }
+        }
+
+        return s.Title ?? s.SceneKey;
+    }
+}
+
+@{
+    Layout = null;
+
+    var sceneList = Model.Scenes?.ToList() ?? new List<Core.Models.VrScene>();
+
+    if (!sceneList.Any())
+    {
+        <text>No VR scenes</text>;
+        return;
+    }
+
+    var firstScene = sceneList.FirstOrDefault(s => s.IsDefault)?.SceneKey ?? sceneList.First().SceneKey;
+    var rawLang = Model.Lang ?? "vi";
+    var lang = NormalizeLangCode(rawLang);
+    var CI = CultureInfo.InvariantCulture;
+
+    var validSceneKeys = new HashSet<string>(
+        sceneList
+            .Where(x => !string.IsNullOrWhiteSpace(x.SceneKey))
+            .Select(x => x.SceneKey),
+        System.StringComparer.OrdinalIgnoreCase
+    );
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>VR Viewer</title>
+
+    <link rel="stylesheet" href="@FixUrl("~/Content/pannellum/pannellum.css")" />
+    <script src="@FixUrl("~/Content/pannellum/pannellum.js")"></script>
+
+    <script src="@FixUrl("~/Scripts/Vr/vr-floor.js")"></script>
+    <script src="@FixUrl("~/Scripts/Vr/vr-autotour.js")"></script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #05070a;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        #vr {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #05070a;
+        }
+
+        .pnlm-container {
+            background: #05070a !important;
+        }
+
+        .pnlm-load-box,
+        .pnlm-loading {
+            display: none !important;
+        }
+
+        .vr-close {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            right: max(16px, env(safe-area-inset-right));
+            width: 46px;
+            height: 46px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            text-decoration: none;
+            color: rgba(255,255,255,.94);
+            font-size: 22px;
+            background: rgba(17,20,26,.78);
+            border: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 6px 18px rgba(0,0,0,.16);
+            transition: .16s ease;
+        }
+
+            .vr-close:hover {
+                background: rgba(25,30,38,.92);
+                transform: translateY(-1px);
+            }
+
+        #autoTourBtn {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            left: max(16px, env(safe-area-inset-left));
+            z-index: 9999;
+            border: 0;
+            outline: 0;
+            cursor: pointer;
+            border-radius: 16px;
+            padding: 11px 15px;
+            color: #fff;
+            font-weight: 700;
+            background: rgba(17,20,26,.78);
+            border: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 6px 18px rgba(0,0,0,.16);
+            transition: .16s ease;
+        }
+
+            #autoTourBtn:hover {
+                transform: translateY(-1px);
+                background: rgba(25,30,38,.92);
+            }
+
+        #debugBadge {
+            position: fixed;
+            top: max(16px, env(safe-area-inset-top));
+            left: 138px;
+            z-index: 9999;
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            color: rgba(255,255,255,.88);
+            background: rgba(17,20,26,.76);
+            border: 1px solid rgba(255,255,255,.07);
+            box-shadow: 0 6px 18px rgba(0,0,0,.14);
+        }
+
+        #sceneBar {
+            position: fixed;
+            left: max(16px, env(safe-area-inset-left));
+            bottom: max(16px, env(safe-area-inset-bottom));
+            z-index: 9999;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: calc(100vw - 32px);
+            padding: 8px;
+            border-radius: 18px;
+            background: rgba(17,20,26,.76);
+            border: 1px solid rgba(255,255,255,.06);
+            box-shadow: 0 8px 20px rgba(0,0,0,.16);
+        }
+
+        .scene-chip {
+            padding: 9px 13px;
+            color: rgba(255,255,255,.90);
+            cursor: pointer;
+            border-radius: 999px;
+            font-size: 13px;
+            user-select: none;
+            background: rgba(255,255,255,.05);
+            transition: .14s ease;
+            border: 1px solid rgba(255,255,255,.06);
+            font-weight: 700;
+        }
+
+            .scene-chip:hover {
+                background: rgba(255,255,255,.11);
+            }
+
+            .scene-chip.active {
+                background: rgba(255,255,255,.96);
+                color: #111827;
+                border-color: transparent;
+            }
+
+            .scene-chip.busy {
+                opacity: .55;
+                pointer-events: none;
+            }
+
+        .vr-loading {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            background: rgba(0,0,0,0);
+            color: transparent;
+            font-size: 0;
+            transition: opacity .12s ease;
+        }
+
+            .vr-loading.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+        .pnlm-hotspot-base.nav-hotspot {
+            width: 52px !important;
+            height: 52px !important;
+            margin-left: -26px !important;
+            margin-top: -26px !important;
+            overflow: visible !important;
+            cursor: pointer !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            z-index: 30 !important;
+        }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-wrap,
+            .pnlm-hotspot-base.nav-hotspot .ripple-core,
+            .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                pointer-events: none !important;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-wrap {
+                position: absolute;
+                inset: 0;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-core {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 14px !important;
+                height: 14px !important;
+                margin-left: -7px !important;
+                margin-top: -7px !important;
+                border-radius: 50%;
+                background: #00e5ff !important;
+                box-shadow: 0 0 0 4px rgba(0,229,255,.25), 0 0 20px rgba(0,229,255,.62) !important;
+                z-index: 2;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 34px !important;
+                height: 34px !important;
+                margin-left: -17px !important;
+                margin-top: -17px !important;
+                border-radius: 50%;
+                border: 3px solid rgba(0,229,255,.78) !important;
+                background: rgba(0,229,255,.10) !important;
+                z-index: 1;
+                animation: rippleWave 2.2s ease-out infinite;
+            }
+
+        @@keyframes rippleWave {
+            0% {
+                transform: scale(.78);
+                opacity: .22;
+            }
+
+            60% {
+                transform: scale(1.18);
+                opacity: .08;
+            }
+
+            100% {
+                transform: scale(1.34);
+                opacity: 0;
+            }
+        }
+
+        @@media (max-width: 1024px) {
+            .pnlm-hotspot-base.nav-hotspot {
+                width: 28px !important;
+                height: 28px !important;
+                margin-left: -14px !important;
+                margin-top: -14px !important;
+            }
+
+                .pnlm-hotspot-base.nav-hotspot .ripple-core {
+                    width: 8px !important;
+                    height: 8px !important;
+                    margin-left: -4px !important;
+                    margin-top: -4px !important;
+                }
+
+                .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                    width: 18px !important;
+                    height: 18px !important;
+                    margin-left: -9px !important;
+                    margin-top: -9px !important;
+                    border-width: 2px !important;
+                }
+        }
+
+        @@media (max-width: 768px) {
+            #autoTourBtn {
+                top: max(12px, env(safe-area-inset-top));
+                left: max(12px, env(safe-area-inset-left));
+                padding: 9px 12px;
+                font-size: 13px;
+            }
+
+            #debugBadge {
+                top: calc(max(12px, env(safe-area-inset-top)) + 50px);
+                left: max(12px, env(safe-area-inset-left));
+                font-size: 11px;
+                padding: 7px 10px;
+            }
+
+            .vr-close {
+                top: max(12px, env(safe-area-inset-top));
+                right: max(12px, env(safe-area-inset-right));
+                width: 44px;
+                height: 44px;
+            }
+
+            #sceneBar {
+                left: max(12px, env(safe-area-inset-left));
+                right: max(12px, env(safe-area-inset-right));
+                bottom: max(12px, env(safe-area-inset-bottom));
+                max-width: none;
+            }
+
+            .scene-chip {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot {
+                width: 22px !important;
+                height: 22px !important;
+                margin-left: -11px !important;
+                margin-top: -11px !important;
+            }
+
+                .pnlm-hotspot-base.nav-hotspot .ripple-core {
+                    width: 6px !important;
+                    height: 6px !important;
+                    margin-left: -3px !important;
+                    margin-top: -3px !important;
+                }
+
+                .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                    width: 14px !important;
+                    height: 14px !important;
+                    margin-left: -7px !important;
+                    margin-top: -7px !important;
+                    border-width: 2px !important;
+                }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingMask" class="vr-loading"></div>
+
+    <a class="vr-close"
+       href="@Url.Action("Detail", "Property", new { id = ViewBag.PropertyId })">✕</a>
+
+    <button id="autoTourBtn" type="button">Auto Tour</button>
+    <div id="debugBadge">Scene: - | Hotspots: 0 | Mode: -</div>
+
+    <div id="vr"></div>
+
+    <div id="sceneBar">
+        @foreach (var s in sceneList)
+        {
+            var title = GetSceneDisplayTitle(s, rawLang);
+            <div class="scene-chip" data-scene="@s.SceneKey">@title</div>
+        }
+    </div>
+
+    <script>
+        var viewer = null;
+        var sceneCache = {};
+        var isMobile = window.matchMedia("(max-width: 768px)").matches;
+        var isTablet = window.matchMedia("(max-width: 1024px)").matches && !isMobile;
+        var loadingTimer = null;
+        var isSwitchingScene = false;
+        var hotspotDiveTimer = null;
+
+        function showLoading() {
+            var loading = document.getElementById("loadingMask");
+            if (!loading) return;
+
+            loading.classList.remove("hidden");
+
+            if (loadingTimer) {
+                clearTimeout(loadingTimer);
+            }
+        }
+
+        function hideLoading(delay) {
+            var loading = document.getElementById("loadingMask");
+            if (!loading) return;
+
+            if (loadingTimer) {
+                clearTimeout(loadingTimer);
+            }
+
+            loadingTimer = setTimeout(function () {
+                loading.classList.add("hidden");
+            }, typeof delay === "number" ? delay : 80);
+        }
+
+        function updateSceneBar(sceneKey) {
+            document.querySelectorAll(".scene-chip").forEach(function (el) {
+                el.classList.toggle("active", el.dataset.scene === sceneKey);
+            });
+        }
+
+        function setSceneBarBusy(isBusy) {
+            document.querySelectorAll(".scene-chip").forEach(function (el) {
+                el.classList.toggle("busy", isBusy);
+            });
+        }
+
+        function updateDebug(sceneKey) {
+            var badge = document.getElementById("debugBadge");
+            if (!badge) return;
+
+            var count = 0;
+            var mode = "-";
+
+            if (config.scenes[sceneKey]) {
+                mode = config.scenes[sceneKey]._mode || config.scenes[sceneKey].type || "-";
+                if (config.scenes[sceneKey].hotSpots) {
+                    count = config.scenes[sceneKey].hotSpots.length;
+                }
+            }
+
+            badge.innerText = "Scene: " + sceneKey + " | Hotspots: " + count + " | Mode: " + mode;
+        }
+
+        function createNavHotspot(hotSpotDiv, args) {
+            if (!hotSpotDiv) return;
+
+            hotSpotDiv.classList.add("nav-hotspot");
+            hotSpotDiv.setAttribute("title", args && args.label ? args.label : "Go");
+
+            while (hotSpotDiv.firstChild) {
+                hotSpotDiv.removeChild(hotSpotDiv.firstChild);
+            }
+
+            var wrap = document.createElement("div");
+            wrap.className = "ripple-wrap";
+
+            var ring = document.createElement("div");
+            ring.className = "ripple-ring";
+            wrap.appendChild(ring);
+
+            var core = document.createElement("div");
+            core.className = "ripple-core";
+            wrap.appendChild(core);
+
+            hotSpotDiv.appendChild(wrap);
+        }
+
+        function getTourApi() {
+            if (window.VrAutoTour) return window.VrAutoTour;
+            if (window.VrTour) return window.VrTour;
+            return null;
+        }
+
+        function stopAutoTourSafe() {
+            try {
+                var api = getTourApi();
+                if (api && typeof api.stop === "function") {
+                    api.stop();
+                }
+            } catch (e) { }
+        }
+
+        function getResponsiveHfov(baseHfov) {
+            var v = typeof baseHfov === "number" ? baseHfov : 100;
+
+            if (isMobile) return Math.min(v, 56);
+            if (isTablet) return Math.min(v, 72);
+            return v;
+        }
+
+        function getResponsiveMinHfov() {
+            if (isMobile) return 34;
+            if (isTablet) return 40;
+            return 58;
+        }
+
+        function getResponsiveMaxHfov() {
+            if (isMobile) return 72;
+            if (isTablet) return 88;
+            return 118;
+        }
+
+        function normalizeResponsiveSceneConfig() {
+            Object.keys(config.scenes).forEach(function (key) {
+                var sc = config.scenes[key];
+                if (!sc) return;
+
+                sc._desktopHfov = typeof sc.hfov === "number" ? sc.hfov : 100;
+                sc.hfov = getResponsiveHfov(sc._desktopHfov);
+                sc.minHfov = getResponsiveMinHfov();
+                sc.maxHfov = getResponsiveMaxHfov();
+            });
+        }
+
+        function animateDiveToHotspot(args, callback) {
+            if (!viewer || !args) {
+                if (typeof callback === "function") callback();
+                return;
+            }
+
+            if (hotspotDiveTimer) {
+                clearTimeout(hotspotDiveTimer);
+                hotspotDiveTimer = null;
+            }
+
+            try {
+                var currentHfov = (viewer.getHfov && typeof viewer.getHfov === "function")
+                    ? viewer.getHfov()
+                    : getResponsiveHfov(100);
+
+                var diveHfov = Math.max(
+                    currentHfov - (isMobile ? 5 : 8),
+                    isMobile ? 36 : (isTablet ? 42 : 48)
+                );
+
+                if (typeof viewer.lookAt === "function") {
+                    viewer.lookAt(
+                        typeof args.sourcePitch === "number" ? args.sourcePitch : 0,
+                        typeof args.sourceYaw === "number" ? args.sourceYaw : 0,
+                        diveHfov,
+                        460
+                    );
+                }
+            } catch (e) { }
+
+            hotspotDiveTimer = setTimeout(function () {
+                if (typeof callback === "function") callback();
+            }, 300);
+        }
+
+        function hotspotNavigate(e, args) {
+            if (!args || !args.sceneId) return;
+
+            if (e) {
+                if (typeof e.preventDefault === "function") e.preventDefault();
+                if (typeof e.stopPropagation === "function") e.stopPropagation();
+            }
+
+            animateDiveToHotspot(args, function () {
+                switchSceneSafe(
+                    args.sceneId,
+                    args.targetPitch,
+                    args.targetYaw,
+                    null,
+                    true
+                );
+            });
+        }
+
+        var config = {
+            "default": {
+                "firstScene": "@Js(firstScene)",
+                "autoLoad": true,
+                "sceneFadeDuration": 320,
+                "backgroundColor": null,
+                "hfov": isMobile ? 56 : (isTablet ? 72 : 100),
+                "maxHfov": isMobile ? 72 : (isTablet ? 88 : 118),
+                "minHfov": isMobile ? 34 : (isTablet ? 40 : 58),
+                "showControls": false,
+                "mouseZoom": true,
+                "draggable": true
+            },
+            "scenes": {
+@for (int i = 0; i < sceneList.Count; i++)
+{
+    var s = sceneList[i];
+    var hs = (s.Hotspots ?? new List<Core.Models.VrHotspot>())
+        .Where(x =>
+            !string.IsNullOrWhiteSpace(x.TargetSceneKey) &&
+            validSceneKeys.Contains(x.TargetSceneKey))
+        .ToList();
+
+    var isMultires = ((s.PanoType ?? "").ToLower() == "multires");
+
+    if (isMultires)
+    {
+        var basePath = GetMultiresBasePath(s);
+        var mcfg = ReadMultiresConfig(s);
+
+        var mrPathValue = (mcfg != null && mcfg.multiRes != null && !string.IsNullOrWhiteSpace(mcfg.multiRes.path))
+            ? mcfg.multiRes.path
+            : (s.MrPath ?? "/%l/%s%y_%x");
+
+        var mrFallbackPath = (mcfg != null && mcfg.multiRes != null && !string.IsNullOrWhiteSpace(mcfg.multiRes.fallbackPath))
+            ? mcfg.multiRes.fallbackPath
+            : (s.MrFallbackPath ?? "/fallback/%s");
+
+        var mrExtension = (mcfg != null && mcfg.multiRes != null && !string.IsNullOrWhiteSpace(mcfg.multiRes.extension))
+            ? mcfg.multiRes.extension
+            : (s.MrExtension ?? "png");
+
+        var mrTileResolution = (mcfg != null && mcfg.multiRes != null && mcfg.multiRes.tileResolution > 0)
+            ? mcfg.multiRes.tileResolution
+            : s.TileResolution;
+
+        var mrMaxLevel = (mcfg != null && mcfg.multiRes != null && mcfg.multiRes.maxLevel > 0)
+            ? mcfg.multiRes.maxLevel
+            : s.MaxLevel;
+
+        var mrCubeResolution = (mcfg != null && mcfg.multiRes != null && mcfg.multiRes.cubeResolution > 0)
+            ? mcfg.multiRes.cubeResolution
+            : s.CubeResolution;
+
+        var mrShtHash = (mcfg != null && mcfg.multiRes != null && !string.IsNullOrWhiteSpace(mcfg.multiRes.shtHash))
+            ? mcfg.multiRes.shtHash
+            : null;
+
+        var mrEquirectThumb = (mcfg != null && mcfg.multiRes != null && !string.IsNullOrWhiteSpace(mcfg.multiRes.equirectangularThumbnail))
+            ? mcfg.multiRes.equirectangularThumbnail
+            : null;
+
+@: "@Js(s.SceneKey)": {
+@:   "_mode": "multires",
+@:   "type": "multires",
+@:   "multiRes": {
+@:       "basePath": "@Js(basePath)",
+@:       "path": "@Js(mrPathValue)",
+@:       "fallbackPath": "@Js(mrFallbackPath)",
+@:       "extension": "@Js(mrExtension)",
+@:       "tileResolution": @(mrTileResolution),
+@:       "maxLevel": @(mrMaxLevel),
+@:       "cubeResolution": @(mrCubeResolution)@(!string.IsNullOrWhiteSpace(mrShtHash) || !string.IsNullOrWhiteSpace(mrEquirectThumb) ? "," : "")
+if (!string.IsNullOrWhiteSpace(mrShtHash))
+{
+@:       "shtHash": "@Js(mrShtHash)"@(!string.IsNullOrWhiteSpace(mrEquirectThumb) ? "," : "")
+}
+if (!string.IsNullOrWhiteSpace(mrEquirectThumb))
+{
+@:       "equirectangularThumbnail": "@Js(mrEquirectThumb)"
+}
+@:   },
+@:   "pitch": @s.Pitch.ToString(CI),
+@:   "yaw": @s.Yaw.ToString(CI),
+@:   "hfov": @s.Hfov.ToString(CI),
+@:   "hotSpots": [
+        for (int j = 0; j < hs.Count; j++)
+        {
+            var h = hs[j];
+            var label = "Go to " + (h.TargetSceneKey ?? "");
+@:     {
+@:       "pitch": @h.Pitch.ToString(CI),
+@:       "yaw": @h.Yaw.ToString(CI),
+@:       "type": "info",
+@:       "text": "",
+@:       "cssClass": "nav-hotspot",
+@:       "createTooltipFunc": createNavHotspot,
+@:       "createTooltipArgs": {
+@:           "label": "@Js(label)"
+@:       },
+@:       "clickHandlerFunc": hotspotNavigate,
+@:       "clickHandlerArgs": {
+@:           "sceneId": "@Js(h.TargetSceneKey)",
+@:           "sourcePitch": @h.Pitch.ToString(CI),
+@:           "sourceYaw": @h.Yaw.ToString(CI),
+@:           "targetPitch": @((h.TargetPitch ?? 0).ToString(CI)),
+@:           "targetYaw": @((h.TargetYaw ?? 0).ToString(CI)),
+@:           "targetHfov": @((h.TargetHfov ?? 110).ToString(CI))
+@:       }
+@:     }@(j < hs.Count - 1 ? "," : "")
+        }
+@:   ]
+@: }@(i < sceneList.Count - 1 ? "," : "")
+    }
+    else
+    {
+        var pano = FixUrl(s.PanoramaUrl);
+@: "@Js(s.SceneKey)": {
+@:   "_mode": "equirectangular",
+@:   "type": "equirectangular",
+@:   "panorama": "@Js(pano)",
+@:   "pitch": @s.Pitch.ToString(CI),
+@:   "yaw": @s.Yaw.ToString(CI),
+@:   "hfov": @s.Hfov.ToString(CI),
+@:   "hotSpots": [
+        for (int j = 0; j < hs.Count; j++)
+        {
+            var h = hs[j];
+            var label = "Go to " + (h.TargetSceneKey ?? "");
+@:     {
+@:       "pitch": @h.Pitch.ToString(CI),
+@:       "yaw": @h.Yaw.ToString(CI),
+@:       "type": "info",
+@:       "text": "",
+@:       "cssClass": "nav-hotspot",
+@:       "createTooltipFunc": createNavHotspot,
+@:       "createTooltipArgs": {
+@:           "label": "@Js(label)"
+@:       },
+@:       "clickHandlerFunc": hotspotNavigate,
+@:       "clickHandlerArgs": {
+@:           "sceneId": "@Js(h.TargetSceneKey)",
+@:           "sourcePitch": @h.Pitch.ToString(CI),
+@:           "sourceYaw": @h.Yaw.ToString(CI),
+@:           "targetPitch": @((h.TargetPitch ?? 0).ToString(CI)),
+@:           "targetYaw": @((h.TargetYaw ?? 0).ToString(CI)),
+@:           "targetHfov": @((h.TargetHfov ?? 110).ToString(CI))
+@:       }
+@:     }@(j < hs.Count - 1 ? "," : "")
+        }
+@:   ]
+@: }@(i < sceneList.Count - 1 ? "," : "")
+    }
+}
+            }
+        };
+
+        function preload() {
+            Object.keys(config.scenes).forEach(function (k) {
+                var sc = config.scenes[k];
+                if (!sc) return;
+
+                if (sc.type === "equirectangular" && sc.panorama && !sceneCache[sc.panorama]) {
+                    var img = new Image();
+                    img.decoding = "async";
+                    img.src = sc.panorama;
+                    sceneCache[sc.panorama] = img;
+                }
+            });
+        }
+
+        function switchSceneSafe(sceneKey, pitch, yaw, hfov, silentSwitch) {
+            if (!viewer) return;
+            if (!sceneKey) return;
+            if (isSwitchingScene) return;
+            if (!config.scenes[sceneKey]) return;
+            if (viewer.getScene && viewer.getScene() === sceneKey) return;
+
+            isSwitchingScene = true;
+            setSceneBarBusy(true);
+
+            stopAutoTourSafe();
+
+            try {
+                var target = config.scenes[sceneKey];
+                var finalHfov = (typeof hfov === "number")
+                    ? hfov
+                    : getResponsiveHfov(target._desktopHfov || target.hfov || 100);
+
+                viewer.loadScene(
+                    sceneKey,
+                    typeof pitch === "number" ? pitch : (typeof target.pitch === "number" ? target.pitch : 0),
+                    typeof yaw === "number" ? yaw : (typeof target.yaw === "number" ? target.yaw : 0),
+                    finalHfov
+                );
+            } catch (e) {
+                console.error("loadScene error:", e);
+                isSwitchingScene = false;
+                setSceneBarBusy(false);
+                hideLoading(80);
+            }
+        }
+
+        function bindSceneChipEvents() {
+            document.querySelectorAll(".scene-chip").forEach(function (el) {
+                var scene = el.dataset.scene;
+                el.addEventListener("click", function () {
+                    switchSceneSafe(scene, null, null, null, true);
+                });
+            });
+        }
+
+        function init() {
+            normalizeResponsiveSceneConfig();
+            showLoading();
+
+            viewer = pannellum.viewer("vr", config);
+
+            preload();
+            bindSceneChipEvents();
+
+            viewer.on("load", function () {
+                hideLoading(60);
+                isSwitchingScene = false;
+                setSceneBarBusy(false);
+            });
+
+            viewer.on("scenechange", function (scene) {
+                updateSceneBar(scene);
+                updateDebug(scene);
+
+                if (window.VrFloor && typeof VrFloor.update === "function") {
+                    VrFloor.update(scene);
+                }
+            });
+
+            viewer.on("error", function (err) {
+                console.error("Pannellum error:", err);
+                hideLoading(60);
+                isSwitchingScene = false;
+                setSceneBarBusy(false);
+            });
+
+            updateSceneBar("@Js(firstScene)");
+            updateDebug("@Js(firstScene)");
+
+            if (window.VrFloor && typeof VrFloor.register === "function") {
+                document.querySelectorAll(".scene-chip").forEach(function (el) {
+                    VrFloor.register(el.dataset.scene, el);
+                });
+            }
+
+            try {
+                var api = getTourApi();
+                if (api && typeof api.init === "function") {
+                    api.init(viewer);
+                }
+            } catch (e) { }
+
+            setTimeout(function () {
+                hideLoading(60);
+            }, 220);
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+
+        document.getElementById("autoTourBtn").onclick = function () {
+            if (isSwitchingScene) return;
+
+            var api = getTourApi();
+            if (api && typeof api.toggle === "function") {
+                api.toggle();
+            }
+        };
+    </script>
+
+</body>
+</html>

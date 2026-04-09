@@ -1,0 +1,607 @@
+﻿@model Core.ViewModels.Admin.UserAdminIndexVm
+@using System
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Users Admin";
+}
+
+<style>
+    .ua-wrap {
+        color: #0f172a;
+    }
+
+    .ua-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .ua-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .ua-sub {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .ua-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        text-decoration: none !important;
+        font-weight: 700;
+        transition: .18s;
+    }
+
+    .ua-btn--primary {
+        background: #2563eb;
+        color: #fff !important;
+        border-color: #2563eb;
+    }
+
+        .ua-btn--primary:hover {
+            background: #1d4ed8;
+        }
+
+    .ua-btn--ghost {
+        background: #fff;
+        color: #0f172a !important;
+    }
+
+        .ua-btn--ghost:hover {
+            background: #f8fafc;
+        }
+
+    .ua-cards {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .ua-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(15,23,42,.05);
+    }
+
+    .ua-card__label {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .ua-card__value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .ua-filter {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 8px 24px rgba(15,23,42,.05);
+    }
+
+    .ua-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .ua-label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .ua-input, .ua-select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+    }
+
+        .ua-input:focus, .ua-select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+        }
+
+    .ua-alert {
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+
+    .ua-alert--ok {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #166534;
+    }
+
+    .ua-tablebox {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(15,23,42,.05);
+    }
+
+    .ua-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .ua-table th, .ua-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .ua-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .ua-table td {
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .ua-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+    .ua-user {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .ua-name {
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .ua-muted {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .ua-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid #cbd5e1;
+    }
+
+    .ua-badge--role-admin {
+        background: #eef2ff;
+        color: #4338ca;
+        border-color: #c7d2fe;
+    }
+
+    .ua-badge--role-user {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+
+    .ua-badge--role-landlord {
+        background: #ecfeff;
+        color: #0f766e;
+        border-color: #a5f3fc;
+    }
+
+    .ua-badge--status-active {
+        background: #f0fdf4;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .ua-badge--status-pending {
+        background: #fff7ed;
+        color: #9a3412;
+        border-color: #fed7aa;
+    }
+
+    .ua-badge--status-blocked {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .ua-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+        .ua-actions form {
+            margin: 0;
+        }
+
+    .ua-linkbtn, .ua-smallbtn, .ua-propbtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none !important;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #0f172a !important;
+    }
+
+        .ua-linkbtn:hover, .ua-smallbtn:hover, .ua-propbtn:hover {
+            background: #f8fafc;
+        }
+
+    .ua-smallbtn--warn {
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #9a3412 !important;
+    }
+
+    .ua-smallbtn--ok {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #166534 !important;
+    }
+
+    .ua-propbtn {
+        min-width: 78px;
+        background: linear-gradient(180deg,#ffffff,#f8fafc);
+        border-color: #cbd5e1;
+    }
+
+    .ua-propbtn--active {
+        background: linear-gradient(180deg,#2563eb,#1d4ed8);
+        border-color: #2563eb;
+        color: #fff !important;
+        box-shadow: 0 8px 20px rgba(37,99,235,.18);
+    }
+
+        .ua-propbtn--active:hover {
+            filter: brightness(1.03);
+        }
+
+    .ua-propbtn--disabled {
+        background: #f8fafc;
+        color: #94a3b8 !important;
+        border-color: #e2e8f0;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .ua-pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+    }
+
+    .ua-pager__info {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .ua-pager__links {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .ua-page {
+        min-width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #0f172a !important;
+        text-decoration: none !important;
+        font-weight: 700;
+    }
+
+        .ua-page:hover {
+            background: #f8fafc;
+        }
+
+        .ua-page.is-active {
+            background: #2563eb;
+            color: #fff !important;
+            border-color: #2563eb;
+        }
+
+    @@media (max-width: 1100px) {
+        .ua-cards {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .ua-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .ua-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .ua-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ua-tablebox {
+            overflow: auto;
+        }
+
+        .ua-table {
+            min-width: 1100px;
+        }
+    }
+
+    input[type="text"], input[type="number"], input[type="email"], input[type="url"], select {
+        color: #0c1220;
+    }
+     
+</style>
+
+<div class="ua-wrap">
+    <div class="ua-head">
+        <div>
+            <h1 class="ua-title">Users Admin</h1>
+            <div class="ua-sub">Quản lý tài khoản người dùng, landlord và số lượng bất động sản theo từng user.</div>
+        </div>
+        <a class="ua-btn ua-btn--primary" href="@Url.Action("Create", "User", new { area = "Admin" })">+ Tạo user</a>
+    </div>
+
+    @if (TempData["ok"] != null)
+    {
+        <div class="ua-alert ua-alert--ok">@TempData["ok"]</div>
+    }
+
+    <div class="ua-cards">
+        <div class="ua-card">
+            <div class="ua-card__label">Tổng user</div>
+            <div class="ua-card__value">@Model.Stats.TotalUsers</div>
+        </div>
+        <div class="ua-card">
+            <div class="ua-card__label">Admin</div>
+            <div class="ua-card__value">@Model.Stats.AdminUsers</div>
+        </div>
+        <div class="ua-card">
+            <div class="ua-card__label">Đang active</div>
+            <div class="ua-card__value">@Model.Stats.ActiveUsers</div>
+        </div>
+        <div class="ua-card">
+            <div class="ua-card__label">Đã verify email</div>
+            <div class="ua-card__value">@Model.Stats.VerifiedUsers</div>
+        </div>
+    </div>
+
+    <form class="ua-filter" method="get" action="@Url.Action("Index", "User", new { area = "Admin" })">
+        <div class="ua-grid">
+            <div>
+                <label class="ua-label">Tìm kiếm</label>
+                <input class="ua-input" type="text" name="q" value="@Model.Q" placeholder="Email / SĐT / Tên hiển thị" />
+            </div>
+            <div>
+                <label class="ua-label">Trạng thái</label>
+                <select class="ua-select" name="status">
+                    <option value="">-- Tất cả --</option>
+                    <option value="pending" @(Model.Status == "pending" ? "selected" : "")>pending</option>
+                    <option value="active" @(Model.Status == "active" ? "selected" : "")>active</option>
+                    <option value="blocked" @(Model.Status == "blocked" ? "selected" : "")>blocked</option>
+                </select>
+            </div>
+            <div>
+                <label class="ua-label">Vai trò</label>
+                <select class="ua-select" name="role">
+                    <option value="">-- Tất cả --</option>
+                    <option value="user" @(Model.Role == "user" ? "selected" : "")>user</option>
+                    <option value="admin" @(Model.Role == "admin" ? "selected" : "")>admin</option>
+                    <option value="landlord" @(Model.Role == "landlord" ? "selected" : "")>landlord</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="ua-btn ua-btn--primary">Lọc</button>
+                <a href="@Url.Action("Index", "User", new { area = "Admin" })" class="ua-btn ua-btn--ghost">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="ua-tablebox">
+        <table class="ua-table">
+            <thead>
+                <tr>
+                    <th style="width:70px;">ID</th>
+                    <th>User</th>
+                    <th>Email / Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Verify</th>
+                    <th>PropertyQTY</th>
+                    <th style="width:140px;">Add Property</th>
+                    <th style="width:240px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items != null && Model.Items.Count > 0)
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        var roleCls = "ua-badge ua-badge--role-user";
+                        if (item.Role == "admin") { roleCls = "ua-badge ua-badge--role-admin"; }
+                        else if (item.Role == "landlord") { roleCls = "ua-badge ua-badge--role-landlord"; }
+
+                        var statusCls = item.Status == "active"
+                            ? "ua-badge ua-badge--status-active"
+                            : item.Status == "blocked"
+                                ? "ua-badge ua-badge--status-blocked"
+                                : "ua-badge ua-badge--status-pending";
+
+                        <tr>
+                            <td><strong>#@item.Id</strong></td>
+
+                            <td>
+                                <div class="ua-user">
+                                    <div class="ua-name">@(!string.IsNullOrWhiteSpace(item.DisplayName) ? item.DisplayName : "(chưa có tên)")</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.GoogleId))
+                                    {
+                                        <div class="ua-muted">Google ID: @item.GoogleId</div>
+                                    }
+                                    <div class="ua-muted">Tạo lúc: @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="ua-user">
+                                    <div>@(!string.IsNullOrWhiteSpace(item.Email) ? item.Email : "-")</div>
+                                    <div class="ua-muted">@(!string.IsNullOrWhiteSpace(item.PhoneNumber) ? item.PhoneNumber : "-")</div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="@roleCls">@item.Role</span>
+                            </td>
+
+                            <td>
+                                <span class="@statusCls">@item.Status</span>
+                            </td>
+
+                            <td>
+                                @if (item.EmailVerified)
+                                {
+                                    <span class="ua-badge ua-badge--status-active">verified</span>
+                                }
+                                else
+                                {
+                                    <span class="ua-badge ua-badge--status-pending">unverified</span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (item.IsLandlord)
+                                {
+                                    <a class="ua-propbtn ua-propbtn--active"
+                                       href="@Url.Action("LandlordProperties", "User", new { area = "Admin", id = item.Id })">
+                                        @item.PropertyQty nhà
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="ua-propbtn ua-propbtn--disabled">N/A</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsLandlord)
+                                {
+                                    <a class="ua-propbtn ua-propbtn--active"
+                                       href="@Url.Action("Create", "Property", new { area = "Admin", ownerId = item.Id })">
+                                        + Thêm nhà
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="ua-propbtn ua-propbtn--disabled">N/A</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="ua-actions">
+                                    <a class="ua-linkbtn" href="@Url.Action("Edit", "User", new { area = "Admin", id = item.Id })">Sửa</a>
+
+                                    @if (item.Status == "blocked")
+                                    {
+                                        using (Html.BeginForm("QuickStatus", "User", new { area = "Admin" }, FormMethod.Post, new { @style = "display:inline;" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="status" value="active" />
+                                            <button type="submit" class="ua-smallbtn ua-smallbtn--ok">Mở khóa</button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        using (Html.BeginForm("QuickStatus", "User", new { area = "Admin" }, FormMethod.Post, new { @style = "display:inline;" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="status" value="blocked" />
+                                            <button type="submit" class="ua-smallbtn ua-smallbtn--warn">Khóa</button>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:28px; color:#64748b;">Không có dữ liệu user phù hợp.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @{
+        var startRow = Model.TotalRows == 0 ? 0 : ((Model.Page - 1) * Model.PageSize + 1);
+        var endRow = Math.Min(Model.TotalRows, Model.Page * Model.PageSize);
+    }
+
+    <div class="ua-pager">
+        <div class="ua-pager__info">Hiển thị @startRow - @endRow / @Model.TotalRows user</div>
+        <div class="ua-pager__links">
+            @if (Model.TotalPages > 1)
+            {
+                for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    var css = i == Model.Page ? "ua-page is-active" : "ua-page";
+                    <a class="@css" href="@Url.Action("Index", "User", new { area = "Admin", q = Model.Q, status = Model.Status, role = Model.Role, page = i })">@i</a>
+                }
+            }
+        </div>
+    </div>
+</div>

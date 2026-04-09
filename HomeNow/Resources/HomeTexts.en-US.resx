@@ -1,0 +1,522 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainTitle" xml:space="preserve">
+    <value>Real Homes – Real Information – Real Experience</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="SubTitle" xml:space="preserve">
+    <value>View anytime, anywhere! Explore rooms with 360° VR</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Sign up</value>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>Start searching</value>
+  </data>
+  <data name="CityName" xml:space="preserve">
+    <value>Da Nang</value>
+  </data>
+  <data name="LogoTagline" xml:space="preserve">
+    <value>Test logo</value>
+  </data>
+  <data name="TabFindRoom" xml:space="preserve">
+    <value>Look for a room for rent</value>
+  </data>
+  <data name="BottomNote" xml:space="preserve">
+    <value>Real Estate Agency Integrity Service Commitment and Guarantee</value>
+  </data>
+  <data name="MapLabel" xml:space="preserve">
+    <value>Test_En</value>
+  </data>
+  <data name="TabFindApartment" xml:space="preserve">
+    <value>Test En</value>
+  </data>
+  <data name="TabFindArea" xml:space="preserve">
+    <value> Thử nghiệm TabFindArea En</value>
+  </data>
+  <data name="NavRent" xml:space="preserve">
+    <value>House for rent</value>
+  </data>
+  <data name="NavBuy" xml:space="preserve">
+    <value>Sell a house</value>
+  </data>
+  <data name="NavPostListing" xml:space="preserve">
+    <value> Post an ad</value>
+  </data>
+  <data name="Meta_PageTitle" xml:space="preserve">
+    <value>Landlord Listing - NhaWow (Preview)</value>
+  </data>
+  <data name="Meta_HtmlTitle" xml:space="preserve">
+    <value>NhaWow - Elevate Your Property</value>
+  </data>
+  <data name="Brand_Name" xml:space="preserve">
+    <value>NhaWow
+</value>
+  </data>
+  <data name="Brand_City" xml:space="preserve">
+    <value>Ha Noi
+</value>
+  </data>
+  <data name="Menu_Rent" xml:space="preserve">
+    <value>Rent
+</value>
+  </data>
+  <data name="Menu_Buy" xml:space="preserve">
+    <value>Buy
+</value>
+  </data>
+  <data name="Menu_Post" xml:space="preserve">
+    <value>Post Listing
+</value>
+  </data>
+  <data name="Hero_Title" xml:space="preserve">
+    <value>A Transparent Real Estate Platform with Real-World Experience</value>
+  </data>
+  <data name="Hero_Subtitle" xml:space="preserve">
+    <value>Find, view, and connect with properties quickly through modern 360° imaging technology.</value>
+  </data>
+  <data name="Hero_CTA" xml:space="preserve">
+    <value>GET FREE CONSULTATION
+</value>
+  </data>
+  <data name="Features_Title" xml:space="preserve">
+    <value>Why choose NhaWow?
+</value>
+  </data>
+  <data name="Feature_360" xml:space="preserve">
+    <value>Professional 360° photos
+</value>
+  </data>
+  <data name="Feature_Reach" xml:space="preserve">
+    <value>Maximum exposure to tenants
+</value>
+  </data>
+  <data name="Feature_TimeSaving" xml:space="preserve">
+    <value>Save your management time
+</value>
+  </data>
+  <data name="Process_Title" xml:space="preserve">
+    <value>Simple collaboration process
+</value>
+  </data>
+  <data name="Process_Step1" xml:space="preserve">
+    <value>1. Send request
+</value>
+  </data>
+  <data name="Process_Step2" xml:space="preserve">
+    <value>2. Media team visits your house
+</value>
+  </data>
+  <data name="Process_Step3" xml:space="preserve">
+    <value>3. NhaWow shows your property to clients
+</value>
+  </data>
+  <data name="Process_Step4" xml:space="preserve">
+    <value>4. Close deal &amp; get paid
+</value>
+  </data>
+  <data name="Process_Step5" xml:space="preserve">
+    <value>4. Close deal &amp; get paid
+</value>
+  </data>
+  <data name="Contact_Title" xml:space="preserve">
+    <value>Registration &amp; Contact
+</value>
+  </data>
+  <data name="Form_Header" xml:space="preserve">
+    <value>Leave your registration info
+</value>
+  </data>
+  <data name="Form_FullNamePlaceholder" xml:space="preserve">
+    <value>Full name
+</value>
+  </data>
+  <data name="Form_PhonePlaceholder" xml:space="preserve">
+    <value>Phone number
+</value>
+  </data>
+  <data name="Form_AddressPlaceholder" xml:space="preserve">
+    <value>Property address
+</value>
+  </data>
+  <data name="Form_OptionMedia" xml:space="preserve">
+    <value>Media package
+</value>
+  </data>
+  <data name="Form_OptionManage" xml:space="preserve">
+    <value>Management package
+</value>
+  </data>
+  <data name="Form_Submit" xml:space="preserve">
+    <value>Send request now
+</value>
+  </data>
+  <data name="PageTitle_Home" xml:space="preserve">
+    <value>NhaWow - Find homes easily</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="Account_Default" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Tab_Rent" xml:space="preserve">
+    <value>Rent</value>
+  </data>
+  <data name="Tab_Sale" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Enter address or property name...</value>
+  </data>
+  <data name="Filter_City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Filter_Price" xml:space="preserve">
+    <value>Price range</value>
+  </data>
+  <data name="Filter_PropertyType" xml:space="preserve">
+    <value>Property type</value>
+  </data>
+  <data name="SearchResult_Title" xml:space="preserve">
+    <value>Search results</value>
+  </data>
+  <data name="Search_NotFound" xml:space="preserve">
+    <value>No matching properties. Try adjusting your filters.</value>
+  </data>
+  <data name="FeaturedRent_Title" xml:space="preserve">
+    <value> Featured rentals</value>
+  </data>
+  <data name="FeaturedSale_Title" xml:space="preserve">
+    <value>Featured for sale</value>
+  </data>
+  <data name="ViewMore" xml:space="preserve">
+    <value>View more</value>
+  </data>
+  <data name="Unit_Bedroom" xml:space="preserve">
+    <value>BR</value>
+  </data>
+  <data name="Unit_Bathroom" xml:space="preserve">
+    <value>BA</value>
+  </data>
+  <data name="Currency_VND" xml:space="preserve">
+    <value>VND</value>
+  </data>
+  <data name="Favorite_NeedLogin" xml:space="preserve">
+    <value>Please log in to use Favorites.</value>
+  </data>
+  <data name="Favorite_UpdateFailed" xml:space="preserve">
+    <value>Could not update Favorites. Please try again.</value>
+  </data>
+  <data name="Account_Profile" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="Account_ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Account_Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="Favorite_Title" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Favorite_Empty" xml:space="preserve">
+    <value>No favorites yet.</value>
+  </data>
+  <data name="Favorite_LoadFailed" xml:space="preserve">
+    <value>Failed to load favorites.</value>
+  </data>
+  <data name="Account_MenuLabel" xml:space="preserve">
+    <value>Account menu</value>
+  </data>
+  <data name="Common_FeatureComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="Detail_Amenities" xml:space="preserve">
+    <value>Amenities / Furnishings</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>Detailed information</value>
+  </data>
+  <data name="Detail_MapTitle" xml:space="preserve">
+    <value>Location on map</value>
+  </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>Similar listings</value>
+  </data>
+  <data name="Vr_Title" xml:space="preserve">
+    <value>VR Tour</value>
+  </data>
+  <data name="Vr_Close" xml:space="preserve">
+    <value>Close VR</value>
+  </data>
+  <data name="Vr_MinimapTitle" xml:space="preserve">
+    <value>Rooms (tap to switch):</value>
+  </data>
+  <data name="Vr_HotspotMode" xml:space="preserve">
+    <value>Hotspot mode</value>
+  </data>
+  <data name="Vr_Autorun" xml:space="preserve">
+    <value>Auto-rotate</value>
+  </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>OFF</value>
+  </data>
+  <data name="Common_On" xml:space="preserve">
+    <value>ON</value>
+  </data>
+  <data name="Vr_Scene" xml:space="preserve">
+    <value>Scene</value>
+  </data>
+  <data name="Vr_Pitch" xml:space="preserve">
+    <value>pitch</value>
+  </data>
+  <data name="Vr_Yaw" xml:space="preserve">
+    <value>yaw</value>
+  </data>
+  <data name="Vr_Hfov" xml:space="preserve">
+    <value>fov</value>
+  </data>
+  <data name="Vr_NotYet" xml:space="preserve">
+    <value>(n/a)</value>
+  </data>
+  <data name="Vr_ErrorPrefix" xml:space="preserve">
+    <value>VR error</value>
+  </data>
+  <data name="Form_NotesPlaceholder" xml:space="preserve">
+    <value>notes</value>
+  </data>
+  <data name="FC_Button" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="FC_Messenger" xml:space="preserve">
+    <value>Messenger</value>
+  </data>
+  <data name="FC_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="FC_PanelAriaLabel" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="FC_HeaderTitle" xml:space="preserve">
+    <value>How can NhaWow support you today?</value>
+  </data>
+  <data name="FC_CallTitle" xml:space="preserve">
+    <value>Call us</value>
+  </data>
+  <data name="FC_PhoneText" xml:space="preserve">
+    <value>0822 555 380</value>
+  </data>
+  <data name="FC_Zalo" xml:space="preserve">
+    <value>Zalo</value>
+  </data>
+  <data name="FC_ZaloTitle" xml:space="preserve">
+    <value>Chat via Zalo</value>
+  </data>
+  <data name="FC_ZaloText" xml:space="preserve">
+    <value>zalo.me/0822555380</value>
+  </data>
+  <data name="FC_EmailTitle" xml:space="preserve">
+    <value>Email us</value>
+  </data>
+  <data name="FC_EmailText" xml:space="preserve">
+    <value>email@nhanow.com</value>
+  </data>
+  <data name="FC_FacebookTitle" xml:space="preserve">
+    <value>View on Facebook</value>
+  </data>
+  <data name="FC_FacebookText" xml:space="preserve">
+    <value>facebook.com/...</value>
+  </data>
+  <data name="Search_Placeholder_Rent" xml:space="preserve">
+    <value>Enter an address or the home you want to rent</value>
+  </data>
+  <data name="Search_Placeholder_Sale" xml:space="preserve">
+    <value>Enter an address or the home you want to buy</value>
+  </data>
+  <data name="LiveVisitors_Format" xml:space="preserve">
+    <value>{0} visitors online</value>
+  </data>
+  <data name="List_Title_AllRent" xml:space="preserve">
+    <value>All units for rent</value>
+  </data>
+  <data name="List_Title_AllSale" xml:space="preserve">
+    <value>All units for sale</value>
+  </data>
+  <data name="Property_ViewCount_Label" xml:space="preserve">
+    <value>views</value>
+  </data>
+  <data name="Property_ViewCount_Format" xml:space="preserve">
+    <value>{0} views</value>
+  </data>
+  <data name="Detail_Basic_Area" xml:space="preserve">
+    <value>Area</value>
+  </data>
+  <data name="Detail_HouseInfoTitle" xml:space="preserve">
+    <value>Property information</value>
+  </data>
+  <data name="Detail_BasicInfo" xml:space="preserve">
+    <value>Basic information</value>
+  </data>
+  <data name="Detail_Basic_Orientation" xml:space="preserve">
+    <value>Orientation</value>
+  </data>
+  <data name="Detail_Basic_Updated" xml:space="preserve">
+    <value>Maintenance/updated time:</value>
+  </data>
+  <data name="Detail_Basic_MoveIn" xml:space="preserve">
+    <value> Move-in status:</value>
+  </data>
+  <data name="Detail_Basic_Floor" xml:space="preserve">
+    <value>Floor:</value>
+  </data>
+  <data name="Detail_Basic_Water" xml:space="preserve">
+    <value>Water supply:</value>
+  </data>
+  <data name="Detail_Basic_Electricity" xml:space="preserve">
+    <value>Electricity:</value>
+  </data>
+  <data name="Detail_Basic_LeaseTerm" xml:space="preserve">
+    <value>Lease term:</value>
+  </data>
+  <data name="Detail_Basic_Viewing" xml:space="preserve">
+    <value>Viewing:</value>
+  </data>
+  <data name="Detail_PreviewPrev" xml:space="preserve">
+    <value>Previous image</value>
+  </data>
+  <data name="Detail_Basic_PropertyType" xml:space="preserve">
+    <value>Property type :</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>In progress </value>
+  </data>
+  <data name="Filter_Ward" xml:space="preserve">
+    <value>Ward / Commune</value>
+  </data>
+  <data name="Common_ViewMore" xml:space="preserve">
+    <value>See more</value>
+  </data>
+</root>

@@ -1,0 +1,523 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainTitle" xml:space="preserve">
+    <value>真实房源 · 真实信息 · 真实体验</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="SubTitle" xml:space="preserve">
+    <value>随时随地看房 · VR 360°全景体验</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>开始找房</value>
+  </data>
+  <data name="CityName" xml:space="preserve">
+    <value>岘港</value>
+  </data>
+  <data name="LogoTagline" xml:space="preserve">
+    <value>测试 Logo</value>
+  </data>
+  <data name="TabFindRoom" xml:space="preserve">
+    <value>找租房间</value>
+  </data>
+  <data name="BottomNote" xml:space="preserve">
+    <value>房地产中介诚信服务承诺及保证书</value>
+  </data>
+  <data name="MapLabel" xml:space="preserve">
+    <value>Test_cn</value>
+  </data>
+  <data name="TabFindApartment" xml:space="preserve">
+    <value>Test CN</value>
+  </data>
+  <data name="TabFindArea" xml:space="preserve">
+    <value> Thử nghiệm TabFindArea CN</value>
+  </data>
+  <data name="NavRent" xml:space="preserve">
+    <value>租房</value>
+  </data>
+  <data name="NavBuy" xml:space="preserve">
+    <value>卖房</value>
+  </data>
+  <data name="NavPostListing" xml:space="preserve">
+    <value>发布信息</value>
+  </data>
+  <data name="Meta_PageTitle" xml:space="preserve">
+    <value>房东发房 - NhaWow（预览）</value>
+  </data>
+  <data name="Meta_HtmlTitle" xml:space="preserve">
+    <value>NhàWow - 提升您的房产展示
+</value>
+  </data>
+  <data name="Brand_Name" xml:space="preserve">
+    <value>NhàWow
+</value>
+  </data>
+  <data name="Brand_City" xml:space="preserve">
+    <value>河内
+</value>
+  </data>
+  <data name="Menu_Rent" xml:space="preserve">
+    <value>租房
+</value>
+  </data>
+  <data name="Menu_Buy" xml:space="preserve">
+    <value>买房
+</value>
+  </data>
+  <data name="Menu_Post" xml:space="preserve">
+    <value>发布房源
+</value>
+  </data>
+  <data name="Hero_Title" xml:space="preserve">
+    <value>透明房产平台，真实体验</value>
+  </data>
+  <data name="Hero_Subtitle" xml:space="preserve">
+    <value>通过先进的360度影像技术，快速找房、看房、轻松连接。</value>
+  </data>
+  <data name="Hero_CTA" xml:space="preserve">
+    <value>免费预约咨询
+</value>
+  </data>
+  <data name="Features_Title" xml:space="preserve">
+    <value>为什么选择 NhàWow？
+</value>
+  </data>
+  <data name="Feature_360" xml:space="preserve">
+    <value>专业 360° 全景图片
+</value>
+  </data>
+  <data name="Feature_Reach" xml:space="preserve">
+    <value>最大化触达优质租客
+</value>
+  </data>
+  <data name="Feature_TimeSaving" xml:space="preserve">
+    <value>为您节省大量管理时间
+</value>
+  </data>
+  <data name="Process_Title" xml:space="preserve">
+    <value>简单高效的合作流程
+</value>
+  </data>
+  <data name="Process_Step1" xml:space="preserve">
+    <value>1. 提交需求
+</value>
+  </data>
+  <data name="Process_Step2" xml:space="preserve">
+    <value>2. 媒体团队上门拍摄
+</value>
+  </data>
+  <data name="Process_Step3" xml:space="preserve">
+    <value>3. NhàWow 安排带看
+</value>
+  </data>
+  <data name="Process_Step4" xml:space="preserve">
+    <value>4. 成交并收款
+</value>
+  </data>
+  <data name="Process_Step5" xml:space="preserve">
+    <value>4. 成交并收款
+</value>
+  </data>
+  <data name="Contact_Title" xml:space="preserve">
+    <value>注册与联系
+</value>
+  </data>
+  <data name="Form_Header" xml:space="preserve">
+    <value>留下您的登记信息
+</value>
+  </data>
+  <data name="Form_FullNamePlaceholder" xml:space="preserve">
+    <value>姓名
+</value>
+  </data>
+  <data name="Form_PhonePlaceholder" xml:space="preserve">
+    <value>电话号码
+</value>
+  </data>
+  <data name="Form_AddressPlaceholder" xml:space="preserve">
+    <value>房产地址
+</value>
+  </data>
+  <data name="Form_OptionMedia" xml:space="preserve">
+    <value>媒体拍摄套餐
+</value>
+  </data>
+  <data name="Form_OptionManage" xml:space="preserve">
+    <value>代管服务套餐
+</value>
+  </data>
+  <data name="Form_Submit" xml:space="preserve">
+    <value>立即提交需求
+</value>
+  </data>
+  <data name="PageTitle_Home" xml:space="preserve">
+    <value> NhàWow - 轻松找房</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="Account_Default" xml:space="preserve">
+    <value>账户</value>
+  </data>
+  <data name="Tab_Rent" xml:space="preserve">
+    <value>租房</value>
+  </data>
+  <data name="Tab_Sale" xml:space="preserve">
+    <value>买房</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>输入地址或房产名称.....</value>
+  </data>
+  <data name="Filter_City" xml:space="preserve">
+    <value>城市</value>
+  </data>
+  <data name="Filter_Price" xml:space="preserve">
+    <value>价格区间</value>
+  </data>
+  <data name="Filter_PropertyType" xml:space="preserve">
+    <value>房屋类型</value>
+  </data>
+  <data name="SearchResult_Title" xml:space="preserve">
+    <value>搜索结果</value>
+  </data>
+  <data name="Search_NotFound" xml:space="preserve">
+    <value>未找到匹配房源，请调整筛选条件。</value>
+  </data>
+  <data name="FeaturedRent_Title" xml:space="preserve">
+    <value>精选出租房源</value>
+  </data>
+  <data name="FeaturedSale_Title" xml:space="preserve">
+    <value>精选出售房源</value>
+  </data>
+  <data name="ViewMore" xml:space="preserve">
+    <value>查看更多</value>
+  </data>
+  <data name="Unit_Bedroom" xml:space="preserve">
+    <value>卧</value>
+  </data>
+  <data name="Unit_Bathroom" xml:space="preserve">
+    <value>卫</value>
+  </data>
+  <data name="Currency_VND" xml:space="preserve">
+    <value>越南盾</value>
+  </data>
+  <data name="Favorite_NeedLogin" xml:space="preserve">
+    <value>请先登录后使用收藏功能。</value>
+  </data>
+  <data name="Favorite_UpdateFailed" xml:space="preserve">
+    <value>无法更新收藏，请重试。</value>
+  </data>
+  <data name="Account_Profile" xml:space="preserve">
+    <value>修改个人信息</value>
+  </data>
+  <data name="Account_ChangePassword" xml:space="preserve">
+    <value>修改密码</value>
+  </data>
+  <data name="Account_Logout" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="Favorite_Title" xml:space="preserve">
+    <value>收藏</value>
+  </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="Favorite_Empty" xml:space="preserve">
+    <value>收藏列表为空。</value>
+  </data>
+  <data name="Favorite_LoadFailed" xml:space="preserve">
+    <value>加载收藏失败。</value>
+  </data>
+  <data name="Account_MenuLabel" xml:space="preserve">
+    <value>账号菜单</value>
+  </data>
+  <data name="Common_FeatureComingSoon" xml:space="preserve">
+    <value>功能开发中</value>
+  </data>
+  <data name="Detail_Amenities" xml:space="preserve">
+    <value>配套 / 家具</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="Detail_MapTitle" xml:space="preserve">
+    <value>地图位置</value>
+  </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>相似房源</value>
+  </data>
+  <data name="Vr_Title" xml:space="preserve">
+    <value>VR 看房</value>
+  </data>
+  <data name="Vr_Close" xml:space="preserve">
+    <value>关闭 VR</value>
+  </data>
+  <data name="Vr_MinimapTitle" xml:space="preserve">
+    <value>房间导航（点击切换)：</value>
+  </data>
+  <data name="Vr_HotspotMode" xml:space="preserve">
+    <value>热点模式</value>
+  </data>
+  <data name="Vr_Autorun" xml:space="preserve">
+    <value>自动旋转</value>
+  </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="Common_On" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="Vr_Scene" xml:space="preserve">
+    <value>场景</value>
+  </data>
+  <data name="Vr_Pitch" xml:space="preserve">
+    <value>俯仰</value>
+  </data>
+  <data name="Vr_Yaw" xml:space="preserve">
+    <value>左右</value>
+  </data>
+  <data name="Vr_Hfov" xml:space="preserve">
+    <value>视角</value>
+  </data>
+  <data name="Vr_NotYet" xml:space="preserve">
+    <value>（暂无）</value>
+  </data>
+  <data name="Vr_ErrorPrefix" xml:space="preserve">
+    <value>VR 出错</value>
+  </data>
+  <data name="Form_NotesPlaceholder" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="FC_Button" xml:space="preserve">
+    <value>联系</value>
+  </data>
+  <data name="FC_Messenger" xml:space="preserve">
+    <value>Messenger</value>
+  </data>
+  <data name="FC_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="FC_PanelAriaLabel" xml:space="preserve">
+    <value>联系</value>
+  </data>
+  <data name="FC_HeaderTitle" xml:space="preserve">
+    <value>您好，需要我们帮您什么吗？</value>
+  </data>
+  <data name="FC_CallTitle" xml:space="preserve">
+    <value>直接电话联系</value>
+  </data>
+  <data name="FC_PhoneText" xml:space="preserve">
+    <value>0822 555 380</value>
+  </data>
+  <data name="FC_Zalo" xml:space="preserve">
+    <value>Zalo</value>
+  </data>
+  <data name="FC_ZaloTitle" xml:space="preserve">
+    <value>通过 Zalo 联系</value>
+  </data>
+  <data name="FC_ZaloText" xml:space="preserve">
+    <value>zalo.me/0822555380</value>
+  </data>
+  <data name="FC_EmailTitle" xml:space="preserve">
+    <value>通过邮箱联系</value>
+  </data>
+  <data name="FC_EmailText" xml:space="preserve">
+    <value>email@nhanow.com</value>
+  </data>
+  <data name="FC_FacebookTitle" xml:space="preserve">
+    <value>查看 Facebook</value>
+  </data>
+  <data name="FC_FacebookText" xml:space="preserve">
+    <value>facebook.com/...</value>
+  </data>
+  <data name="Search_Placeholder_Rent" xml:space="preserve">
+    <value>请输入您想租的房屋地址或名称。</value>
+  </data>
+  <data name="Search_Placeholder_Sale" xml:space="preserve">
+    <value>请输入您想购买的房屋地址或名称。</value>
+  </data>
+  <data name="LiveVisitors_Format" xml:space="preserve">
+    <value>{0} 人正在访问</value>
+  </data>
+  <data name="List_Title_AllRent" xml:space="preserve">
+    <value>所有出租的房源</value>
+  </data>
+  <data name="List_Title_AllSale" xml:space="preserve">
+    <value>所有出售的房源</value>
+  </data>
+  <data name="Property_ViewCount_Label" xml:space="preserve">
+    <value> 次浏览</value>
+  </data>
+  <data name="Property_ViewCount_Format" xml:space="preserve">
+    <value>{0} 次浏览</value>
+  </data>
+  <data name="Detail_Basic_Area" xml:space="preserve">
+    <value>面积</value>
+  </data>
+  <data name="Detail_HouseInfoTitle" xml:space="preserve">
+    <value>房屋信息</value>
+  </data>
+  <data name="Detail_BasicInfo" xml:space="preserve">
+    <value>房屋信息</value>
+  </data>
+  <data name="Detail_Basic_Orientation" xml:space="preserve">
+    <value>朝向</value>
+  </data>
+  <data name="Detail_Basic_Updated" xml:space="preserve">
+    <value>维护/更新时间：</value>
+  </data>
+  <data name="Detail_Basic_MoveIn" xml:space="preserve">
+    <value>入住情况：</value>
+  </data>
+  <data name="Detail_Basic_Floor" xml:space="preserve">
+    <value>楼层：</value>
+  </data>
+  <data name="Detail_Basic_Water" xml:space="preserve">
+    <value>用水：</value>
+  </data>
+  <data name="Detail_Basic_Electricity" xml:space="preserve">
+    <value>用电：</value>
+  </data>
+  <data name="Detail_Basic_LeaseTerm" xml:space="preserve">
+    <value>租期：</value>
+  </data>
+  <data name="Detail_Basic_Viewing" xml:space="preserve">
+    <value>看房：</value>
+  </data>
+  <data name="Detail_PreviewPrev" xml:space="preserve">
+    <value>上一张图片</value>
+  </data>
+  <data name="Detail_Basic_PropertyType" xml:space="preserve">
+    <value>房屋类型 :</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="Filter_Ward" xml:space="preserve">
+    <value>街道 / 乡社</value>
+  </data>
+  <data name="Common_ViewMore" xml:space="preserve">
+    <value>查看更多</value>
+  </data>
+</root>

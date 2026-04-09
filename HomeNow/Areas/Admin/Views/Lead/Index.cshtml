@@ -1,0 +1,256 @@
+﻿@model Core.ViewModels.Admin.LeadAdminIndexVm
+@using System
+@using System.Linq
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý đăng tin";
+    var statusList = ViewBag.StatusList as IEnumerable<SelectListItem>;
+}
+
+<h2>Quản lý yêu cầu đăng tin</h2>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">@TempData["ok"]</div>
+}
+@if (TempData["err"] != null)
+{
+    <div class="alert-error">@TempData["err"]</div>
+}
+
+@using (Html.BeginForm("Index", "Lead", new { area = "Admin" }, FormMethod.Get, new { @class = "lead-filter-box" }))
+{
+    <div class="lead-filter-grid">
+        <div>
+            <label>Trạng thái</label>
+            @Html.DropDownList("status", statusList, "-- Tất cả --", new { @class = "form-control" })
+        </div>
+
+        <div>
+            <label>Từ ngày</label>
+            <input type="date" name="dateFrom" value="@(Model.DateFrom.HasValue ? Model.DateFrom.Value.ToString("yyyy-MM-dd") : "")" class="form-control" />
+        </div>
+
+        <div>
+            <label>Đến ngày</label>
+            <input type="date" name="dateTo" value="@(Model.DateTo.HasValue ? Model.DateTo.Value.ToString("yyyy-MM-dd") : "")" class="form-control" />
+        </div>
+
+        <div>
+            <label>Từ khóa</label>
+            <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Tên, điện thoại, địa chỉ..." />
+        </div>
+    </div>
+
+    <div style="margin-top:14px;">
+        <button type="submit" class="btn-primary">Lọc dữ liệu</button>
+        <a class="btn-light" href="@Url.Action("Index", "Lead", new { area = "Admin" })">Reset</a>
+    </div>
+}
+
+<div class="lead-card">
+    <div class="lead-card-head">
+        <div>Tổng số yêu cầu: <strong>@(Model.Items?.Count ?? 0)</strong></div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="lead-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Khách hàng</th>
+                    <th>Điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Ngày muốn liên hệ</th>
+                    <th>Trạng thái</th>
+                    <th>Chủ nhà</th>
+                    <th>Property</th>
+                    <th>Ngày tạo</th>
+                    <th style="width:220px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items == null || !Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="10" style="text-align:center; color:#64748b; padding:20px;">Chưa có dữ liệu</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>#@item.LeadId</td>
+                            <td>@item.GuestName</td>
+                            <td>@item.GuestPhone</td>
+                            <td>@item.PropertyAddress</td>
+                            <td>@(item.PreferredDate.HasValue ? item.PreferredDate.Value.ToString("dd/MM/yyyy HH:mm") : "")</td>
+                            <td>
+                                <span class="status-pill status-@((item.Status ?? "").ToLower())">@item.Status</span>
+                            </td>
+                            <td>@item.UserDisplayName</td>
+                            <td>@item.PropertyDisplayName</td>
+                            <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="action-col">
+                                    <a class="btn-inline" href="@Url.Action("Detail", "Lead", new { area = "Admin", id = item.LeadId })">Chi tiết</a>
+
+                                    @using (Html.BeginForm("Delete", "Lead", new { area = "Admin" }, FormMethod.Post, new { onsubmit = "return confirm('Bạn có chắc muốn xóa lead này không?');", style = "display:inline-block;" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.LeadId" />
+                                        <button type="submit" class="btn-danger">Xóa</button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    body {
+        color: black;
+    }
+
+    input[type="text"], input[type="number"], input[type="email"], input[type="url"], select, textarea {
+        color: black !important;
+    }
+    .lead-filter-box, .lead-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 6px 20px rgba(15,23,42,.05);
+        margin-bottom: 18px;
+    }
+
+    .lead-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    .btn-primary, .btn-light, .btn-inline, .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 700;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .btn-light, .btn-inline {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #e5e7eb;
+    }
+
+    .btn-danger {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .lead-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .lead-table th, .lead-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: top;
+            text-align: left;
+            font-size: 14px;
+        }
+
+    .status-pill {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .status-new {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .status-contacted {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-converted {
+        background: #ecfdf5;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .alert-success, .alert-error {
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #86efac;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .action-col {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    @@media (max-width: 1100px) {
+        .lead-filter-grid {
+            grid-template-columns: repeat(2, minmax(0,1fr));
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .lead-filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

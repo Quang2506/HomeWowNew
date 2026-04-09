@@ -1,0 +1,214 @@
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var scenes = ViewBag.Scenes;
+}
+
+<h2>VR Studio</h2>
+
+<div class="vrstudio">
+
+    <div class="scene-list">
+
+        <h3>Scenes</h3>
+
+        @foreach (var s in scenes)
+        {
+            <div class="scene-item"
+                 data-id="@s.Id"
+                 data-key="@s.SceneKey">
+
+                @s.Title
+
+            </div>
+        }
+
+    </div>
+
+    <div class="viewer">
+
+        <div id="pano"></div>
+
+    </div>
+
+    <div class="editor">
+
+        <h3>Hotspot Editor</h3>
+
+        <form id="hotspotForm">
+
+            <input type="hidden" id="SceneId" name="SceneId" />
+
+            <label>Pitch</label>
+            <input id="Pitch" name="Pitch" />
+
+            <label>Yaw</label>
+            <input id="Yaw" name="Yaw" />
+
+            <label>Target Scene</label>
+
+            <select id="TargetSceneKey" name="TargetSceneKey">
+
+                @foreach (var s in scenes)
+                {
+                    <option value="@s.SceneKey">@s.Title</option>
+                }
+
+            </select>
+
+            <br />
+
+            <button type="submit">Save Hotspot</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="/Content/pannellum/pannellum.css">
+<script src="/Content/pannellum/pannellum.js"></script>
+
+<style>
+
+    .vrstudio {
+        display: flex;
+        height: 80vh;
+    }
+
+    .scene-list {
+        width: 220px;
+        border-right: 1px solid #444;
+        padding: 10px;
+    }
+
+    .scene-item {
+        padding: 8px;
+        cursor: pointer;
+    }
+
+        .scene-item:hover {
+            background: #333;
+        }
+
+    .viewer {
+        flex: 1;
+    }
+
+    #pano {
+        width: 100%;
+        height: 100%;
+    }
+
+    .editor {
+        width: 260px;
+        border-left: 1px solid #444;
+        padding: 10px;
+    }
+
+    .footspot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 0 8px rgba(0,0,0,.5);
+    }
+</style>
+
+<script>
+
+    let viewer = null
+    let currentSceneId = null
+
+    document.querySelectorAll(".scene-item")
+        .forEach(el => {
+
+            el.onclick = () => loadScene(el.dataset.id)
+
+        })
+
+    function loadScene(sceneId) {
+
+        fetch("/Admin/VrStudio/GetScene?sceneId=" + sceneId)
+
+            .then(r => r.json())
+
+            .then(data => {
+
+                currentSceneId = sceneId
+
+                document.getElementById("SceneId").value = sceneId
+
+                initViewer(data)
+
+            })
+
+    }
+
+    function initViewer(data) {
+
+        if (viewer) {
+            viewer.destroy()
+        }
+
+        viewer = pannellum.viewer('pano', {
+
+            type: "equirectangular",
+            panorama: data.pano,
+            pitch: data.pitch,
+            yaw: data.yaw,
+            hfov: data.hfov,
+            autoLoad: true
+
+        })
+
+        if (data.hotspots) {
+
+            data.hotspots.forEach(h => {
+
+                viewer.addHotSpot({
+
+                    pitch: h.pitch,
+                    yaw: h.yaw,
+                    type: "scene",
+                    sceneId: h.sceneId,
+                    cssClass: "footspot"
+
+                })
+
+            })
+
+        }
+
+        viewer.on('mousedown', function (e) {
+
+            let c = viewer.mouseEventToCoords(e)
+
+            document.getElementById("Pitch").value = c[0]
+
+            document.getElementById("Yaw").value = c[1]
+
+        })
+
+    }
+
+    document.getElementById("hotspotForm")
+        .onsubmit = function (e) {
+
+            e.preventDefault()
+
+            let data = new FormData(this)
+
+            fetch("/Admin/VrHotspot/Create", {
+
+                method: "POST",
+                body: data
+
+            }).then(() => {
+
+                loadScene(currentSceneId)
+
+            })
+
+        }
+
+</script>

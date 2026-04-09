@@ -1,0 +1,663 @@
+﻿@model Core.ViewModels.Admin.VrHotspotEditVm
+@using System
+@using System.Linq
+@using System.Web
+@using System.Globalization
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var rawPano = ViewBag.Pano == null ? "" : ViewBag.Pano.ToString();
+    var panoUrl = FixUrl(rawPano);
+
+    var isEdit = Model.Id.HasValue;
+    var allScenes = ViewBag.AllScenes as IEnumerable<Core.Models.VrScene>;
+
+    var panoType = ViewBag.PanoType == null ? "" : ViewBag.PanoType.ToString();
+    var tileResolution = ViewBag.TileResolution == null ? 512 : Convert.ToInt32(ViewBag.TileResolution);
+    var maxLevel = ViewBag.MaxLevel == null ? 0 : Convert.ToInt32(ViewBag.MaxLevel);
+    var cubeResolution = ViewBag.CubeResolution == null ? 0 : Convert.ToInt32(ViewBag.CubeResolution);
+    var mrPath = ViewBag.MrPath == null ? "/%l/%s%y_%x" : ViewBag.MrPath.ToString();
+    var mrFallbackPath = ViewBag.MrFallbackPath == null ? "/fallback/%s" : ViewBag.MrFallbackPath.ToString();
+    var mrExtension = ViewBag.MrExtension == null ? "png" : ViewBag.MrExtension.ToString();
+
+    var sceneInfo = ViewBag.SceneInfo as Core.ViewModels.Admin.VrSceneEditVm;
+    var propertyId = sceneInfo == null ? 0 : sceneInfo.PropertyId;
+    var sceneKey = sceneInfo == null ? "" : sceneInfo.SceneKey;
+    var multiresBasePath = Url.Content("~/Assets/VrTiles/" + propertyId + "/" + sceneKey);
+
+    var pitchValue = !string.IsNullOrWhiteSpace(Request["Pitch"])
+        ? Request["Pitch"]
+        : Model.Pitch.ToString(CultureInfo.InvariantCulture);
+
+    var yawValue = !string.IsNullOrWhiteSpace(Request["Yaw"])
+        ? Request["Yaw"]
+        : Model.Yaw.ToString(CultureInfo.InvariantCulture);
+
+    var targetPitchValue = !string.IsNullOrWhiteSpace(Request["TargetPitch"])
+        ? Request["TargetPitch"]
+        : (!isEdit
+            ? pitchValue
+            : (Model.TargetPitch.HasValue
+                ? Model.TargetPitch.Value.ToString(CultureInfo.InvariantCulture)
+                : "0"));
+
+    var targetYawValue = !string.IsNullOrWhiteSpace(Request["TargetYaw"])
+        ? Request["TargetYaw"]
+        : (!isEdit
+            ? yawValue
+            : (Model.TargetYaw.HasValue
+                ? Model.TargetYaw.Value.ToString(CultureInfo.InvariantCulture)
+                : "0"));
+
+    var targetHfovValue = !string.IsNullOrWhiteSpace(Request["TargetHfov"])
+        ? Request["TargetHfov"]
+        : (Model.TargetHfov.HasValue
+            ? Model.TargetHfov.Value.ToString(CultureInfo.InvariantCulture)
+            : "110");
+
+    var panoUrlJs = HttpUtility.JavaScriptStringEncode(panoUrl ?? "");
+    var panoTypeJs = HttpUtility.JavaScriptStringEncode(panoType ?? "");
+    var multiresBasePathJs = HttpUtility.JavaScriptStringEncode(multiresBasePath ?? "");
+    var mrPathJs = HttpUtility.JavaScriptStringEncode(mrPath ?? "");
+    var mrFallbackPathJs = HttpUtility.JavaScriptStringEncode(mrFallbackPath ?? "");
+    var mrExtensionJs = HttpUtility.JavaScriptStringEncode(mrExtension ?? "");
+
+    var hasPitchError = ViewData.ModelState.ContainsKey("Pitch") && ViewData.ModelState["Pitch"].Errors.Count > 0;
+    var hasYawError = ViewData.ModelState.ContainsKey("Yaw") && ViewData.ModelState["Yaw"].Errors.Count > 0;
+    var hasTextError = ViewData.ModelState.ContainsKey("Text") && ViewData.ModelState["Text"].Errors.Count > 0;
+    var hasTargetSceneKeyError = ViewData.ModelState.ContainsKey("TargetSceneKey") && ViewData.ModelState["TargetSceneKey"].Errors.Count > 0;
+    var hasTargetPitchError = ViewData.ModelState.ContainsKey("TargetPitch") && ViewData.ModelState["TargetPitch"].Errors.Count > 0;
+    var hasTargetYawError = ViewData.ModelState.ContainsKey("TargetYaw") && ViewData.ModelState["TargetYaw"].Errors.Count > 0;
+    var hasTargetHfovError = ViewData.ModelState.ContainsKey("TargetHfov") && ViewData.ModelState["TargetHfov"].Errors.Count > 0;
+}
+
+<style>
+    :root {
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --ring: rgba(37,99,235,.25);
+        --primary: #2563eb;
+        --primary-700: #1d4ed8;
+        --radius: 12px;
+        --shadow-1: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .admin-content > h2, h2 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #065f46;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .input-error {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,.15) !important;
+    }
+
+    .field-validation {
+        display: block;
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.45;
+    }
+
+    #pano {
+        width: 100%;
+        height: 650px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #000;
+        box-shadow: var(--shadow-1);
+        overflow: hidden;
+        margin-bottom: 14px;
+    }
+
+    .editor-form {
+        margin-top: 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: var(--shadow-1);
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 10px 16px;
+        align-items: start;
+    }
+
+        .editor-form input[type="text"],
+        .editor-form input[type="number"],
+        .editor-form input:not([type]),
+        .editor-form select {
+            width: 100%;
+            max-width: 420px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--text);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,.02);
+            transition: border-color .16s ease, box-shadow .16s ease;
+            font: inherit;
+        }
+
+            .editor-form input:focus,
+            .editor-form select:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px var(--ring);
+            }
+
+        .editor-form button[type="submit"] {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-700);
+            font-weight: 700;
+            cursor: pointer;
+            max-width: 180px;
+        }
+
+        .editor-form .btn-back {
+            display: inline-block;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            max-width: 180px;
+            text-align: center;
+        }
+
+    .form-actions {
+        grid-column: 2 / span 1;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 6px;
+    }
+
+    .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 6px 0 12px;
+        line-height: 1.6;
+    }
+
+    .debug-box {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        color: #334155;
+        font-size: 13px;
+        word-break: break-all;
+    }
+
+    .sub-hint {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 6px;
+        line-height: 1.45;
+        max-width: 520px;
+    }
+
+    .pnlm-hotspot-base.nav-hotspot {
+        width: 52px !important;
+        height: 52px !important;
+        margin-left: -26px !important;
+        margin-top: -26px !important;
+        overflow: visible !important;
+        cursor: pointer !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        z-index: 30 !important;
+    }
+
+        .pnlm-hotspot-base.nav-hotspot .ripple-wrap,
+        .pnlm-hotspot-base.nav-hotspot .ripple-core,
+        .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+            pointer-events: none !important;
+        }
+
+        .pnlm-hotspot-base.nav-hotspot .ripple-wrap {
+            position: absolute;
+            inset: 0;
+        }
+
+        .pnlm-hotspot-base.nav-hotspot .ripple-core {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 14px !important;
+            height: 14px !important;
+            margin-left: -7px !important;
+            margin-top: -7px !important;
+            border-radius: 50%;
+            background: #00e5ff !important;
+            box-shadow: 0 0 0 4px rgba(0,229,255,.25), 0 0 20px rgba(0,229,255,.62) !important;
+            z-index: 2;
+        }
+
+        .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 34px !important;
+            height: 34px !important;
+            margin-left: -17px !important;
+            margin-top: -17px !important;
+            border-radius: 50%;
+            border: 3px solid rgba(0,229,255,.78) !important;
+            background: rgba(0,229,255,.10) !important;
+            z-index: 1;
+            animation: rippleWave 2.2s ease-out infinite;
+        }
+
+    @@keyframes rippleWave {
+        0% {
+            transform: scale(.78);
+            opacity: .22;
+        }
+
+        60% {
+            transform: scale(1.18);
+            opacity: .08;
+        }
+
+        100% {
+            transform: scale(1.34);
+            opacity: 0;
+        }
+    }
+
+    @@media (max-width: 1024px) {
+        .pnlm-hotspot-base.nav-hotspot {
+            width: 28px !important;
+            height: 28px !important;
+            margin-left: -14px !important;
+            margin-top: -14px !important;
+        }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-core {
+                width: 8px !important;
+                height: 8px !important;
+                margin-left: -4px !important;
+                margin-top: -4px !important;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                width: 18px !important;
+                height: 18px !important;
+                margin-left: -9px !important;
+                margin-top: -9px !important;
+                border-width: 2px !important;
+            }
+    }
+
+    @@media (max-width: 768px) {
+        #pano {
+            height: 420px;
+        }
+
+        .editor-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            grid-column: auto;
+        }
+
+        .pnlm-hotspot-base.nav-hotspot {
+            width: 22px !important;
+            height: 22px !important;
+            margin-left: -11px !important;
+            margin-top: -11px !important;
+        }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-core {
+                width: 6px !important;
+                height: 6px !important;
+                margin-left: -3px !important;
+                margin-top: -3px !important;
+            }
+
+            .pnlm-hotspot-base.nav-hotspot .ripple-ring {
+                width: 14px !important;
+                height: 14px !important;
+                margin-left: -7px !important;
+                margin-top: -7px !important;
+                border-width: 2px !important;
+            }
+    }
+</style>
+
+<h2>Hotspot Editor</h2>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">@TempData["ok"]</div>
+}
+
+@Html.ValidationSummary(false, "", new { @class = "alert-error" })
+
+<div class="debug-box">
+    <strong>Panorama URL:</strong> @panoUrl<br />
+    <strong>PanoType:</strong> @panoType
+</div>
+
+<div class="hint">
+    <strong>Hướng dẫn:</strong>
+    Click trực tiếp lên ảnh 360 để lấy tọa độ <strong>Pitch hotspot</strong> và <strong>Yaw hotspot</strong>.
+    Các giá trị <strong>TargetPitch</strong>, <strong>TargetYaw</strong>, <strong>TargetHfov</strong>
+    là góc nhìn camera sau khi người dùng bấm vào hotspot và chuyển sang scene đích.
+</div>
+
+<div id="pano"></div>
+
+@using (Html.BeginForm(isEdit ? "Edit" : "Create", "VrHotspot", new { area = "Admin" }, FormMethod.Post, new { @class = "editor-form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.SceneId)
+
+    <label for="Pitch">Pitch hotspot</label>
+    <div>
+        <input id="Pitch"
+               name="Pitch"
+               class="@(hasPitchError ? "input-error" : "")"
+               value="@pitchValue" />
+        @Html.ValidationMessage("Pitch", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Vị trí dọc của hotspot trên ảnh 360. Giá trị âm = thấp xuống, giá trị dương = cao lên.
+        </div>
+    </div>
+
+    <label for="Yaw">Yaw hotspot</label>
+    <div>
+        <input id="Yaw"
+               name="Yaw"
+               class="@(hasYawError ? "input-error" : "")"
+               value="@yawValue" />
+        @Html.ValidationMessage("Yaw", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Vị trí ngang của hotspot trên ảnh 360. Dùng để xác định hotspot nằm về bên trái hay bên phải.
+        </div>
+    </div>
+
+    <label for="Text">Text</label>
+    <div>
+        <input id="Text"
+               name="Text"
+               class="@(hasTextError ? "input-error" : "")"
+               value="@Model.Text" />
+        @Html.ValidationMessage("Text", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Tên hoặc ghi chú của hotspot. Ví dụ: living, bedroom, kitchen...
+        </div>
+    </div>
+
+    <label for="TargetSceneKey">Target Scene</label>
+    <div>
+        <select id="TargetSceneKey"
+                name="TargetSceneKey"
+                class="@(hasTargetSceneKeyError ? "input-error" : "")">
+            <option value="">-- Select target scene --</option>
+            @if (allScenes != null)
+            {
+                foreach (var s in allScenes)
+                {
+                    <option value="@s.SceneKey" @(Model.TargetSceneKey == s.SceneKey ? "selected" : "")>
+                        @s.Title (@s.SceneKey)
+                    </option>
+                }
+            }
+        </select>
+        @Html.ValidationMessage("TargetSceneKey", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Scene sẽ được chuyển tới sau khi người dùng bấm vào hotspot này.
+        </div>
+    </div>
+
+    <label for="TargetPitch">Góc nhìn dọc camera</label>
+    <div>
+        <input id="TargetPitch"
+               name="TargetPitch"
+               class="@(hasTargetPitchError ? "input-error" : "")"
+               value="@targetPitchValue" />
+        @Html.ValidationMessage("TargetPitch", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Góc camera sau khi chuyển scene. Âm = cúi xuống, dương = hướng lên.
+            Giá trị mặc định khi tạo mới sẽ lấy theo Pitch hotspot.
+        </div>
+    </div>
+
+    <label for="TargetYaw">Hướng nhìn ngang camera</label>
+    <div>
+        <input id="TargetYaw"
+               name="TargetYaw"
+               class="@(hasTargetYawError ? "input-error" : "")"
+               value="@targetYawValue" />
+        @Html.ValidationMessage("TargetYaw", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Hướng camera sau khi chuyển scene. Dùng để chỉnh camera nhìn sang trái hoặc phải theo ý muốn.
+            Giá trị mặc định khi tạo mới sẽ lấy theo Yaw hotspot.
+        </div>
+    </div>
+
+    <label for="TargetHfov">Độ gần / xa camera</label>
+    <div>
+        <input id="TargetHfov"
+               name="TargetHfov"
+               class="@(hasTargetHfovError ? "input-error" : "")"
+               value="@targetHfovValue" />
+        @Html.ValidationMessage("TargetHfov", "", new { @class = "field-validation" })
+        <div class="sub-hint">
+            Độ zoom sau khi chuyển scene. Số nhỏ = nhìn gần hơn, số lớn = nhìn xa hơn.
+            Giá trị mặc định khi tạo mới: 110.
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Save</button>
+
+        <a class="btn-back"
+           href="@Url.Action("Index", "VrHotspot", new { area = "Admin", sceneId = Model.SceneId })">
+            Back
+        </a>
+    </div>
+}
+
+<link rel="stylesheet" href="@Url.Content("~/Content/pannellum/pannellum.css")" />
+<script src="@Url.Content("~/Content/pannellum/pannellum.js")"></script>
+<script src="@Url.Content("~/Scripts/Vr/vr-hotspot-editor.js")"></script>
+
+<script>
+    (function () {
+        var panoUrl = '@panoUrlJs';
+        var panoType = '@panoTypeJs';
+        var viewer = null;
+        var sceneConfig = null;
+
+        function getResponsiveHfov(baseHfov) {
+            var isMobile = window.matchMedia("(max-width: 768px)").matches;
+            var isTablet = window.matchMedia("(max-width: 1024px)").matches && !isMobile;
+
+            var v = typeof baseHfov === "number" ? baseHfov : 100;
+
+            if (isMobile) return Math.min(v, 56);
+            if (isTablet) return Math.min(v, 72);
+            return v;
+        }
+
+        function buildViewerConfig() {
+            if (panoType && panoType.toLowerCase() === "multires") {
+                sceneConfig = {
+                    "type": "multires",
+                    "multiRes": {
+                        "basePath": '@multiresBasePathJs',
+                        "path": '@mrPathJs',
+                        "fallbackPath": '@mrFallbackPathJs',
+                        "extension": '@mrExtensionJs',
+                        "tileResolution": @tileResolution,
+                        "maxLevel": @maxLevel,
+                        "cubeResolution": @cubeResolution
+                    },
+                    "hfov": getResponsiveHfov(100),
+                    "minHfov": window.matchMedia("(max-width: 768px)").matches ? 34 : 58,
+                    "maxHfov": window.matchMedia("(max-width: 768px)").matches ? 72 : 118,
+                    "showControls": false,
+                    "mouseZoom": true,
+                    "draggable": true
+                };
+
+                return sceneConfig;
+            }
+
+            sceneConfig = {
+                "type": "equirectangular",
+                "panorama": panoUrl,
+                "hfov": getResponsiveHfov(100),
+                "minHfov": window.matchMedia("(max-width: 768px)").matches ? 34 : 58,
+                "maxHfov": window.matchMedia("(max-width: 768px)").matches ? 72 : 118,
+                "showControls": false,
+                "mouseZoom": true,
+                "draggable": true
+            };
+
+            return sceneConfig;
+        }
+
+        function renderInitialMarker() {
+            var pitch = parseFloat(document.getElementById('Pitch').value || "0");
+            var yaw = parseFloat(document.getElementById('Yaw').value || "0");
+
+            if (window.VrHotspotEditor && typeof window.VrHotspotEditor.addPreviewMarker === "function") {
+                window.VrHotspotEditor.addPreviewMarker(pitch, yaw);
+            }
+        }
+
+        if (!panoUrl && (!panoType || panoType.toLowerCase() !== "multires")) {
+            return;
+        }
+
+        viewer = pannellum.viewer('pano', buildViewerConfig());
+
+        viewer.on('load', function () {
+            if (window.VrHotspotEditor && typeof window.VrHotspotEditor.enable === "function") {
+                window.VrHotspotEditor.enable(viewer, @Model.SceneId);
+            }
+
+            renderInitialMarker();
+        });
+    })();
+</script>
+
+<script>
+    (function () {
+        var isEdit = @(isEdit ? "true" : "false");
+
+        var pitchInput = document.getElementById("Pitch");
+        var yawInput = document.getElementById("Yaw");
+        var targetPitchInput = document.getElementById("TargetPitch");
+        var targetYawInput = document.getElementById("TargetYaw");
+
+        if (!pitchInput || !yawInput || !targetPitchInput || !targetYawInput) return;
+        if (isEdit) return;
+
+        var lastAutoPitch = (targetPitchInput.value || "").trim();
+        var lastAutoYaw = (targetYawInput.value || "").trim();
+
+        function shouldReplace(currentValue, lastAutoValue) {
+            currentValue = (currentValue || "").trim();
+            return currentValue === "" || currentValue === lastAutoValue;
+        }
+
+        function syncPitch() {
+            var v = (pitchInput.value || "").trim();
+            if (shouldReplace(targetPitchInput.value, lastAutoPitch)) {
+                targetPitchInput.value = v;
+                lastAutoPitch = v;
+            }
+        }
+
+        function syncYaw() {
+            var v = (yawInput.value || "").trim();
+            if (shouldReplace(targetYawInput.value, lastAutoYaw)) {
+                targetYawInput.value = v;
+                lastAutoYaw = v;
+            }
+        }
+
+        pitchInput.addEventListener("input", syncPitch);
+        pitchInput.addEventListener("change", syncPitch);
+
+        yawInput.addEventListener("input", syncYaw);
+        yawInput.addEventListener("change", syncYaw);
+    })();
+</script>
+
+<script>
+    (function () {
+        var firstError = document.querySelector('.input-error');
+        if (!firstError) return;
+
+        if (typeof firstError.scrollIntoView === "function") {
+            firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        if (typeof firstError.focus === "function") {
+            firstError.focus();
+        }
+    })();
+</script>

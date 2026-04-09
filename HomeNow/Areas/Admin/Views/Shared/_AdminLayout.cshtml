@@ -1,0 +1,514 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HomeWow Admin</title>
+
+    <!-- Giữ nguyên Bootstrap của bạn -->
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap.css")" />
+
+    <!-- Styles: Admin dark glassy + bảng, badge, form -->
+    <style>
+                :root {
+                    /* ==== Design tokens (Dark, glassy) ==== */
+                    --bg: #0c1220; /* nền sâu, ít noise hơn */
+                    --bg2: #0b1220;
+                    --card: rgba(255,255,255,.05);
+                    --elevated: rgba(255,255,255,.06);
+                    --border: rgba(255,255,255,.10);
+                    --divider: rgba(255,255,255,.08);
+                    --text: rgba(255,255,255,.92);
+                    --muted: rgba(255,255,255,.72);
+                    --muted-2: rgba(255,255,255,.55);
+                    --primary: #6366f1; /* indigo-500/600 */
+                    --primary-2: #4f46e5;
+                    --accent: #22d3ee; /* cyan-400/500 */
+
+                    --success: #22c55e;
+                    --danger: #ef4444;
+                    --warning: #f59e0b;
+                    --ring: rgba(99,102,241,.45);
+                    --radius: 16px;
+                    --shadow-1: 0 8px 24px rgba(0,0,0,.28);
+                    --shadow-2: 0 16px 40px rgba(0,0,0,.35);
+                }
+
+                * {
+                    box-sizing: border-box
+                }
+
+                html, body {
+                    height: 100%;
+                }
+
+                body {
+                    margin: 0;
+                    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+                    line-height: 1.55;
+                    color: var(--text);
+                    background: radial-gradient(900px 420px at 12% 10%, rgba(99, 102, 241, .18), transparent 60%), radial-gradient(900px 420px at 88% 20%, rgba(34, 211, 238, .14), transparent 60%), linear-gradient(180deg, var(--bg2), #2563eb);
+                    -webkit-font-smoothing: antialiased;
+                    text-rendering: optimizeLegibility;
+                    overflow: hidden
+                }
+
+                /* ===== Shell ===== */
+                .admin-shell {
+                    display: flex;
+                    min-height: 100vh;
+                }
+
+                .admin-sidebar {
+                    width: 260px;
+                    padding: 20px 14px;
+                    background: rgba(255,255,255,.03);
+                    border-right: 1px solid var(--divider);
+                    color: var(--muted);
+                    /*  overflow: auto;*/
+                    position: sticky;
+                    top: 0;
+                    height: 100vh;
+                }
+
+                @@supports (backdrop-filter: blur(8px)) {
+                    .admin-sidebar {
+                        backdrop-filter: blur(10px);
+                    }
+                }
+
+                /* Option: style menu trong _AdminMenu (nếu có ul/li) */
+                .admin-sidebar .sidebar-menu {
+                    list-style: none;
+                    padding: 6px;
+                    margin: 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
+
+                .admin-sidebar .sidebar-item {
+                }
+
+                .admin-sidebar .sidebar-link {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px 12px;
+                    border-radius: 12px;
+                    color: var(--text);
+                    text-decoration: none;
+                    border: 1px solid transparent;
+                    transition: background .18s ease, border-color .18s ease, transform .06s ease;
+                }
+
+                    .admin-sidebar .sidebar-link:hover {
+                        background: rgba(255,255,255,.06);
+                        border-color: var(--border);
+                        transform: translateY(-1px);
+                    }
+
+                    .admin-sidebar .sidebar-link.active {
+                        background: linear-gradient(180deg, rgba(99,102,241,.24), rgba(99,102,241,.12));
+                        border-color: rgba(99,102,241,.35);
+                        color: #fff;
+                    }
+
+                /* ===== Main ===== */
+                .admin-main {
+                    flex: 1;
+                    padding: 20px;
+                    display: flex;
+                    flex-direction: column;
+                    min-width: 0;
+                    gap: 16px;
+                }
+
+                .admin-topbar {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 12px 16px;
+                    border-radius: var(--radius);
+                    background: var(--elevated);
+                    border: 1px solid var(--border);
+                    box-shadow: var(--shadow-1);
+                    position: sticky;
+                    top: 0;
+                    z-index: 5;
+                }
+
+                @@supports (backdrop-filter: blur(10px)) {
+                    .admin-topbar {
+                        backdrop-filter: blur(12px);
+                    }
+                }
+
+                .admin-title {
+                    font-weight: 800;
+                    font-size: 16px;
+                    letter-spacing: .2px;
+                    color: white;
+                }
+
+                .admin-actions a,
+                .admin-actions button {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 8px 12px;
+                    font-weight: 600;
+                    font-size: 13px;
+                    border-radius: 10px;
+                    border: 1px solid var(--border);
+                    color: var(--text);
+                    background: transparent;
+                    text-decoration: none;
+                    transition: background .18s ease, border-color .18s ease, transform .06s ease;
+                }
+
+                    .admin-actions a:hover,
+                    .admin-actions button:hover {
+                        background: rgba(255,255,255,.06);
+                        transform: translateY(-1px);
+                    }
+
+                .admin-actions .btn-primary {
+                    border-color: rgba(99,102,241,.4);
+                    color: #fff;
+                    background: linear-gradient(180deg, var(--primary), var(--primary-2));
+                    box-shadow: 0 8px 20px rgba(99,102,241,.35);
+                }
+
+                    .admin-actions .btn-primary:hover {
+                        filter: brightness(1.08);
+                    }
+
+                .admin-actions .btn-ghost {
+                    color: white;
+                    border-color: var(--border);
+                    background: transparent;
+                }
+
+                /*.admin-content{
+          flex:1;
+          padding: 18px;
+          border-radius: var(--radius);
+          background: var(--card);
+          border: 1px solid var(--border);
+          box-shadow: var(--shadow-2);
+          overflow:auto;
+        }*/
+                .admin-content {
+                    flex: 1;
+                    padding: 18px;
+                    border-radius: var(--radius);
+                    background: white;
+                    border: 1px solid var(--border);
+                    box-shadow: var(--shadow-2);
+                    max-height: 88vh;
+                    overflow: auto;
+                }
+                /* ===== Links & focus ===== */
+                a {
+                    color: rgba(255,255,255,.9);
+                    text-decoration: none;
+                }
+
+                    a:hover {
+                        text-decoration: underline;
+                    }
+
+                :focus-visible {
+                    outline: 3px solid var(--ring);
+                    outline-offset: 2px;
+                    border-radius: 12px;
+                }
+
+                /* ===== Tables (dùng chung với trang VR Scenes) ===== */
+                .table {
+                    width: 100%;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                    background: rgba(255,255,255,.02);
+                    border: 1px solid var(--border);
+                    border-radius: 14px;
+                    overflow: hidden;
+                }
+
+                    .table thead th {
+                        background: rgba(255,255,255,.04);
+                        color: var(--muted);
+                        font-size: 12.5px;
+                        font-weight: 700;
+                        text-align: left;
+                        padding: 12px 14px;
+                        border-bottom: 1px solid var(--border);
+                        position: sticky;
+                        top: 0;
+                        z-index: 1;
+                    }
+
+                    .table tbody td {
+                        padding: 14px;
+                        border-bottom: 1px solid var(--divider);
+                        color: var(--text);
+                        vertical-align: middle;
+                    }
+
+                    .table tbody tr:last-child td {
+                        border-bottom: none;
+                    }
+
+                    .table tbody tr {
+                        transition: background .16s ease;
+                    }
+
+                        .table tbody tr:hover {
+                            background: rgba(255,255,255,.04);
+                        }
+
+                    /* Thumbnail chuẩn */
+                    .table td img {
+                        display: block;
+                        width: 120px;
+                        height: 72px;
+                        object-fit: cover;
+                        border-radius: 8px;
+                        border: 1px solid var(--border);
+                        box-shadow: 0 1px 2px rgba(0,0,0,.25);
+                    }
+
+                    /* Actions trong ô cuối cùng */
+                    .table td:last-child {
+                        white-space: nowrap;
+                    }
+
+                        .table td:last-child a,
+                        .table td:last-child button {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 6px;
+                            padding: 8px 12px;
+                            margin-right: 8px;
+                            font-weight: 600;
+                            font-size: 13px;
+                            background: transparent;
+                            color: var(--text);
+                            border: 1px solid var(--border);
+                            border-radius: 8px;
+                            text-decoration: none;
+                            cursor: pointer;
+                            transition: background .16s ease, border-color .16s ease, transform .06s ease;
+                        }
+
+                            .table td:last-child a:hover,
+                            .table td:last-child button:hover {
+                                background: rgba(255,255,255,.06);
+                                transform: translateY(-1px);
+                            }
+                        /* Nhấn mạnh Delete */
+                        .table td:last-child form button {
+                            background: rgba(239,68,68,.08);
+                            border-color: rgba(239,68,68,.35);
+                            color: #fecaca;
+                        }
+
+                            .table td:last-child form button:hover {
+                                background: rgba(239,68,68,.14);
+                            }
+
+                /* Badge */
+                .badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 4px 10px;
+                    font-size: 12.5px;
+                    font-weight: 800;
+                    border-radius: 999px;
+                    border: 1px solid var(--border);
+                    background: rgba(255,255,255,.06);
+                    color: var(--text);
+                }
+
+                    .badge::before {
+                        content: "";
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 999px;
+                        background: currentColor;
+                    }
+
+                .badge--success {
+                    background: rgba(34,197,94,.12);
+                    border-color: rgba(34,197,94,.35);
+                    color: #86efac;
+                }
+
+                /* ===== Forms ===== */
+                input[type="text"], input[type="number"],
+                input[type="email"], input[type="url"],
+                select, textarea {
+                    width: 100%;
+                    padding: 10px 12px;
+                    border-radius: 10px;
+                    background: rgba(255,255,255,.04);
+                    color: var(--text);
+                    border: 1px solid var(--border);
+                    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+                }
+
+                    input:focus, select:focus, textarea:focus {
+                        border-color: rgba(99,102,241,.45);
+                        box-shadow: 0 0 0 4px rgba(99,102,241,.18);
+                        outline: none;
+                    }
+
+                /* ===== Scrollbars ===== */
+                .admin-sidebar, .admin-content {
+                    scrollbar-width: thin; /* Firefox */
+                    scrollbar-color: rgba(255,255,255,.25) transparent;
+                }
+
+                    .admin-sidebar::-webkit-scrollbar,
+                    .admin-content::-webkit-scrollbar {
+                        width: 10px;
+                        height: 10px;
+                    }
+
+                    .admin-sidebar::-webkit-scrollbar-thumb,
+                    .admin-content::-webkit-scrollbar-thumb {
+                        background: rgba(255,255,255,.22);
+                        border-radius: 999px;
+                        border: 2px solid transparent;
+                        background-clip: content-box;
+                    }
+
+                    .admin-sidebar::-webkit-scrollbar-track,
+                    .admin-content::-webkit-scrollbar-track {
+                        background: transparent;
+                    }
+
+                /* ===== Responsive ===== */
+                /* Màn hình <= 1024px: sidebar gọn */
+                @@media (max-width: 1024px) {
+                    .admin-sidebar {
+                        width: 220px;
+                    }
+
+                    .admin-main {
+                        padding: 16px;
+                    }
+
+                    .admin-content {
+                        padding: 16px;
+                    }
+                }
+
+                /* Màn hình <= 768px: sidebar ẩn theo overlay (có nút bật/tắt) */
+                @@media (max-width: 768px) {
+                    .admin-shell {
+                        position: relative;
+                    }
+
+                    .admin-sidebar {
+                        position: fixed;
+                        left: -280px;
+                        top: 0;
+                        bottom: 0;
+                        height: 100dvh;
+                        width: 260px;
+                        z-index: 20;
+                        box-shadow: var(--shadow-2);
+                        transition: left .25s ease;
+                    }
+
+                    body.sidebar-open .admin-sidebar {
+                        left: 0;
+                    }
+                    /* backdrop khi sidebar mở */
+                    body.sidebar-open::before {
+                        content: "";
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0,0,0,.45);
+                        z-index: 15;
+                    }
+                    /* Nút menu trên topbar */
+                    .sidebar-toggle {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 38px;
+                        height: 38px;
+                        border-radius: 12px;
+                        border: 1px solid var(--border);
+                        background: rgba(255,255,255,.04);
+                        color: #fff;
+                    }
+                }
+
+                /* ===== Giảm chuyển động nếu người dùng yêu cầu ===== */
+                @@media (prefers-reduced-motion: reduce) {
+                    * {
+                        animation-duration: .01ms !important;
+                        animation-iteration-count: 1 !important;
+                        transition-duration: .01ms !important;
+                        scroll-behavior: auto !important;
+                    }
+                }
+    </style>
+</head>
+
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            @Html.Partial("_AdminMenu")
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="sidebar-toggle" aria-label="Mở menu" title="Mở menu"></button>
+                    <div class="admin-title">HomeWow Admin Panel</div>
+                </div>
+
+                <div class="admin-actions">
+                    <a class="btn-ghost" href="@Url.Content("~/")" target="_blank" rel="noopener">View Website</a>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <!-- JS toggle sidebar (mobile) -->
+    <script>
+        (function () {
+            const btn = document.querySelector('.sidebar-toggle');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    document.body.classList.toggle('sidebar-open');
+                });
+            }
+            // Đóng sidebar khi bấm ra ngoài
+            document.addEventListener('click', function (e) {
+                if (document.body.classList.contains('sidebar-open')) {
+                    const sidebar = document.querySelector('.admin-sidebar');
+                    const inside = sidebar && sidebar.contains(e.target);
+                    const isButton = e.target.closest('.sidebar-toggle');
+                    if (!inside && !isButton) document.body.classList.remove('sidebar-open');
+                }
+            }, { passive: true });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+﻿@using System.Linq
+@using System.Web
+@using Core.Models
+@using HomeNow.Resources
+
+@model System.Collections.Generic.List<Core.Models.PropertyListItemViewModel>
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+        if (string.IsNullOrEmpty(p)) return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/")) return Url.Content(p);
+        if (p.StartsWith("/")) return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+@{
+    ViewBag.Title = HomeTexts.Favorite_Title;
+
+    var jsNeedLogin = HttpUtility.JavaScriptStringEncode(HomeTexts.Favorite_NeedLogin);
+    var jsUpdateFail = HttpUtility.JavaScriptStringEncode(HomeTexts.Favorite_UpdateFailed);
+    var favTitle = HomeTexts.Favorite_Title;
+    var favEmpty = HomeTexts.Favorite_Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/Content/style/shared/property-cards.css" />
+
+    <style>
+        .favorite-page {
+            max-width: 1200px;
+            margin: 24px auto 40px;
+            padding: 0 16px;
+            box-sizing: border-box;
+        }
+
+        .favorite-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+            .favorite-page-header h2 {
+                font-size: 1.6rem;
+                font-weight: 1000;
+                margin: 0;
+                padding: 12px 0;
+                color: #0f172a;
+            }
+
+        .favorite-empty {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 8px 0 0;
+        }
+
+        .favorite-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        /* override riêng cho trang favorite: nút xóa màu đỏ */
+        .favorite-page .property-card--hero .property-card-fav {
+            background: #ef4444;
+            border: none;
+        }
+
+            .favorite-page .property-card--hero .property-card-fav i {
+                color: #fff !important;
+                font-size: 14px;
+            }
+
+        .favorite-page .property-card--hero .property-card-price {
+            color: #ef4444;
+        }
+
+        @@media (max-width: 991px) {
+            .favorite-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .favorite-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .favorite-page-header h2 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+}
+
+<div class="favorite-page">
+    <div class="favorite-page-header">
+        <h2>@HomeTexts.Favorite_Title</h2>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <p class="favorite-empty">@HomeTexts.Favorite_Empty</p>
+    }
+    else
+    {
+        <div class="favorite-grid">
+            @foreach (var item in Model)
+            {
+                var rawInfor = item.InforProperty ?? "";
+                var tags = rawInfor
+                    .Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
+                    .Select(t => t.Trim())
+                    .Where(t => t.Length > 0)
+                    .ToList();
+
+                var thumb = (item.ThumbnailUrl ?? "").Trim();
+                if (!string.IsNullOrEmpty(thumb) &&
+                    !thumb.StartsWith("http", System.StringComparison.OrdinalIgnoreCase) &&
+                    !thumb.StartsWith("/"))
+                {
+                    thumb = "/" + thumb;
+                }
+
+                var detailUrl = Url.Action("Detail", "Property", new { id = item.PropertyId });
+                var hasArea = item.Area > 0;
+
+                <div class="property-card property-card--hero">
+                    <div class="property-card-media">
+                        <a class="property-card-link property-card-link--image"
+                           href="@detailUrl">
+                            <img src="@(thumb.StartsWith("http", System.StringComparison.OrdinalIgnoreCase) ? thumb : FixUrl(thumb))"
+                                 alt="@item.Title"
+                                 loading="lazy"
+                                 decoding="async" />
+                        </a>
+
+                        <button type="button"
+                                class="property-card-fav js-fav-toggle @(item.IsFavorite ? "is-fav" : "")"
+                                data-id="@item.PropertyId"
+                                aria-label="@HomeTexts.Favorite_Title">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+
+                    <a class="property-card-link property-card-link--body"
+                       href="@detailUrl">
+
+                        <div class="property-card-body">
+                            <div class="property-card-title">@item.Title</div>
+
+                            <div class="property-card-price">
+                                @item.PriceShort
+                            </div>
+
+                            <div class="property-card-address">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>@item.Address</span>
+                            </div>
+
+                            @if (tags.Any() || hasArea)
+                            {
+                                <div class="property-card-meta-inline">
+                                    @for (int i = 0; i < tags.Count; i++)
+                                    {
+                                        <span class="property-card-meta-item">@tags[i]</span>
+                                        if (i < tags.Count - 1 || hasArea)
+                                        {
+                                            <span class="property-card-meta-sep">•</span>
+                                        }
+                                    }
+
+                                    @if (hasArea)
+                                    {
+                                        <span class="property-card-meta-item property-card-meta-item-area">
+                                            <i class="fa-solid fa-ruler-combined"></i>
+                                            <span>@item.Area m²</span>
+                                        </span>
+                                    }
+                                </div>
+                            }
+
+                            <div class="property-card-bottom">
+                                <div class="property-view-count">
+                                    <i class="fa-regular fa-eye"></i>
+                                    <span>@item.ViewCountText</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            $(document).on('click', '.js-fav-toggle', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var $btn = $(this);
+                var propertyId = $btn.data('id');
+
+                $.ajax({
+                    url: '@Url.Action("ToggleFavorite", "Property")',
+                    type: 'POST',
+                    data: { propertyId: propertyId },
+                    success: function (res) {
+                        if (!res) return;
+
+                        if (res.needLogin || res.requiresLogin) {
+                            if (window.loginModal && typeof window.loginModal.open === 'function') {
+                                window.loginModal.open(window.location.pathname + window.location.search);
+                            } else {
+                                alert('@jsNeedLogin');
+                            }
+                            return;
+                        }
+
+                        if (res.success) {
+                            if (res.isFavorite) {
+                                $btn.addClass('is-fav');
+                            } else {
+                                $btn.removeClass('is-fav');
+                                $btn.closest('.property-card').fadeOut(200, function () {
+                                    $(this).remove();
+
+                                    if ($('.favorite-grid .property-card').length === 0) {
+                                        $('.favorite-grid').replaceWith('<p class="favorite-empty">@favEmpty</p>');
+                                    }
+                                });
+                            }
+                        }
+                    },
+                    error: function () {
+                        alert('@jsUpdateFail');
+                    }
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,432 @@
+﻿@model Core.ViewModels.Admin.UserPropertyDetailVm
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Property Detail";
+    var ownerId = ViewBag.OwnerId != null ? (int)ViewBag.OwnerId : Model.OwnerId;
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p)) return "";
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public string FmtMoney(decimal price)
+    {
+        return string.Format("{0:N0}", price);
+    }
+
+    public string MapListing(string v)
+    {
+        v = (v ?? "").ToLower();
+        if (v == "rent") return "Cho thuê";
+        if (v == "sale") return "Bán";
+        return v;
+    }
+}
+<style>
+    .pd-wrap {
+        color: #0f172a;
+    }
+
+    .pd-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .pd-title {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.25;
+    }
+
+    .pd-sub {
+        color: #64748b;
+        margin-top: 8px;
+        line-height: 1.6;
+    }
+
+    .pd-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none !important;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #0f172a !important;
+    }
+
+        .pd-btn:hover {
+            background: #f8fafc;
+        }
+
+    .pd-layout {
+        display: grid;
+        grid-template-columns: 1.45fr .95fr;
+        gap: 20px;
+    }
+
+    .pd-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 12px 34px rgba(15,23,42,.06);
+    }
+
+    .pd-hero {
+        position: relative;
+        min-height: 420px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+
+        .pd-hero img {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            display: block;
+        }
+
+    .pd-hero__empty {
+        width: 100%;
+        height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg,#cbd5e1,#94a3b8);
+        color: #fff;
+        font-size: 28px;
+        font-weight: 900;
+    }
+
+    .pd-hero__overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(15,23,42,.62), rgba(15,23,42,0) 55%);
+    }
+
+    .pd-hero__chips {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pd-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.95);
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(255,255,255,.9);
+    }
+
+    .pd-main {
+        padding: 22px;
+    }
+
+    .pd-price {
+        font-size: 34px;
+        font-weight: 900;
+        color: #111827;
+        line-height: 1;
+        margin-bottom: 14px;
+    }
+
+    .pd-location {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.7;
+        margin-bottom: 16px;
+    }
+
+    .pd-stats {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .pd-stat {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px;
+        text-align: center;
+    }
+
+        .pd-stat .k {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .pd-stat .v {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+    .pd-section {
+        margin-top: 20px;
+    }
+
+    .pd-section__title {
+        font-size: 16px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 10px;
+    }
+
+    .pd-text {
+        color: #334155;
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+
+    .pd-side {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .pd-meta {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px;
+        background: #fff;
+    }
+
+    .pd-meta__title {
+        font-size: 15px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 12px;
+    }
+
+    .pd-meta__grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .pd-meta__item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px;
+    }
+
+    .pd-meta__label {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .pd-meta__value {
+        color: #0f172a;
+        font-weight: 800;
+        line-height: 1.55;
+        word-break: break-word;
+    }
+
+    @@media (max-width: 980px) {
+        .pd-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .pd-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+</style>
+
+<div class="pd-wrap">
+    <div class="pd-top">
+        <div>
+            <h1 class="pd-title">@Model.Title</h1>
+            <div class="pd-sub">
+                Property ID: <strong>#@Model.PropertyId</strong> ·
+                Owner: <strong>@(string.IsNullOrWhiteSpace(Model.OwnerName) ? "(chưa có tên)" : Model.OwnerName)</strong>
+            </div>
+        </div>
+
+        <div class="pd-actions">
+            <a class="pd-btn" href="@Url.Action("LandlordProperties", "User", new { area = "Admin", id = ownerId })">← Quay lại danh sách nhà</a>
+            <a class="pd-btn" href="@Url.Action("Index", "User", new { area = "Admin" })">Users</a>
+        </div>
+    </div>
+
+    <div class="pd-layout">
+        <div class="pd-card">
+            <div class="pd-hero">
+                @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+                {
+                    <img src="@FixUrl(Model.CoverImageUrl)" alt="@Model.Title" />
+                }
+                else
+                {
+                    <div class="pd-hero__empty">NO IMAGE</div>
+                }
+
+                <div class="pd-hero__overlay"></div>
+                <div class="pd-hero__chips">
+                    <span class="pd-chip">@Model.Service</span>
+                    <span class="pd-chip">@MapListing(Model.ListingType)</span>
+                    <span class="pd-chip">@Model.PropertyType</span>
+                    <span class="pd-chip">@Model.Status</span>
+                    <span class="pd-chip">VR: @(Model.IsVrAvailable ? "Yes" : "No")</span>
+                    @if (Model.IsFeatured)
+                    {
+                        <span class="pd-chip">Featured</span>
+                    }
+                </div>
+            </div>
+
+            <div class="pd-main">
+                <div class="pd-price">@FmtMoney(Model.Price)</div>
+
+                <div class="pd-location">
+                    @(string.IsNullOrWhiteSpace(Model.WardName) ? "" : Model.WardName + ", ")
+                    @(string.IsNullOrWhiteSpace(Model.CityName) ? "" : Model.CityName)<br />
+                    @Model.AddressLine
+                </div>
+
+                <div class="pd-stats">
+                    <div class="pd-stat">
+                        <div class="k">Diện tích</div>
+                        <div class="v">@Model.AreaSqm m²</div>
+                    </div>
+                    <div class="pd-stat">
+                        <div class="k">Views</div>
+                        <div class="v">@Model.ViewCount</div>
+                    </div>
+                    <div class="pd-stat">
+                        <div class="k">Leads</div>
+                        <div class="v">@Model.LeadQty</div>
+                    </div>
+                    <div class="pd-stat">
+                        <div class="k">Favorites</div>
+                        <div class="v">@Model.FavoriteQty</div>
+                    </div>
+                </div>
+
+                <div class="pd-section">
+                    <div class="pd-section__title">Mô tả</div>
+                    <div class="pd-text">
+                        @(string.IsNullOrWhiteSpace(Model.Description) ? "Chưa có mô tả." : Model.Description)
+                    </div>
+                </div>
+
+                <div class="pd-section">
+                    <div class="pd-section__title">Thông tin cơ bản</div>
+                    <div class="pd-text">
+                        @(string.IsNullOrWhiteSpace(Model.InforProperty) ? "Chưa có thông tin cơ bản." : Model.InforProperty)
+                    </div>
+                </div>
+
+                <div class="pd-section">
+                    <div class="pd-section__title">Tiện ích</div>
+                    <div class="pd-text">
+                        @(string.IsNullOrWhiteSpace(Model.Amenities) ? "Chưa có tiện ích." : Model.Amenities)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pd-side">
+            <div class="pd-meta">
+                <div class="pd-meta__title">Thông tin owner</div>
+                <div class="pd-meta__grid">
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Tên owner</div>
+                        <div class="pd-meta__value">@(string.IsNullOrWhiteSpace(Model.OwnerName) ? "-" : Model.OwnerName)</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Email</div>
+                        <div class="pd-meta__value">@(string.IsNullOrWhiteSpace(Model.OwnerEmail) ? "-" : Model.OwnerEmail)</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Phone</div>
+                        <div class="pd-meta__value">@(string.IsNullOrWhiteSpace(Model.OwnerPhone) ? "-" : Model.OwnerPhone)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-meta">
+                <div class="pd-meta__title">Thông tin property</div>
+                <div class="pd-meta__grid">
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Service</div>
+                        <div class="pd-meta__value">@Model.Service</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Listing Type</div>
+                        <div class="pd-meta__value">@MapListing(Model.ListingType)</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Property Type</div>
+                        <div class="pd-meta__value">@Model.PropertyType</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Status</div>
+                        <div class="pd-meta__value">@Model.Status</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Featured</div>
+                        <div class="pd-meta__value">@(Model.IsFeatured ? "Yes" : "No")</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">VR Available</div>
+                        <div class="pd-meta__value">@(Model.IsVrAvailable ? "Yes" : "No")</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Created At</div>
+                        <div class="pd-meta__value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="pd-meta__item">
+                        <div class="pd-meta__label">Updated At</div>
+                        <div class="pd-meta__value">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

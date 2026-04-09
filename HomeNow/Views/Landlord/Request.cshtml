@@ -1,0 +1,2065 @@
+﻿@using HomeNow.Resources
+@using System.Web
+@model Core.Models.Lead
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = HomeTexts.Meta_PageTitle;
+
+    var currentLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name ?? "vi-VN";
+    var isVi = currentLang.StartsWith("vi");
+    var isEn = currentLang.StartsWith("en");
+    var isZh = currentLang.StartsWith("zh");
+
+    var browseNowText = isEn ? "Find homes now" : isZh ? "立即找房" : "Tìm nhà ngay";
+    var postNowText = isEn ? "Post listing" : isZh ? "立即发布" : "Đăng tin";
+    var previewTitle = isEn ? "Experience practical home viewing right on screen"
+                    : isZh ? "直接在屏幕上体验真实看房"
+                    : "Trải nghiệm xem nhà thực tế ngay trên màn hình";
+
+    var previewSubtitle = isEn ? "Expand your reach with 360° technology and help tenants or buyers decide faster."
+                       : isZh ? "通过 360° 技术扩大触达范围，帮助租客或买家更快做决定。"
+                       : "Khách phù hợp không cần đến tận nơi vẫn có thể xem rõ không gian và ra quyết định nhanh hơn.";
+
+    //var previewTab1 = isEn ? "For renters" : isZh ? "面向租客" : "Dành cho Người thuê";
+    //var previewTab2 = isEn ? "For buyers" : isZh ? "面向买家" : "Người mua";
+
+    var previewBullet1 = isEn ? "Clear information, easy to compare and shortlist"
+                      : isZh ? "信息清晰，方便比较与筛选"
+                      : "Thông tin chính xác, dễ so sánh và rút gọn lựa chọn";
+
+    var previewBullet2 = isEn ? "360° viewing supports remote decision making"
+                      : isZh ? "360° 看房支持远程决策"
+                      : "Xem nhà từ xa với ảnh 360° hỗ trợ ra quyết định nhanh";
+
+    var previewBullet3 = isEn ? "Save time for owners and serious customers"
+                      : isZh ? "为房东与意向客户节省时间"
+                      : "Tiết kiệm thời gian cho chủ nhà và khách thật sự có nhu cầu";
+
+    var previewBullet4 = isEn ? "Increase conversion with more practical experience"
+                      : isZh ? "用更真实的体验提升转 đổi"
+                      : "Tăng tỉ lệ chốt nhờ trải nghiệm thực tế hơn";
+
+    var processHeading = isEn ? "Simple cooperation process"
+                       : isZh ? "简单合作流程"
+                       : "QUY TRÌNH HỢP TÁC ĐƠN GIẢN";
+
+    var processCardTitle = isEn ? "Professional 360° service process"
+                        : isZh ? "专业 360° 服务流程"
+                        : "Quy trình dịch vụ ảnh 360° chuyên nghiệp";
+
+    var processStep1Title = isEn ? "Register information" : isZh ? "提交信息" : "Đăng ký";
+    var processStep1Text = isEn ? "Submit a request via the website or contact NhaWow directly."
+                       : isZh ? "通过网站提交请求，或直接联系 NhaWow。"
+                       : "Gửi yêu cầu qua website hoặc liên hệ trực tiếp với NhaWow.";
+
+    var processStep2Title = isEn ? "Consultation & confirmation" : isZh ? "咨询与确认" : "Tư vấn & xác nhận";
+    var processStep2Text = isEn ? "Our team will contact you and schedule a suitable time."
+                       : isZh ? "团队将联系并安排合适的时间。"
+                       : "Đội ngũ liên hệ, lên lịch phù hợp.";
+
+    var processStep3Title = isEn ? "Take photos" : isZh ? "拍照" : "Chụp hình";
+    var processStep3Text = isEn ? "Carry out 360-degree photography at the property."
+                       : isZh ? "在房地产现场进行 360 度拍摄。"
+                       : "Tiến hành chụp ảnh 360 tại bất động sản";
+
+    var processStep4Title = isEn ? "Processing & Publishing" : isZh ? "处理与发布" : "Xử lý & Đăng tải";
+    var processStep4Text = isEn ? "Process the 360-degree images and upload them to the system."
+                       : isZh ? "处理 360 度图像并上传至系统。"
+                       : "Xử lý hình ảnh 360 và đăng lên hệ thống. ";
+
+
+
+    var processStep5Title = isEn ? "Reach out to customers" : isZh ? "接触客户" : "Tiếp cận khách hàng";
+    var processStep5Text = isEn ? "The listing begins to reach potential tenants/buyers."
+                       : isZh ? "房源信息开始接触潜在的租客/买家。"
+                       : "Tin đăng bắt đầu tiếp cận khách thuê/mua.";
+
+    var formSideTitle = isEn ? "Register" : isZh ? "登记" : "Đăng ký";
+    //var formSideNote1 = isEn ? "Suitable for owners needing regular listing or 360° support."
+    //                 : isZh ? "适合需要普通发布或 360° 支持的房东。"
+    //                 : "Gửi yêu cầu nhanh nếu bạn cần đăng tin thường hoặc dùng dịch vụ 360°.";
+
+    //var formSideNote2 = isEn ? "Our team will contact you shortly after receiving your request."
+    //                 : isZh ? "提交后我们会尽快联系您。"
+    //                 : "Đội ngũ sẽ liên hệ lại sớm sau khi nhận được thông tin.";
+
+    var ctaTitle = isEn ? "Ready to post and reach potential customers every day?"
+                 : isZh ? "准备好发布房源并每天接触潜在客户了吗？"
+                 : "Sẵn sàng đăng tin và tiếp cận khách hàng hằng ngày hôm nay?";
+
+    var ctaBtn1 = isEn ? "Post now" : isZh ? "立即发布" : "Đăng tin ngay";
+    var ctaBtn2 = isEn ? "Get consultation" : isZh ? "预约咨询" : "Liên hệ tư vấn";
+
+    var feature1Title = isEn ? "Transparent information" : isZh ? "信息透明" : "Minh bạch thông tin";
+    var feature1Desc = isEn ? "Accurate information, continuously updated."
+                    : isZh ? "信息准确，持续更新。"
+                    : "Thông tin chính xác, cập nhật liên tục";
+
+    var feature2Title = isEn ? "Real experience" : isZh ? "真实体验" : "Trải nghiệm thực tế";
+    var feature2Desc = isEn ? "View homes anywhere with vivid 360° images."
+                    : isZh ? "随时看房，360° 画面更真实。"
+                    : "Xem nhà ở mọi nơi, ảnh 360° sống động";
+
+    var feature3Title = isEn ? "Fast connection" : isZh ? "快速连接" : "Nhanh chóng kết nối";
+    var feature3Desc = isEn ? "Many choices, save time and understand more easily."
+                    : isZh ? "选择更多，更省时，也更容易理解。"
+                    : "Nhiều lựa chọn, tiết kiệm và dễ hiểu";
+
+    var feature4Title = isEn ? "Easy to use" : isZh ? "简单易用" : "Dễ dàng sử dụng";
+    var feature4Desc = isEn ? "Reduce operation time and simplify decision making."
+                    : isZh ? "减少操作与决策时间。"
+                    : "Giảm thao tác và ra quyết định";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/Content/font-awesome/all.min.css">
+    @*<link rel="stylesheet" href="~/Content/style/Landlord/Landlord.css" />*@
+
+<style>
+    :root {
+        --ll-bg: #ededed;
+        --ll-surface: #ffffff;
+        --ll-text: #0f172a;
+        --ll-muted: #64748b;
+        --ll-primary: #2563eb;
+        --ll-primary-2: #34a6ff;
+        --ll-border: rgba(15, 23, 42, .08);
+        --ll-shadow: 0 18px 48px rgba(15, 23, 42, .10);
+        --ll-shadow-soft: 0 10px 30px rgba(15, 23, 42, .08);
+        --ll-radius-xl: 28px;
+        --ll-radius-lg: 22px;
+        --ll-radius-md: 16px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--ll-bg);
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .container_section {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+       /* padding: 0 clamp(14px, 2vw, 20px);*/
+        box-sizing: border-box;
+    }
+
+    /* =========================================================
+       HERO
+       ========================================================= */
+    .home-hero {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1792 / 586;
+        min-height: 0;
+        background-image: url('@Url.Content("~/Assets/Cities/landlord-hero-bg.png")');
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: 100% auto;
+        background-attachment: fixed;
+        background-color: #f5f7fb;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .home-hero::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    .home-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.22);
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .home-hero-bg {
+        display: none !important;
+    }
+
+    .home-hero-shell {
+        position: relative;
+        z-index: 3;
+        width: 90%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-top: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
+    }
+    .landlord-hero-card {
+        position: relative;
+        min-height: 100%;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+        isolation: isolate;
+    }
+
+  /*  .landlord-hero-card::before {
+        content: "";
+        position: absolute;
+        left: -22px;
+        top: -16px;
+        width: min(760px, 56vw);
+        height: calc(100% + 28px);
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        box-shadow:
+            0 28px 70px rgba(15, 23, 42, 0.16),
+            0 10px 24px rgba(15, 23, 42, 0.08);
+        z-index: 0;
+        pointer-events: none;
+    }*/
+
+    .landlord-hero-card > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .home-hero-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: clamp(20px, 3vw, 34px);
+    }
+
+    .home-header-left-box {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        min-width: 0;
+        flex: 1 1 auto;
+        text-decoration: none;
+        filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.14));
+    }
+
+    .img_logo {
+        height: clamp(38px, 3vw, 48px);
+        width: auto;
+    }
+
+    .img_logo_header {
+        height: clamp(38px, 3vw, 48px) !important;
+        width: auto;
+    }
+
+    .home-header-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+        .home-header-left-top {
+            display: flex;
+            align-items: baseline;
+            gap: .5rem;
+            font-size: clamp(1.2rem, 2vw, 1.7rem);
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 1.3) !important;
+        }
+    .hn-fav-menu {
+        text-shadow: 0 2px 4px rgba(0, 0, 0, .3) !important;
+    }
+    .home-header-left-tagline {
+        display: none;
+    }
+
+    .home-header-right-box {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        flex: 0 0 auto;
+        text-align: right;
+    }
+    .process-card {
+        height: 100%;
+    }
+    .home-header-right-top {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .home-header-right-top > a,
+    .home-header-right-top .account-trigger,
+    .home-header-right-top .nav-post,
+    .home-header-right-top .header-favorite-link,
+    .home-header-right-top .favorite-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: clamp(38px, 3vw, 42px);
+        padding: 0 clamp(12px, 1.4vw, 16px);
+        border-radius: 999px;
+        background: rgba(255,255,255,.96);
+        border: 1px solid rgba(46, 144, 250, .16);
+        color: #1e293b !important;
+        text-decoration: none !important;
+        font-size: clamp(.82rem, 1vw, .94rem);
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+    .home-header-right-top > a:hover,
+    .home-header-right-top .account-trigger:hover,
+    .home-header-right-top .nav-post:hover {
+        transform: translateY(-1px);
+        border-color: rgba(46, 144, 250, .35);
+    }
+
+    .home-header-right-top .nav-post {
+        background: linear-gradient(135deg, #3ba4ff 0%, #2563eb 100%);
+        color: #fff !important;
+        border-color: transparent;
+    }
+
+    .home-header-right-bottom {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255);
+        border: 1px solid rgba(15,23,42,.10);
+        color: #64748b;
+        font-size: clamp(.78rem, .95vw, .86rem);
+        font-weight: 700;
+    }
+
+    .home-header-right-bottom a {
+        color: #64748b;
+        text-decoration: none;
+    }
+
+    .home-header-right-bottom a.lang-active {
+        color: #2563eb;
+    }
+
+    .home-hero-main {
+        width: 100%;
+        max-width: 920px;
+        margin: 0;
+        display: block;
+    }
+
+    .landlord-hero-copy {
+        max-width: min(640px, 100%);
+        padding: 0;
+        padding-left: 7px;
+    }
+
+    .landlord-hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .14);
+        color: #ffffff;
+        font-size: clamp(.78rem, 1vw, .86rem);
+        font-weight: 800;
+        margin-bottom: 16px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    .home-main-title {
+        color: #ffffff !important;
+        font-size: clamp(2rem, 3.4vw, 3.15rem);
+        line-height: 1.12;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        margin: 0 0 14px;
+        text-align: left;
+        text-shadow: 0 2px 8px rgba(0,0,0,1.45);
+       /* max-width: 12ch;*/
+    }
+
+    .home-sub-title {
+        color: #ffffff !important;
+        font-size: clamp(.96rem, 1.15vw, 1.06rem);
+        line-height: 1.7;
+        max-width: 560px;
+        margin: 0 0 22px;
+        text-align: left;
+        text-shadow: 0 2px 8px rgba(0,0,0,1.42);
+    }
+
+    .landlord-hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-hero-action,
+    .btn-hero-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 14px;
+        font-size: clamp(.88rem, 1vw, .95rem);
+        font-weight: 800;
+        text-decoration: none !important;
+        transition: .2s ease;
+        box-shadow:
+            0 14px 30px rgba(15, 23, 42, 0.16),
+            0 4px 12px rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-hero-action {
+        background: linear-gradient(135deg, #34a6ff 0%, #2563eb 100%);
+        color: #fff !important;
+    }
+
+    .btn-hero-outline {
+        background: #fff;
+        color: #2563eb !important;
+        border: 1px solid rgba(37, 99, 235, .18);
+    }
+
+    .btn-hero-action:hover,
+    .btn-hero-outline:hover {
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       COMMON SECTION
+       ========================================================= */
+    .section {
+        padding: clamp(18px, 3vw, 28px) 0;
+    }
+
+    .section-title {
+        font-size: clamp(1.45rem, 2.2vw, 2rem);
+        line-height: 1.2;
+        color: #0f172a;
+        margin: 0 0 18px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+    }
+        .section-title::before {
+            display:none;
+        }
+
+    /* =========================================================
+       VALUE BOX
+       ========================================================= */
+    .landlord-values {
+        background: #ffffff;
+        border: 1px solid rgba(46, 144, 250, .10);
+        border-radius: 26px;
+        padding: clamp(10px, 1.5vw, 16px) clamp(10px, 1.6vw, 18px);
+        box-shadow: 0 14px 34px rgba(15, 23, 42, .06);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        align-items: stretch;
+    }
+
+    .feature-item {
+        position: relative;
+        padding: clamp(16px, 2vw, 22px) clamp(10px, 1.4vw, 18px);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 132px;
+    }
+
+    .feature-item + .feature-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 18px;
+        bottom: 18px;
+        width: 1px;
+        background: linear-gradient(180deg, transparent 0%, rgba(15,23,42,.08) 18%, rgba(15,23,42,.08) 82%, transparent 100%);
+    }
+
+    .feature-icon {
+        width: clamp(44px, 3.2vw, 50px);
+        height: clamp(44px, 3.2vw, 50px);
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9f2ff;
+        color: #3b82f6;
+        font-size: clamp(1rem, 1.3vw, 1.16rem);
+    }
+
+    .feature-item h4 {
+        margin: 0 0 8px;
+        color: #0f172a;
+        font-size: clamp(.95rem, 1.15vw, 1rem);
+        font-weight: 800;
+        line-height: 1.35;
+    }
+
+    .feature-item p {
+        margin: 0;
+        color: #64748b;
+        font-size: clamp(.82rem, 1vw, .92rem);
+        line-height: 1.55;
+        max-width: 220px;
+    }
+
+    /* =========================================================
+       PREVIEW
+       ========================================================= */
+    .landlord-preview-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+        gap: clamp(18px, 2vw, 24px);
+        align-items: center;
+    }
+
+    .landlord-preview-copy {
+        padding-right: 10px;
+    }
+
+    .landlord-preview-copy .section-title {
+        margin-bottom: 10px;
+    }
+
+    .landlord-preview-sub {
+        color: #64748b;
+        font-size: clamp(.94rem, 1vw, 1rem);
+        line-height: 1.75;
+        margin: 0 0 16px;
+    }
+
+    .preview-points {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .preview-points li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: #334155;
+        font-size: clamp(.9rem, 1vw, .95rem);
+        line-height: 1.65;
+    }
+
+    .preview-points li i {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(37,99,235,.08);
+        color: #2563eb;
+        margin-top: 2px;
+        font-size: .78rem;
+    }
+
+    .landlord-preview-visual {
+        position: relative;
+    }
+
+  /*  .device-window {
+        background: #fff;
+        border: 1px solid var(--ll-border);
+        border-radius: 22px;
+        box-shadow: var(--ll-shadow);
+        padding: 12px;
+    }*/
+
+    .device-window-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 4px 12px;
+    }
+
+    .device-window-top span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #cbd5e1;
+    }
+
+    .device-screen {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        height: 375px;
+        background-image:
+            linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.02)),
+            url('@Url.Content("~/Assets/Cities/BannerPost.png")');
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    .device-screen::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 110px;
+        background: linear-gradient(180deg, transparent, rgba(15,23,42,.12));
+    }
+
+    .device-360 {
+        position: absolute;
+        top: 22px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.92);
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        box-shadow: 0 12px 28px rgba(15,23,42,.16);
+        z-index: 2;
+    }
+
+    .thumb-strip {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 14px;
+        display: flex;
+        gap: 10px;
+        z-index: 2;
+    }
+
+    .thumb-strip span {
+        flex: 1;
+        height: 56px;
+        border-radius: 12px;
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(255,255,255,.75);
+        box-shadow: 0 8px 20px rgba(15,23,42,.12);
+    }
+
+    /* =========================================================
+       PROCESS + FORM
+       ========================================================= */
+    .landlord-process-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+        gap: clamp(18px, 2vw, 24px);
+        align-items: stretch;
+    }
+
+    .process-side-title {
+        font-size: clamp(1rem, 1.35vw, 1.15rem);
+        font-weight: 900;
+        color: #1e3a8a;
+        margin: 0 0 12px;
+        letter-spacing: .02em;
+    }
+
+    .process-card,
+    .form-box {
+        background: #fff;
+        border: 1px solid var(--ll-border);
+        border-radius: 24px;
+        box-shadow: var(--ll-shadow);
+        padding: clamp(16px, 2vw, 24px);
+        height: auto;
+        margin-top: 0;
+    }
+
+    .process-card h3,
+    .form-box h3 {
+        font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+        line-height: 1.35;
+        color: #0f172a;
+        margin: 0 0 16px;
+        font-weight: 800;
+    }
+
+    .process-list {
+        display: grid;
+        gap: 14px;
+    }
+
+    .process-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 0;
+        border-top: 1px dashed rgba(15,23,42,.10);
+    }
+
+    .process-item:first-child {
+        border-top: none;
+        padding-top: 0;
+    }
+
+    .process-no {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #34a6ff 0%, #2563eb 100%);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 900;
+        box-shadow: 0 12px 22px rgba(37,99,235,.18);
+    }
+
+    .process-content h4 {
+        margin: 0 0 4px;
+        color: #0f172a;
+        font-size: clamp(.96rem, 1.1vw, 1rem);
+        font-weight: 800;
+    }
+
+    .process-content p {
+        margin: 0;
+        color: #64748b;
+        font-size: clamp(.88rem, 1vw, .93rem);
+        line-height: 1.65;
+    }
+
+    .form-box::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 0;
+        pointer-events: none;
+    }
+
+    .form-box > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-success {
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #ecfdf3;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        font-weight: 700;
+    }
+
+    .text-danger,
+    .validation-summary-errors,
+    .field-validation-error {
+        color: #dc2626 !important;
+    }
+
+    #landlordForm {
+        display: grid;
+        gap: 14px;
+    }
+
+    .form-input {
+        width: 100%;
+        min-height: 52px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(148,163,184,.35);
+        background: #fff;
+        color: #0f172a;
+        font-size: clamp(.92rem, 1vw, .95rem);
+        outline: none;
+        transition: .2s ease;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+        box-sizing: border-box;
+    }
+
+    .form-input:focus {
+        border-color: rgba(37,99,235,.45);
+        box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+    }
+
+    textarea.form-input {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .btn-submit {
+        min-height: 52px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #34a6ff 0%, #2563eb 100%);
+        color: #fff;
+        font-size: clamp(.92rem, 1vw, .96rem);
+        font-weight: 800;
+        box-shadow: 0 16px 26px rgba(37,99,235,.20);
+        transition: .2s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       ACCOUNT MENU + TOAST
+       ========================================================= */
+    .account-hover {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .hn-acc-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 200000;
+    }
+
+    .hn-acc-panel {
+        position: absolute;
+        top: 82px;
+        right: 30px;
+        width: 280px;
+        max-width: calc(100vw - 24px);
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(0,0,0,.18);
+        border: 1px solid rgba(15,23,42,.10);
+        overflow: hidden;
+    }
+
+    .hn-acc-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        color: #0f172a !important;
+        text-decoration: none;
+        line-height: 1;
+        background: #fff;
+    }
+
+    .hn-acc-item:hover {
+        background: #f1f5f9;
+    }
+
+    .hn-acc-divider {
+        height: 1px;
+        background: rgba(15,23,42,.08);
+        margin: 0;
+    }
+
+    .logout {
+        color: #dc2626 !important;
+    }
+
+    .hn-toast {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        z-index: 300000;
+        max-width: 420px;
+        width: calc(100% - 36px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .hn-toast-inner {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(22, 163, 74, .95);
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(0,0,0,.18);
+        font-weight: 600;
+    }
+
+    .hn-toast i {
+        font-size: 18px;
+    }
+
+    .hn-toast-show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* =========================================================
+       LARGE DESKTOP
+       ========================================================= */
+    @@media (min-width: 1440px) {
+        .home-hero-shell {
+            width: min(1260px, calc(100% - 100px));
+        }
+
+        .landlord-hero-copy {
+            max-width: 660px;
+        }
+    }
+
+    /* =========================================================
+       LAPTOP / SMALL DESKTOP
+       ========================================================= */
+    @@media (max-width: 1199.98px) {
+        .home-hero-shell {
+            width: calc(100% - 48px);
+        }
+
+        .landlord-hero-card::before {
+            width: min(700px, 58vw);
+        }
+
+        .home-main-title {
+            /*max-width: 11ch;*/
+        }
+    }
+
+    /* =========================================================
+       TABLET LANDSCAPE
+       ========================================================= */
+    @@media (max-width: 1100px) {
+        .landlord-preview-wrap,
+        .landlord-process-wrap {
+            grid-template-columns: 1fr;
+        }
+        .device-screen {
+          
+            height: 642px;
+        
+        }
+        .landlord-preview-copy {
+            padding-right: 0;
+        }
+
+        .landlord-values {
+            padding: 12px 10px;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .feature-item {
+            min-height: 122px;
+            padding: 15px 8px 12px;
+        }
+
+        .feature-item + .feature-item::before {
+            display: block;
+            top: 14px;
+            bottom: 14px;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+            font-size: .92rem;
+        }
+
+        .feature-item h4 {
+            font-size: .82rem;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+
+        .feature-item p {
+            max-width: none;
+            font-size: .70rem;
+            line-height: 1.35;
+        }
+        .home-hero-header {
+            
+            margin-bottom: 0px;
+        }
+    }
+
+    /* =========================================================
+       TABLET / MOBILE - GIỮ BỐ CỤC DESKTOP, CHỈ THU NHỎ DẦN
+       ========================================================= */
+    @@media (max-width: 991.98px) {
+        .home-hero {
+            background-attachment: scroll;
+            background-size: cover;
+            background-position: 62% top;
+            aspect-ratio: auto;
+            min-height: clamp(360px, 46vw, 430px);
+            padding: 0;
+        }
+
+        .home-hero-shell {
+            position: relative;
+            inset: auto;
+            width: calc(100% - 32px);
+            max-width: none;
+            min-height: clamp(360px, 46vw, 430px);
+            padding: 14px 0 16px;
+        }
+
+        .landlord-hero-card::before {
+            left: -10px;
+            top: -8px;
+            width: min(72vw, 600px);
+            height: calc(100% + 16px);
+            border-radius: 24px;
+        }
+
+        .home-hero-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .home-header-left-box {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .img_logo,
+        .img_logo_header {
+            height: clamp(34px, 4vw, 42px) !important;
+        }
+
+        .home-header-left-top {
+            font-size: clamp(1rem, 1.6vw, 1.2rem);
+        }
+
+        .home-header-right-box {
+            max-width: 56%;
+            gap: 6px;
+        }
+
+        .home-header-right-top {
+            gap: 6px;
+        }
+
+        .home-header-right-top > a,
+        .home-header-right-top .account-trigger,
+        .home-header-right-top .nav-post,
+        .home-header-right-top .header-favorite-link,
+        .home-header-right-top .favorite-link {
+            min-height: 34px;
+            padding: 0 10px;
+            font-size: .76rem;
+        }
+
+        .home-header-right-bottom {
+            gap: 6px;
+            padding: 4px 10px;
+            font-size: .72rem;
+        }
+
+        .home-hero-main,
+        .landlord-hero-copy {
+            max-width: min(520px, 56vw);
+        }
+
+        .home-main-title {
+            font-size: clamp(1.9rem, 3vw, 2.35rem);
+            line-height: 1.1;
+          /*  max-width: 9.6ch;*/
+            margin-bottom: 10px;
+        }
+
+        .home-sub-title {
+            font-size: clamp(.84rem, 1vw, .92rem);
+            line-height: 1.52;
+            max-width: min(520px, 56vw);
+            margin-bottom: 14px;
+        }
+
+        .landlord-hero-actions {
+            gap: 10px;
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 40px;
+            padding: 0 16px;
+            font-size: .82rem;
+        }
+
+        .section {
+            padding: 16px 0;
+        }
+
+        .section-title {
+            font-size: clamp(1.22rem, 2.1vw, 1.55rem);
+        }
+
+        .landlord-values {
+            padding: 12px 8px;
+            border-radius: 20px;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .feature-item {
+            min-height: 116px;
+            padding: 14px 6px 10px;
+        }
+
+        .feature-item + .feature-item::before {
+            top: 12px;
+            bottom: 12px;
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 8px;
+            font-size: .86rem;
+        }
+
+        .feature-item h4 {
+            font-size: .76rem;
+            line-height: 1.22;
+            margin-bottom: 4px;
+        }
+
+        .feature-item p {
+            font-size: .64rem;
+            line-height: 1.28;
+        }
+
+        .device-window,
+        .process-card,
+        .form-box {
+            border-radius: 20px;
+        }
+        
+    }
+
+    /* =========================================================
+       LARGE MOBILE / SMALL TABLET
+       ========================================================= */
+    @@media (max-width: 767.98px) {
+        .home-hero {
+            min-height: 342px;
+            background-position: 66% top;
+        }
+
+        .home-hero-shell {
+            width: calc(100% - 18px);
+            min-height: 342px;
+            padding: 10px 0 12px;
+        }
+
+        .landlord-hero-card::before {
+            left: -4px;
+            top: -4px;
+            width: min(74vw, 430px);
+            height: calc(100% + 8px);
+            border-radius: 18px;
+        }
+
+        .home-hero-header {
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .img_logo,
+        .img_logo_header {
+            height: 28px !important;
+        }
+
+        .home-header-left-top {
+            font-size: .92rem;
+        }
+
+        .home-header-right-box {
+            max-width: 58%;
+            gap: 4px;
+        }
+
+        .home-header-right-top {
+            gap: 4px;
+        }
+
+        .home-header-right-top > a,
+        .home-header-right-top .account-trigger,
+        .home-header-right-top .nav-post,
+        .home-header-right-top .header-favorite-link,
+        .home-header-right-top .favorite-link {
+            min-height: 30px;
+            padding: 0 8px;
+            font-size: .68rem;
+        }
+
+        .home-header-right-bottom {
+            gap: 4px;
+            padding: 3px 8px;
+            font-size: .62rem;
+        }
+
+        .home-hero-main,
+        .landlord-hero-copy {
+            max-width: min(245px, 56vw);
+            padding-left:4px
+        }
+
+        .home-main-title {
+            font-size: 1.58rem;
+            line-height: 1.1;
+            /*max-width: 8.8ch;*/
+            margin-bottom: 8px;
+        }
+
+        .home-sub-title {
+            font-size: .74rem;
+            line-height: 1.45;
+            max-width: min(245px, 58vw);
+            margin-bottom: 12px;
+        }
+
+        .landlord-hero-actions {
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 34px;
+            padding: 0 12px;
+            font-size: .72rem;
+            border-radius: 11px;
+        }
+
+        .landlord-values {
+            padding: 8px 4px;
+            border-radius: 16px;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .feature-item {
+            min-height: 104px;
+            padding: 10px 3px 8px;
+        }
+
+        .feature-item + .feature-item::before {
+            top: 10px;
+            bottom: 10px;
+        }
+
+        .feature-icon {
+            width: 30px;
+            height: 30px;
+            margin-bottom: 7px;
+            font-size: .78rem;
+        }
+
+        .feature-item h4 {
+            font-size: .66rem;
+            line-height: 1.18;
+            margin-bottom: 4px;
+        }
+
+        .feature-item p {
+            font-size: .56rem;
+            line-height: 1.18;
+        }
+
+        .section-title {
+            font-size: 1.18rem;
+        }
+
+        .landlord-preview-sub,
+        .preview-points li,
+        .process-content p {
+            font-size: .84rem;
+        }
+
+        .device-screen {
+            min-height: 351px;
+        }
+
+        .thumb-strip span {
+            height: 42px;
+        }
+
+        .form-input,
+        .btn-submit {
+            min-height: 44px;
+            font-size: .88rem;
+        }
+    }
+
+    /* =========================================================
+       MOBILE 575
+       ========================================================= */
+    @@media (max-width: 575.98px) {
+        .container_section {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+        .device-screen {
+            
+            height: 250px;
+           
+        }
+        .home-hero {
+            min-height: 320px;
+            background-position: 68% top;
+        }
+
+        .home-hero-shell {
+            width: calc(100% - 12px);
+            min-height: 320px;
+            padding: 8px 0 10px;
+        }
+
+        .landlord-hero-card::before {
+            left: -2px;
+            top: -2px;
+            width: min(78vw, 380px);
+            height: calc(100% + 4px);
+            border-radius: 16px;
+        }
+
+        .home-hero-header {
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .img_logo,
+        .img_logo_header {
+            height: 26px !important;
+        }
+
+        .home-header-left-top {
+            font-size: .84rem;
+        }
+
+        .home-header-right-box {
+            max-width: 60%;
+        }
+
+        .home-header-right-top > a,
+        .home-header-right-top .account-trigger,
+        .home-header-right-top .nav-post,
+        .home-header-right-top .header-favorite-link,
+        .home-header-right-top .favorite-link {
+            min-height: 28px;
+            padding: 0 7px;
+            font-size: .64rem;
+        }
+
+        .home-header-right-bottom {
+            padding: 3px 7px;
+            font-size: .58rem;
+        }
+
+        .home-hero-main,
+        .landlord-hero-copy {
+            max-width: min(230px, 57vw);
+        }
+
+        .home-main-title {
+            font-size: 1.42rem;
+            line-height: 1.08;
+            /*max-width: 8.4ch;*/
+            margin-bottom: 7px;
+        }
+
+        .home-sub-title {
+            font-size: .68rem;
+            line-height: 1.36;
+            max-width: min(230px, 58vw);
+            margin-bottom: 10px;
+        }
+
+        .landlord-hero-actions {
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 32px;
+            padding: 0 10px;
+            font-size: .68rem;
+            border-radius: 10px;
+        }
+
+        .landlord-values {
+            padding: 8px 3px;
+        }
+
+        .feature-item {
+            min-height: 96px;
+            padding: 9px 2px 7px;
+        }
+
+        .feature-icon {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 6px;
+            font-size: .72rem;
+        }
+
+        .feature-item h4 {
+            font-size: .61rem;
+            margin-bottom: 3px;
+        }
+
+        .feature-item p {
+            font-size: .52rem;
+            line-height: 1.14;
+        }
+    }
+
+    /* =========================================================
+       MOBILE 430
+       ========================================================= */
+    @@media (max-width: 440px) {
+      
+    .home-hero {
+        background-image: url('@Url.Content("~/Assets/Cities/landlord-hero-bg_mobile.PNG")');
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: cover;
+        background-attachment: scroll;
+    }
+
+        .container_section {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .home-hero {
+            min-height: 306px;
+        }
+
+        .home-hero-shell {
+            width: calc(100% - 8px);
+            min-height: 306px;
+        }
+
+        .home-header-right-box {
+            max-width: 61%;
+        }
+
+        .home-header-right-top > a,
+        .home-header-right-top .account-trigger,
+        .home-header-right-top .nav-post,
+        .home-header-right-top .header-favorite-link,
+        .home-header-right-top .favorite-link {
+            min-height: 27px;
+            padding: 0 6px;
+            font-size: .60rem;
+        }
+
+        .home-header-right-bottom {
+            font-size: .56rem;
+        }
+
+        .home-main-title {
+            font-size: 1.32rem;
+            /*max-width: 8.2ch;*/
+        }
+
+        .home-sub-title {
+            font-size: .64rem;
+            max-width: min(214px, 58vw);
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 31px;
+            padding: 0 9px;
+            font-size: .64rem;
+        }
+
+        .feature-item {
+            min-height: 92px;
+            padding: 8px 2px 6px;
+        }
+
+        .feature-icon {
+            width: 26px;
+            height: 26px;
+            font-size: .68rem;
+        }
+
+        .feature-item h4 {
+            font-size: .58rem;
+        }
+
+        .feature-item p {
+            font-size: .49rem;
+        }
+    }
+
+    /* =========================================================
+       MOBILE 390
+       ========================================================= */
+    @@media (max-width: 390px) {
+        .home-hero {
+            min-height: 292px;
+        }
+
+        .home-hero-shell {
+            min-height: 292px;
+        }
+
+        .home-main-title {
+            font-size: 1.20rem;
+           /* max-width: 8ch;*/
+        }
+
+        .home-sub-title {
+            font-size: .60rem;
+            max-width: min(196px, 57vw);
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 29px;
+            padding: 0 8px;
+            font-size: .60rem;
+        }
+
+        .feature-item {
+            min-height: 88px;
+        }
+
+        .feature-item h4 {
+            font-size: .54rem;
+        }
+
+        .feature-item p {
+            font-size: .46rem;
+        }
+
+    }
+
+    /* =========================================================
+       EXTRA SMALL
+       ========================================================= */
+    @@media (max-width: 360px) {
+        .home-hero {
+            min-height: 276px;
+            background-position: 69% top;
+        }
+
+        .home-hero-shell {
+            min-height: 276px;
+        }
+
+        .img_logo,
+        .img_logo_header {
+            height: 24px !important;
+        }
+
+        .home-header-left-top {
+            font-size: .78rem;
+        }
+
+        .home-header-right-top > a,
+        .home-header-right-top .account-trigger,
+        .home-header-right-top .nav-post,
+        .home-header-right-top .header-favorite-link,
+        .home-header-right-top .favorite-link {
+            min-height: 25px;
+            padding: 0 5px;
+            font-size: .56rem;
+        }
+
+        .home-header-right-bottom {
+            font-size: .52rem;
+            padding: 3px 6px;
+        }
+
+        .home-main-title {
+            font-size: 1.08rem;
+        }
+
+        .home-sub-title {
+            font-size: .56rem;
+            max-width: min(180px, 56vw);
+        }
+
+        .btn-hero-action,
+        .btn-hero-outline {
+            min-height: 28px;
+            padding: 0 7px;
+            font-size: .56rem;
+        }
+
+        .feature-item {
+            min-height: 84px;
+            padding: 7px 1px 5px;
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            font-size: .62rem;
+        }
+
+        .feature-item h4 {
+            font-size: .50rem;
+        }
+
+        .feature-item p {
+            font-size: .43rem;
+        }
+    }
+
+</style>
+}
+
+<div class="home-hero">
+    @*<div class="home-hero-bg">
+            <img src="@Url.Content("~/Assets/Cities/landlord-hero-bg.png")"
+                 alt="NhaWow banner"
+                 loading="eager"
+                 decoding="async" />
+        </div>*@
+
+    <div class="home-hero-shell">
+        <div class="landlord-hero-card">
+            <div class="home-hero-header">
+                <a href="@Url.Action("Index", "Home")" class="home-header-left-box">
+                    <img class="img_logo img_logo_header" src="~/Assets/Cities/logo.png" alt="NhaWow" />
+                    <div class="home-header-left">
+                        <div class="home-header-left-top"><span>NhaWow</span></div>
+                        <div class="home-header-left-tagline"></div>
+                    </div>
+                </a>
+
+                <div class="home-header-right-box">
+                    <div class="home-header-right-top">
+                        <a href="@Url.Action("Index", "Home")">@browseNowText</a>
+
+                        @Html.Partial("~/Views/Shared/_FavoritesMenu.cshtml")
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var name = Session["CurrentUserName"] as string ?? HomeTexts.Account_Default;
+
+                            <div class="account-hover" id="hnAccountHover">
+                                <div class="account-trigger" id="hnAccountTrigger">
+                                    <i class="fa-solid fa-user"></i>
+                                    <span>@name</span>
+                                    <i class="fa-solid fa-caret-down" style="font-size:12px; opacity:.8;"></i>
+                                </div>
+                            </div>
+
+                            <div id="hnAccountMenuOverlay" class="hn-acc-overlay" aria-hidden="true">
+                                <div class="hn-acc-panel" role="menu" aria-label="@HomeTexts.Account_MenuLabel">
+                                    <a class="hn-acc-item js-open-profile" href="javascript:void(0)">
+                                        <i class="fa-regular fa-user"></i>
+                                        @HomeTexts.Account_Profile
+                                    </a>
+
+                                    <a class="hn-acc-item js-open-change-password" href="javascript:void(0)">
+                                        <i class="fa-solid fa-lock"></i>
+                                        @HomeTexts.Account_ChangePassword
+                                    </a>
+
+                                    <div class="hn-acc-divider"></div>
+
+                                    <a class="hn-acc-item logout" href="@Url.Action("Logout", "Account")">
+                                        <i class="fa-solid fa-right-from-bracket"></i>
+                                        @HomeTexts.Account_Logout
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="javascript:void(0)" class="js-open-login">@HomeTexts.Login</a>
+                        }
+
+                        <a href="#register" class="nav-post">@postNowText</a>
+                    </div>
+
+                    <div class="home-header-right-bottom">
+                        <a href="@Url.Action("Set", "Language", new { lang = "vi-VN", returnUrl = Request.RawUrl })"
+                           class="@(currentLang.StartsWith("vi") ? "lang-active" : "")">VI</a>
+                        |
+                        <a href="@Url.Action("Set", "Language", new { lang = "en-US", returnUrl = Request.RawUrl })"
+                           class="@(currentLang.StartsWith("en") ? "lang-active" : "")">EN</a>
+                        |
+                        <a href="@Url.Action("Set", "Language", new { lang = "zh-CN", returnUrl = Request.RawUrl })"
+                           class="@(currentLang.StartsWith("zh") ? "lang-active" : "")">中文</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-hero-main">
+                <div class="landlord-hero-copy">
+                    @*<div class="landlord-hero-kicker">
+                            <i class="fa-solid fa-circle-check"></i>
+                            360° VR & Real Listing Experience
+                        </div>*@
+
+                    <h1 class="home-main-title">@HomeTexts.Hero_Title</h1>
+                    <p class="home-sub-title">@HomeTexts.Hero_Subtitle</p>
+
+                    <div class="landlord-hero-actions">
+                        <a href="@Url.Action("Index", "Home")" class="btn-hero-action">@browseNowText</a>
+                        <a href="#register" class="btn-hero-outline">@postNowText</a>
+                    </div>
+                </div>
+
+                @*<div class="landlord-hero-visual">
+                        <div class="hero-visual-bg"></div>
+                        <div class="hero-visual-ring"></div>
+
+                        <div class="hero-phone">
+                            <div class="hero-phone-screen">
+                                <div class="hero-screen-badge one"><i class="fa-solid fa-location-dot"></i> Real listing</div>
+                                <div class="hero-screen-badge two"><i class="fa-solid fa-vr-cardboard"></i> 360° Tour</div>
+                                <div class="hero-screen-badge three"><i class="fa-solid fa-camera"></i> Practical view</div>
+                                <div class="hero-screen-badge four"><i class="fa-solid fa-bolt"></i> Quick connection</div>
+
+                                <div class="hero-360-chip">360°</div>
+                            </div>
+                        </div>
+
+                        <div class="hero-ui-card">
+                            <div class="hero-ui-line"></div>
+                            <div class="hero-ui-line sm"></div>
+                            <div class="hero-ui-line"></div>
+                            <div class="hero-ui-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container_section">
+        <div class="landlord-values">
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h4>@feature1Title</h4>
+                    <p>@feature1Desc</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <h4>@feature2Title</h4>
+                    <p>@feature2Desc</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-location-arrow"></i>
+                    </div>
+                    <h4>@feature3Title</h4>
+                    <p>@feature3Desc</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-fire-flame-simple"></i>
+                    </div>
+                    <h4>@feature4Title</h4>
+                    <p>@feature4Desc</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container_section">
+        <div class="landlord-preview-wrap">
+            <div class="landlord-preview-copy">
+                <h2 class="section-title">@previewTitle</h2>
+                <p class="landlord-preview-sub">@previewSubtitle</p>
+
+                @*<div class="preview-switch">
+                        <span class="active">@previewTab1</span>
+                        <span>@previewTab2</span>
+                    </div>*@
+
+                <ul class="preview-points">
+                    <li>
+                        <i class="fa-solid fa-check"></i>
+                        <span>@previewBullet1</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-check"></i>
+                        <span>@previewBullet2</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-check"></i>
+                        <span>@previewBullet3</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-check"></i>
+                        <span>@previewBullet4</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="landlord-preview-visual">
+                <div class="device-window">
+                    @*<div class="device-window-top">
+                        <span></span><span></span><span></span>
+                    </div>*@
+                    <div class="device-screen">
+                        <div class="device-360">360°</div>
+                        @*<div class="thumb-strip">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="register" class="section">
+    <div class="container_section">
+        <div class="landlord-process-wrap">
+            <div>
+                @*<div class="process-side-title">@processHeading</div>*@
+
+                <div class="process-card">
+                    <h3>@processCardTitle</h3>
+
+                    <div class="process-list">
+                        <div class="process-item">
+                            <div class="process-no">1</div>
+                            <div class="process-content">
+                                <h4>@processStep1Title</h4>
+                                <p>@processStep1Text</p>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <div class="process-no">2</div>
+                            <div class="process-content">
+                                <h4>@processStep2Title</h4>
+                                <p>@processStep2Text</p>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <div class="process-no">3</div>
+                            <div class="process-content">
+                                <h4>@processStep3Title</h4>
+                                <p>@processStep3Text</p>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <div class="process-no">4</div>
+                            <div class="process-content">
+                                <h4>@processStep4Title</h4>
+                                <p>@processStep4Text</p>
+                            </div>
+                        </div>
+
+                        <div class="process-item">
+                            <div class="process-no">5</div>
+                            <div class="process-content">
+                                <h4>@processStep5Title</h4>
+                                <p>@processStep5Text</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-box">
+                <h3>@formSideTitle</h3>
+                @*<p class="form-side-note">@formSideNote1</p>
+                    <p class="form-side-note">@formSideNote2</p>*@
+
+                @*<ul class="form-side-checks">
+                        <li><i class="fa-solid fa-circle-check"></i><span>@(isEn ? "Suitable for regular listing and 360° service." : isZh ? "适用于普通发布与 360° 服务。" : "Phù hợp với đăng tin thường và dịch vụ 360°.")</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>@(isEn ? "Fast registration, easy scheduling." : isZh ? "提交快速，便于安排时间。" : "Đăng ký nhanh, dễ hẹn lịch làm việc.")</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>@(isEn ? "Supports publishing practical home-viewing content." : isZh ? "支持发布更真实的看房内容。" : "Hỗ trợ đăng tải nội dung xem nhà thực tế.")</span></li>
+                    </ul>*@
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="form-success" style="display:none;">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @using (Html.BeginForm("Request", "Landlord", FormMethod.Post, new { id = "landlordForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger", style = "margin:0 0 10px;" })
+
+                    @Html.TextBoxFor(m => m.GuestName, new { @class = "form-input", placeholder = HomeTexts.Form_FullNamePlaceholder })
+                    @Html.TextBoxFor(m => m.GuestPhone, new { @class = "form-input", placeholder = HomeTexts.Form_PhonePlaceholder, type = "tel" })
+                    @Html.TextBoxFor(m => m.PropertyAddress, new { @class = "form-input", placeholder = HomeTexts.Form_AddressPlaceholder })
+
+                    @Html.TextAreaFor(m => m.CustomerNotes, 4, 20, new
+                    {
+                        @class = "form-input",
+                        placeholder = HomeTexts.Form_NotesPlaceholder,
+                        style = "resize: vertical; min-height: 120px;"
+                    })
+
+                    <button type="submit" class="btn-submit">@HomeTexts.Form_Submit</button>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<section class="section landlord-bottom-cta">
+        <div class="container_section">
+            <div class="cta-banner">
+                <div class="cta-content">
+                    <h3>@ctaTitle</h3>
+
+                    <div class="cta-actions">
+                        <a href="#register" class="cta-btn-primary">@ctaBtn1</a>
+                        <a href="tel:" class="cta-btn-secondary">@ctaBtn2</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>*@
+
+@if (TempData["Success"] != null)
+{
+    <div id="toastSuccess" class="hn-toast hn-toast-show" role="alert" aria-live="polite">
+        <div class="hn-toast-inner">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var trigger = document.getElementById('hnAccountTrigger');
+            var overlay = document.getElementById('hnAccountMenuOverlay');
+            if (!trigger || !overlay) return;
+
+            function openMenu() {
+                overlay.style.display = 'block';
+                overlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeMenu() {
+                overlay.style.display = 'none';
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            window.__closeAccountMenu = closeMenu;
+
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (overlay.style.display === 'block') closeMenu();
+                else openMenu();
+            });
+
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closeMenu();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeMenu();
+            });
+
+            document.addEventListener('click', function () {
+                closeMenu();
+            });
+        })();
+
+        (function () {
+            var toast = document.getElementById('toastSuccess');
+            if (!toast) return;
+
+            setTimeout(function () {
+                toast.classList.remove('hn-toast-show');
+
+                setTimeout(function () {
+                    if (toast && toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 250);
+            }, 3000);
+        })();
+    </script>
+}

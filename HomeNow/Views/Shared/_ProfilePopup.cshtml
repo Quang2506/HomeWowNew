@@ -1,0 +1,259 @@
+﻿@using Core.Resources
+
+<style>
+    
+    #profileOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.55);
+        z-index: 10002; 
+        justify-content: center;
+        align-items: center;
+    }
+
+        #profileOverlay #profileBox {
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            width: 420px;
+            max-width: 92%;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        #profileOverlay #profileClose {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 20px;
+            color: #999;
+            z-index: 2;
+        }
+
+        #profileOverlay #profileBox h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+        #profileOverlay #profileBox label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 10px 0 6px;
+            color: #111827;
+        }
+
+        #profileOverlay #profileBox input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+            #profileOverlay #profileBox input[disabled] {
+                background: #f1f5f9;
+                color: #64748b;
+                cursor: not-allowed;
+            }
+
+        /* Header có logo */
+        #profileOverlay .profile-popup-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-right: 26px;
+            min-height: 52px;
+        }
+
+        #profileOverlay .profile-popup-logo {
+            width: 46px;
+            height: 46px;
+            object-fit: contain;
+            flex: 0 0 46px;
+            display: block;
+        }
+
+        #profileOverlay .profile-popup-title-wrap {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        #profileOverlay .profile-popup-title {
+            margin: 0 !important;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #0f172a;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        /*  đổi class actions để không đè .row-actions global */
+        #profileOverlay .pf-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+            #profileOverlay .pf-actions button {
+                width: 50%;
+                padding: 10px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 800;
+            }
+
+        #profileOverlay .pf-cancel {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+            #profileOverlay .pf-cancel:hover {
+                background: #cbd5e1;
+            }
+
+        #profileOverlay .pf-save {
+            background: #00B1FE;
+            color: #fff;
+        }
+
+            #profileOverlay .pf-save:hover {
+                background: #dc2626;
+            }
+
+        /*  msg riêng của profile */
+        #profileOverlay #profileMsg {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 10px 0 0;
+            display: none;
+        }
+
+            #profileOverlay #profileMsg.ok {
+                color: #16a34a;
+            }
+
+            #profileOverlay #profileMsg.err {
+                color: #ef4444;
+            }
+
+    @@media (max-width: 575px) {
+        #profileOverlay #profileBox {
+            padding: 16px;
+        }
+
+        #profileOverlay .profile-popup-header {
+            gap: 10px;
+            margin-bottom: 12px;
+            min-height: 42px;
+        }
+
+        #profileOverlay .profile-popup-logo {
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+        }
+
+        #profileOverlay .profile-popup-title {
+            font-size: 18px;
+        }
+    }
+</style>
+
+<div id="profileOverlay">
+    <div id="profileBox">
+        <span id="profileClose">&times;</span>
+
+        <div class="profile-popup-header">
+            <img class="profile-popup-logo" src="~/Assets/Cities/logo.png" alt="Logo" />
+            <div class="profile-popup-title-wrap">
+                <h3 class="profile-popup-title">@AuthTexts.Profile_Title</h3>
+            </div>
+        </div>
+
+        <div id="profileMsg"></div>
+
+        <label>@AuthTexts.Profile_DisplayName_Label</label>
+        <input type="text" id="pfDisplayName" placeholder="@AuthTexts.Profile_DisplayName_Placeholder" />
+
+        <label>@AuthTexts.Profile_ContactInfo_Label</label>
+
+        <label style="margin-top:6px; font-weight:700;">@AuthTexts.Profile_Phone_Label</label>
+        <input type="text" id="pfPhone" placeholder="@AuthTexts.Profile_Phone_Placeholder" />
+
+        <label>@AuthTexts.Profile_Email_Label</label>
+        <input type="text" id="pfEmail" disabled />
+
+        <div class="pf-actions">
+            <button type="button" id="btnProfileCancel" class="pf-cancel">@AuthTexts.Common_Cancel</button>
+            <button type="button" id="btnProfileSave" class="pf-save">@AuthTexts.Profile_SaveButton</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function showPfMsg(text, ok) {
+            var $el = $("#profileMsg");
+            $el.removeClass("ok err").addClass(ok ? "ok" : "err").text(text).show();
+        }
+
+        function openProfile() {
+            $("#profileMsg").hide();
+            $("#pfDisplayName,#pfPhone,#pfEmail").val("");
+            $("#profileOverlay").css("display", "flex");
+
+            $.get("@Url.Action("GetProfileAjax", "Account")", function (res) {
+                if (res && res.success) {
+                    $("#pfDisplayName").val(res.displayName || "");
+                    $("#pfPhone").val(res.phoneNumber || "");
+                    $("#pfEmail").val(res.email || "");
+                    return;
+                }
+                showPfMsg((res && res.message) ? res.message : "@AuthTexts.Profile_Msg_LoadFailed", false);
+            });
+        }
+
+        function closeProfile() { $("#profileOverlay").hide(); }
+
+        $(document).on("click", ".js-open-profile", function (e) {
+            e.preventDefault();
+            openProfile();
+        });
+
+        $("#profileClose").on("click", closeProfile);
+        $("#btnProfileCancel").on("click", closeProfile);
+
+        $("#btnProfileSave").on("click", function () {
+            $("#profileMsg").hide();
+
+            var name = $("#pfDisplayName").val();
+            var phone = $("#pfPhone").val();
+
+            $.post("@Url.Action("UpdateProfileAjax", "Account")", {
+                displayName: name,
+                phoneNumber: phone
+            }, function (res) {
+                if (res && res.success) {
+                    showPfMsg(res.message || "@AuthTexts.Profile_Msg_SaveSuccess", true);
+
+                    // update tên trên header (không reload) 
+                    var newName = (name || "").trim();
+                    if (newName.length > 0) {
+                        $(".account-trigger span").first().text(newName);
+                    }
+
+                    setTimeout(closeProfile, 400);
+                    return;
+                }
+                showPfMsg((res && res.message) ? res.message : "@AuthTexts.Profile_Msg_SaveFailed", false);
+            });
+        });
+    })();
+</script>

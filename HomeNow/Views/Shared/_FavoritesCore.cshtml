@@ -1,0 +1,137 @@
+﻿@using HomeNow.Resources
+@using System.Web
+
+@{
+    var JS_FavNeedLogin = HttpUtility.JavaScriptStringEncode(HomeTexts.Favorite_NeedLogin);
+    var JS_FavUpdateFail = HttpUtility.JavaScriptStringEncode(HomeTexts.Favorite_UpdateFailed);
+    var JS_FavEmpty = HttpUtility.JavaScriptStringEncode(HomeTexts.Favorite_Empty);
+}
+
+<script>
+(function () {
+    if (!window.jQuery) return;
+    var $ = window.jQuery;
+
+    window.__isAuth = window.__isAuth || false;
+    window.__favIds = window.__favIds || [];
+
+    function normalizeIds(ids) {
+        ids = ids || [];
+        var map = {};
+        for (var i = 0; i < ids.length; i++) map[String(ids[i])] = true;
+        var out = [];
+        for (var k in map) out.push(parseInt(k, 10));
+        return out;
+    }
+
+    window.updateHeaderFavBadge = window.updateHeaderFavBadge || function (count) {
+        count = parseInt(count || 0, 10);
+        var $wrap = $('.js-fav-top.fav-wrap');
+        if ($wrap.length === 0) return;
+
+        var $badge = $('#headerFavBadge');
+        if (count > 0) {
+            var text = count > 99 ? '99+' : String(count);
+            $wrap.addClass('has-badge');
+            if ($badge.length === 0) $wrap.append('<span id="headerFavBadge" class="fav-badge">' + text + '</span>');
+            else $badge.text(text);
+        } else {
+            $wrap.removeClass('has-badge');
+            if ($badge.length) $badge.remove();
+        }
+    };
+
+    window.applyFavoriteIds = window.applyFavoriteIds || function (ids, $scope) {
+        ids = normalizeIds(ids || []);
+        var set = {};
+        for (var i = 0; i < ids.length; i++) set[String(ids[i])] = true;
+
+        var $root = ($scope && $scope.length) ? $scope : $(document);
+        $root.find('.js-fav-toggle').each(function () {
+            var pid = $(this).data('id');
+            $(this).toggleClass('is-fav', !!set[String(pid)]);
+        });
+    };
+
+    window.hnFav = window.hnFav || {};
+    window.hnFav.applyTo = function ($scope) { window.applyFavoriteIds(window.__favIds, $scope); };
+
+    window.refreshHeaderFav = window.refreshHeaderFav || function () {
+        return $.ajax({
+            url: '@Url.Action("HeaderFavoriteInfo", "Property")',
+            type: 'GET',
+            cache: false,
+            data: { _: Date.now() }
+        }).done(function (res) {
+            if (!res) return;
+            window.__isAuth = !!res.isAuth;
+            window.__favIds = normalizeIds(res.favoriteIds || []);
+            window.updateHeaderFavBadge(res.favoriteCount || 0);
+            window.applyFavoriteIds(window.__favIds);
+        });
+    };
+
+    $(function () {
+        window.refreshHeaderFav();
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) window.refreshHeaderFav();
+        });
+    });
+
+
+    $(document).off('click.hnFavToggleGlobal', '.js-fav-toggle')
+               .on('click.hnFavToggleGlobal', '.js-fav-toggle', function (e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var propertyId = $(this).data('id');
+
+        $.ajax({
+            url: '@Url.Action("ToggleFavorite", "Property")',
+            type: 'POST',
+            data: { propertyId: propertyId },
+            success: function (res) {
+                if (!res) return;
+
+                if (res.needLogin) {
+                    if (window.loginModal && typeof window.loginModal.open === 'function') window.loginModal.open();
+                    else alert('@JS_FavNeedLogin');
+                    return;
+                }
+
+                if (!res.success) return;
+
+                window.__isAuth = true;
+
+                if (res.favoriteIds) window.__favIds = normalizeIds(res.favoriteIds);
+                else window.__favIds = normalizeIds(window.__favIds);
+
+                window.applyFavoriteIds(window.__favIds);
+                window.updateHeaderFavBadge(typeof res.favoriteCount !== 'undefined' ? res.favoriteCount : window.__favIds.length);
+
+
+                if (res.isFavorite === false) {
+                   var $card = $('#hnFavBody .js-fav-toggle[data-id="' + propertyId + '"]').closest('.p-row, .property-card');
+                    if ($card.length) {
+                        $card.remove();
+
+                        if ($('#hnFavBody .p-row, #hnFavBody .property-card').length === 0) {
+                            $('#hnFavBody').html('<div class="hn-fav-loading">@JS_FavEmpty</div>');
+                        }
+                    }
+                }
+
+
+                var dd = document.getElementById('hnFavDropdown');
+                var isOpen = dd && dd.classList && dd.classList.contains('is-open');
+                if (isOpen && window.favDropdown && typeof window.favDropdown.open === 'function') {
+                    window.favDropdown.open();
+                }
+            },
+            error: function () { alert('@JS_FavUpdateFail'); }
+        });
+    });
+
+})();
+</script>

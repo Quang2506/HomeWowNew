@@ -1,0 +1,1561 @@
+﻿@model Core.ViewModels.Admin.PropertyEditVm
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Core.Models
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var isEdit = Model.PropertyId.HasValue;
+    var getWardsUrl = Url.Action("GetWards", "Property", new { area = "Admin" });
+
+    Func<string, bool> hasErr = key =>
+        ViewData.ModelState.ContainsKey(key) &&
+        ViewData.ModelState[key].Errors.Count > 0;
+
+    Func<string, string> errCls = key => hasErr(key) ? "input-error" : "";
+
+    var priceValue = !string.IsNullOrWhiteSpace(Request["Price"])
+        ? Request["Price"]
+        : string.Format("{0:0.##}", Model.Price);
+
+    var areaValue = !string.IsNullOrWhiteSpace(Request["AreaSqm"])
+        ? Request["AreaSqm"]
+        : string.Format("{0:0.##}", Model.AreaSqm);
+
+    var currentExistingCoverId = (Model.ExistingImages ?? new List<Core.ViewModels.Admin.PropertyImageAdminVm>())
+        .Where(x => x.IsCover)
+        .Select(x => x.ImageId)
+        .FirstOrDefault();
+
+    var amenityList = (ViewBag.AmenityList as IEnumerable<AmenityMaster>) ?? Enumerable.Empty<AmenityMaster>();
+    var inforTagList = (ViewBag.InforTagList as IEnumerable<AmenityMaster>) ?? Enumerable.Empty<AmenityMaster>();
+    var orientationList = (ViewBag.OrientationList as IEnumerable<SelectListItem>) ?? Enumerable.Empty<SelectListItem>();
+
+    var selectedAmenityCodes = new HashSet<string>(
+        (Model.Amenities ?? "")
+            .Split(new[] { ',', ';', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => (x ?? "").Trim())
+            .Where(x => x.Length > 0),
+        StringComparer.OrdinalIgnoreCase);
+
+    var selectedInforTagCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var selectedInforTagQtyMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    var isInforPostBack = string.Equals(Request.HttpMethod ?? "GET", "POST", StringComparison.OrdinalIgnoreCase);
+    if (isInforPostBack)
+    {
+        var postedCodes = (Request.Form.GetValues("SelectedInforTags") ?? new string[0])
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        foreach (var code in postedCodes)
+        {
+            selectedInforTagCodes.Add(code);
+
+            var qtyRaw = (Request["InforTagQty_" + code] ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(qtyRaw))
+            {
+                qtyRaw = "1";
+            }
+
+            selectedInforTagQtyMap[code] = qtyRaw;
+        }
+    }
+    else
+    {
+        var rawTokens = (Model.InforProperty ?? "")
+            .Split(new[] { ',', ';', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => (x ?? "").Trim())
+            .Where(x => x.Length > 0)
+            .ToList();
+
+        foreach (var token in rawTokens)
+        {
+            var code = token;
+            var qty = "1";
+
+            var idx = token.IndexOf(':');
+            if (idx > 0)
+            {
+                code = token.Substring(0, idx).Trim();
+
+                var rawQty = token.Substring(idx + 1).Trim();
+                if (!string.IsNullOrWhiteSpace(rawQty))
+                {
+                    qty = rawQty;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                continue;
+            }
+
+            selectedInforTagCodes.Add(code);
+            selectedInforTagQtyMap[code] = qty;
+        }
+    }
+
+    var uniqueErrors = ViewData.ModelState.Values
+        .SelectMany(v => v.Errors)
+        .Select(e => (e.ErrorMessage ?? "").Trim())
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .Distinct()
+        .ToList();
+
+    Func<IEnumerable<string>, string> firstNotEmpty = items =>
+        (items ?? Enumerable.Empty<string>()).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "";
+
+    var floorInfoValue = !string.IsNullOrWhiteSpace(Request["FloorInfoRaw"])
+        ? Request["FloorInfoRaw"]
+        : firstNotEmpty(new[] { Model.Vi.FloorInfo, Model.En.FloorInfo, Model.Zh.FloorInfo });
+
+    var waterInfoValue = !string.IsNullOrWhiteSpace(Request["WaterInfoRaw"])
+        ? Request["WaterInfoRaw"]
+        : firstNotEmpty(new[] { Model.Vi.WaterInfo, Model.En.WaterInfo, Model.Zh.WaterInfo });
+
+    var electricityInfoValue = !string.IsNullOrWhiteSpace(Request["ElectricityInfoRaw"])
+        ? Request["ElectricityInfoRaw"]
+        : firstNotEmpty(new[] { Model.Vi.ElectricityInfo, Model.En.ElectricityInfo, Model.Zh.ElectricityInfo });
+
+    var leaseTermValue = !string.IsNullOrWhiteSpace(Request["LeaseTermRaw"])
+        ? Request["LeaseTermRaw"]
+        : firstNotEmpty(new[] { Model.Vi.LeaseTerm, Model.En.LeaseTerm, Model.Zh.LeaseTerm });
+
+    if (!isEdit && string.IsNullOrWhiteSpace(Model.Status))
+    {
+        Model.Status = "published";
+    }
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+<h2>@(isEdit ? "Edit Property (Sửa BĐS)" : "Create Property (Tạo BĐS)")</h2>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">@TempData["ok"]</div>
+}
+
+@if (TempData["err"] != null)
+{
+    <div class="text-danger">@TempData["err"]</div>
+}
+
+@if (uniqueErrors.Any())
+{
+    <div class="text-danger validation-summary-errors custom-error-summary">
+        <ul>
+            @foreach (var err in uniqueErrors)
+            {
+                <li>@err</li>
+            }
+        </ul>
+    </div>
+}
+
+@using (Html.BeginForm(isEdit ? "Edit" : "Create", "Property",
+    new { area = "Admin" }, FormMethod.Post,
+    new { enctype = "multipart/form-data", @class = "admin-form", id = "propertyForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.PropertyId)
+    @Html.HiddenFor(m => m.CoverImageUrl)
+    @Html.HiddenFor(m => m.InforProperty)
+    @Html.HiddenFor(m => m.Amenities)
+
+    @Html.HiddenFor(m => m.Vi.LangCode)
+    @Html.HiddenFor(m => m.En.LangCode)
+    @Html.HiddenFor(m => m.Zh.LangCode)
+
+    @Html.HiddenFor(m => m.Vi.InforProperty)
+    @Html.HiddenFor(m => m.En.InforProperty)
+    @Html.HiddenFor(m => m.Zh.InforProperty)
+
+    @Html.HiddenFor(m => m.Vi.Orientation)
+    @Html.HiddenFor(m => m.En.Orientation)
+    @Html.HiddenFor(m => m.Zh.Orientation)
+
+    @Html.HiddenFor(m => m.Vi.ViewingNote)
+    @Html.HiddenFor(m => m.En.ViewingNote)
+    @Html.HiddenFor(m => m.Zh.ViewingNote)
+
+    <input type="hidden" name="sourceLeadId" value="@(ViewBag.SourceLeadId ?? "")" />
+
+    <input type="hidden" id="SelectedExistingCoverImageId" name="SelectedExistingCoverImageId" value="@(currentExistingCoverId > 0 ? currentExistingCoverId.ToString() : "")" />
+    <input type="hidden" id="NewGalleryCoverToken" name="NewGalleryCoverToken" value="" />
+
+    <h3>General Information (Thông tin chung)</h3>
+
+    <div class="form-row">
+        <label>Owner (Chủ nhà) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.OwnerId,
+                          (IEnumerable<SelectListItem>)ViewBag.OwnerList,
+                          "-- Select Landlord (Chọn chủ nhà) --",
+                          new
+                          {
+                              @class = "form-control js-select2 " + errCls("OwnerId"),
+                              id = "ownerSelect",
+                              data_placeholder = "Search owner / Chọn chủ nhà"
+                          })
+            @Html.ValidationMessage("OwnerId", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>City (Thành phố) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.CityId,
+                          (IEnumerable<SelectListItem>)ViewBag.CityList,
+                          "-- Select City (Chọn thành phố) --",
+                          new
+                          {
+                              @class = "form-control js-select2 " + errCls("CityId"),
+                              id = "citySelect",
+                              data_placeholder = "Search city / Chọn thành phố"
+                          })
+            @Html.ValidationMessage("CityId", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Ward (Phường/Xã) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.WardId,
+                          (IEnumerable<SelectListItem>)ViewBag.WardList,
+                          "-- Select Ward (Chọn phường/xã) --",
+                          new
+                          {
+                              @class = "form-control js-select2 " + errCls("WardId"),
+                              id = "wardSelect",
+                              data_placeholder = "Search ward / Chọn phường xã"
+                          })
+            @Html.ValidationMessage("WardId", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Listing Type (Hình thức) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.ListingType,
+                          (IEnumerable<SelectListItem>)ViewBag.ListingTypeList,
+                          new { @class = "form-control " + errCls("ListingType") })
+            @Html.ValidationMessage("ListingType", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Property Type (Loại BĐS) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.PropertyType,
+                          (IEnumerable<SelectListItem>)ViewBag.PropertyTypeList,
+                          new { @class = "form-control " + errCls("PropertyType") })
+            @Html.ValidationMessage("PropertyType", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Price (Giá) <span class="req">*</span></label>
+        <div>
+            <input type="text"
+                   name="Price"
+                   value="@priceValue"
+                   class="form-control @errCls("Price") js-money-live-input"
+                   id="priceBox"
+                   inputmode="numeric"
+                   autocomplete="off" />
+            @Html.ValidationMessage("Price", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Area (Diện tích m²) <span class="req">*</span></label>
+        <div>
+            <input type="text"
+                   name="AreaSqm"
+                   value="@areaValue"
+                   class="form-control @errCls("AreaSqm") js-decimal-input"
+                   inputmode="decimal"
+                   autocomplete="off" />
+            @Html.ValidationMessage("AreaSqm", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Status (Trạng thái) <span class="req">*</span></label>
+        <div>
+            @Html.DropDownListFor(m => m.Status,
+                          (IEnumerable<SelectListItem>)ViewBag.StatusList,
+                          new { @class = "form-control " + errCls("Status"), id = "statusSelect" })
+            @Html.ValidationMessage("Status", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Orientation (Hướng nhà)</label>
+        <div>
+            @Html.DropDownListFor(m => m.OrientationCode,
+                          orientationList,
+                          "-- Select Orientation (Chọn hướng nhà) --",
+                          new
+                          {
+                              @class = "form-control js-select2",
+                              id = "orientationSelect",
+                              data_placeholder = "Select orientation / Chọn hướng nhà"
+                          })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>VR Available (Có VR)</label>
+        <div>
+            @Html.CheckBoxFor(m => m.IsVrAvailable)
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Featured (Nổi bật)</label>
+        <div>
+            <input type="checkbox"
+                   name="IsFeatured"
+                   value="1"
+                   @(Model.IsFeatured == 1 ? "checked" : "") />
+        </div>
+    </div>
+
+    <hr />
+
+    <h3>Shared Numeric Information (Thông tin số dùng chung)</h3>
+
+    <div class="form-row">
+        <label>Floor Number (Số tầng)</label>
+        <div>
+            <input type="text"
+                   name="FloorInfoRaw"
+                   value="@floorInfoValue"
+                   class="form-control @errCls("FloorInfoRaw") js-decimal-input"
+                   inputmode="decimal"
+                   autocomplete="off" />
+            @Html.ValidationMessage("FloorInfoRaw", "", new { @class = "field-validation" })
+            <div class="gallery-note">
+                Có thể nhập số thập phân: 1, 1,5, 2... Phần User sẽ tự hiển thị Tầng / Floor / 楼 theo ngôn ngữ.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Water Price (Giá nước)</label>
+        <div>
+            <input type="text"
+                   name="WaterInfoRaw"
+                   value="@waterInfoValue"
+                   class="form-control @errCls("WaterInfoRaw") js-decimal-input"
+                   inputmode="decimal"
+                   autocomplete="off" />
+            @Html.ValidationMessage("WaterInfoRaw", "", new { @class = "field-validation" })
+            <div class="gallery-note">
+                Chỉ nhập giá số. Phần User sẽ format giống giá nhà và tự thêm hậu tố /khối theo đa ngôn ngữ.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Electricity Price (Giá điện)</label>
+        <div>
+            <input type="text"
+                   name="ElectricityInfoRaw"
+                   value="@electricityInfoValue"
+                   class="form-control @errCls("ElectricityInfoRaw") js-decimal-input"
+                   inputmode="decimal"
+                   autocomplete="off" />
+            @Html.ValidationMessage("ElectricityInfoRaw", "", new { @class = "field-validation" })
+            <div class="gallery-note">
+                Chỉ nhập giá số. Phần User sẽ format giống giá nhà và tự thêm hậu tố /số theo đa ngôn ngữ.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Lease Term in Months (Thời hạn thuê theo tháng)</label>
+        <div>
+            <input type="text"
+                   name="LeaseTermRaw"
+                   value="@leaseTermValue"
+                   class="form-control @errCls("LeaseTermRaw") js-int-only-input"
+                   inputmode="numeric"
+                   autocomplete="off" />
+            @Html.ValidationMessage("LeaseTermRaw", "", new { @class = "field-validation" })
+            <div class="gallery-note">
+                Chỉ nhập số tháng: 1, 2, 12, 13, 24... Phần User sẽ tự hiển thị thành năm/tháng theo ngôn ngữ.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Amenities (Tiện ích)</label>
+        <div>
+            <div class="master-grid">
+                @foreach (var a in amenityList)
+                {
+                    var isChecked = selectedAmenityCodes.Contains(a.Code ?? "");
+                    <div class="master-item @(isChecked ? "selected" : "")">
+                        <input type="checkbox"
+                               name="SelectedAmenities"
+                               value="@a.Code"
+                               class="master-check-input js-amenity-check"
+                               @(isChecked ? "checked" : "") />
+
+                        <div class="master-name">@a.NameVi</div>
+                    </div>
+                }
+            </div>
+
+            <div class="gallery-note">
+                Chọn tiện ích từ amenities_master với group_code = amenity.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Infor Tags (Thẻ thông tin phòng)</label>
+        <div>
+            <div class="master-grid infor-grid">
+                @foreach (var a in inforTagList)
+                {
+                    var code = (a.Code ?? "").Trim();
+                    var isChecked = selectedInforTagCodes.Contains(code);
+                    var qtyValue = selectedInforTagQtyMap.ContainsKey(code) ? (selectedInforTagQtyMap[code] ?? "1") : "1";
+
+                    <div class="master-item master-item-has-qty @(isChecked ? "selected" : "")">
+                        <input type="checkbox"
+                               name="SelectedInforTags"
+                               value="@code"
+                               class="master-check-input js-infor-check"
+                               data-code="@code"
+                               @(isChecked ? "checked" : "") />
+
+                        <div class="master-name">@a.NameVi</div>
+
+                        <div class="master-qty-wrap">
+                            <label class="master-qty-label">Số lượng</label>
+
+                            @if (isChecked)
+                            {
+                                <input type="text"
+                                       name="InforTagQty_@code"
+                                       value="@qtyValue"
+                                       class="form-control master-qty-input js-int-only-input js-infor-qty"
+                                       data-code="@code"
+                                       inputmode="numeric"
+                                       autocomplete="off" />
+                            }
+                            else
+                            {
+                                <input type="text"
+                                       name="InforTagQty_@code"
+                                       value="@qtyValue"
+                                       class="form-control master-qty-input js-int-only-input js-infor-qty is-disabled"
+                                       data-code="@code"
+                                       inputmode="numeric"
+                                       autocomplete="off"
+                                       disabled="disabled" />
+                            }
+                        </div>
+
+                        @Html.ValidationMessage("InforTagQty_" + code, "", new { @class = "field-validation" })
+                    </div>
+                }
+            </div>
+
+            <div class="gallery-note">
+                Chọn loại phòng rồi nhập số lượng. Dữ liệu sẽ lưu theo dạng code:số_lượng, ví dụ bedroom:2,bathroom:1.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Gallery Images (Ảnh thư viện)</label>
+        <div>
+            <div id="galleryDropzone">
+                Chọn nhiều ảnh cùng lúc hoặc chọn nhiều lần, ảnh cũ vẫn được giữ lại
+                <input type="file" name="GalleryImages" id="galleryInput" multiple accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+
+            <div class="gallery-note">
+                Mỗi ảnh mới có dấu X để xóa trước khi lưu. Có thể chọn một ảnh mới làm cover ngay tại đây.
+            </div>
+
+            <div id="galleryPreview" class="gallery-preview-grid"></div>
+
+            @if (isEdit)
+            {
+                if (Model.ExistingImages != null && Model.ExistingImages.Any())
+                {
+                    <div class="gallery-section-title">Saved Images (Ảnh đã lưu)</div>
+
+                    <div class="existing-gallery-grid">
+                        @foreach (var img in Model.ExistingImages.OrderByDescending(x => x.IsCover).ThenBy(x => x.SortOrder).ThenBy(x => x.ImageId))
+                        {
+                            var imgUrl = !string.IsNullOrWhiteSpace(img.ThumbUrl) ? img.ThumbUrl : img.ImageUrl;
+
+                            <div class="existing-gallery-item @(img.IsCover ? "is-cover" : "")" data-existing-image-id="@img.ImageId">
+                                <div class="image-top-actions">
+                                    <label class="cover-check">
+                                        <input type="radio"
+                                               name="existingCoverPicker"
+                                               class="js-existing-cover-radio"
+                                               value="@img.ImageId"
+                                               @(img.IsCover ? "checked" : "") />
+                                        <span>is_cover</span>
+                                    </label>
+
+                                    <button type="button"
+                                            class="icon-x js-delete-gallery"
+                                            data-image-id="@img.ImageId"
+                                            title="Delete image (Xóa ảnh)">
+                                        ×
+                                    </button>
+                                </div>
+
+                                <img src="@FixUrl(imgUrl)" alt="gallery image" />
+
+                                <div class="existing-gallery-meta">
+                                    <div><strong>Sort:</strong> @img.SortOrder</div>
+                                    <div class="existing-gallery-name">@img.OriginalFileName</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="muted-note">No gallery images yet. (Chưa có ảnh thường.)</div>
+                }
+            }
+            else
+            {
+                <div class="muted-note">Bạn vẫn có thể chọn cover cho ảnh mới ngay từ màn tạo property.</div>
+            }
+        </div>
+    </div>
+
+    <hr />
+
+    <h3>Vietnamese (Tiếng Việt)</h3>
+
+    <div class="form-row">
+        <label>Title (Tiêu đề) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.Vi.Title, new { @class = "form-control-wide " + errCls("Vi.Title") })
+            @Html.ValidationMessage("Vi.Title", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Description (Mô tả)</label>
+        <div>
+            @Html.TextAreaFor(m => m.Vi.Description, 5, 70, new { @class = "form-control-wide " + errCls("Vi.Description") })
+            @Html.ValidationMessage("Vi.Description", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Address (Địa chỉ) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.Vi.AddressLine, new { @class = "form-control-wide " + errCls("Vi.AddressLine") })
+            @Html.ValidationMessage("Vi.AddressLine", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Move-in Status (Tình trạng vào ở)</label>
+        <div>@Html.TextBoxFor(m => m.Vi.MoveInStatus, new { @class = "form-control-wide", placeholder = "" })</div>
+    </div>
+
+    <hr />
+
+    <h3>English (Tiếng Anh)</h3>
+
+    <div class="form-row">
+        <label>Title (Tiêu đề) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.En.Title, new { @class = "form-control-wide " + errCls("En.Title"), placeholder = "" })
+            @Html.ValidationMessage("En.Title", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Description (Mô tả)</label>
+        <div>
+            @Html.TextAreaFor(m => m.En.Description, 5, 70, new { @class = "form-control-wide " + errCls("En.Description"), placeholder = "" })
+            @Html.ValidationMessage("En.Description", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Address (Địa chỉ) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.En.AddressLine, new { @class = "form-control-wide " + errCls("En.AddressLine"), placeholder = "" })
+            @Html.ValidationMessage("En.AddressLine", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Move-in Status (Tình trạng vào ở)</label>
+        <div>@Html.TextBoxFor(m => m.En.MoveInStatus, new { @class = "form-control-wide", placeholder = "" })</div>
+    </div>
+
+    <hr />
+
+    <h3>Chinese (Tiếng Trung)</h3>
+
+    <div class="form-row">
+        <label>Title (Tiêu đề) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.Zh.Title, new { @class = "form-control-wide " + errCls("Zh.Title"), placeholder = "" })
+            @Html.ValidationMessage("Zh.Title", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Description (Mô tả)</label>
+        <div>
+            @Html.TextAreaFor(m => m.Zh.Description, 5, 70, new { @class = "form-control-wide " + errCls("Zh.Description"), placeholder = "" })
+            @Html.ValidationMessage("Zh.Description", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Address (Địa chỉ) <span class="req">*</span></label>
+        <div>
+            @Html.TextBoxFor(m => m.Zh.AddressLine, new { @class = "form-control-wide " + errCls("Zh.AddressLine"), placeholder = "" })
+            @Html.ValidationMessage("Zh.AddressLine", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Move-in Status (Tình trạng vào ở)</label>
+        <div>@Html.TextBoxFor(m => m.Zh.MoveInStatus, new { @class = "form-control-wide", placeholder = "" })</div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-save">Save (Lưu)</button>
+        <a href="@Url.Action("Index", "Property", new { area = "Admin" })" class="btn-back">Back (Quay lại)</a>
+    </div>
+}
+
+@if (isEdit)
+{
+    <form id="deleteGalleryForm" method="post" action="@Url.Action("DeleteGalleryImage", "Property", new { area = "Admin" })" style="display:none;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="propertyId" value="@Model.PropertyId" />
+        <input type="hidden" name="imageId" id="deleteGalleryImageId" />
+    </form>
+}
+
+<style>
+    :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --divider: #e5e7eb;
+        --ring: rgba(37,99,235,.25);
+        --primary: #2563eb;
+        --primary-700: #1d4ed8;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --warning: #ca8a04;
+        --radius: 12px;
+        --shadow-1: 0 2px 8px rgba(15, 23, 42, 0.06);
+        --shadow-2: 0 8px 24px rgba(15, 23, 42, 0.10);
+    }
+
+    .admin-form {
+        max-width: 99%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: var(--shadow-1);
+    }
+
+        .admin-content > h2,
+        .admin-form > h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .admin-form h3 {
+            margin: 18px 0 12px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+    hr {
+        height: 0;
+        border: none;
+        border-top: 1px solid var(--divider);
+        margin: 18px 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 10px 16px;
+        align-items: start;
+        margin-bottom: 5px;
+    }
+
+        .form-row > label {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+    .req {
+        color: #dc2626;
+        font-weight: 700;
+        margin-left: 4px;
+    }
+
+    .form-control,
+    .form-control-wide,
+    .admin-form input[type="text"],
+    .admin-form input[type="number"],
+    .admin-form input[type="email"],
+    .admin-form input[type="url"],
+    .admin-form select,
+    .admin-form textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.02);
+        transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+        font: inherit;
+    }
+
+    .form-control {
+        max-width: 420px;
+    }
+
+    .form-control-wide {
+        max-width: 640px;
+    }
+
+    .admin-form textarea {
+        resize: vertical;
+    }
+
+        .admin-form .form-control:focus,
+        .admin-form .form-control-wide:focus,
+        .admin-form input:focus,
+        .admin-form select:focus,
+        .admin-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+    .input-error {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,.15) !important;
+    }
+
+    .admin-form input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+        accent-color: var(--primary);
+    }
+
+    .select2-container {
+        width: 100% !important;
+        max-width: 420px;
+    }
+
+        .select2-container .select2-selection--single {
+            height: 46px !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 12px !important;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,.02);
+            background: #fff !important;
+        }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 44px !important;
+        padding-left: 0 !important;
+        color: var(--text) !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 44px !important;
+        right: 10px !important;
+    }
+
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--open .select2-selection--single {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px var(--ring) !important;
+    }
+
+    select.input-error + .select2 .select2-selection--single {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,.15) !important;
+    }
+
+    .select2-dropdown {
+        border: 1px solid var(--border) !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .select2-search--dropdown {
+        padding: 10px;
+        background: #fff;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+        .select2-search--dropdown .select2-search__field {
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            padding: 8px 10px !important;
+        }
+
+    .select2-results__option {
+        padding: 10px 12px !important;
+    }
+
+    .select2-results__option--highlighted {
+        background: var(--primary) !important;
+        color: #fff !important;
+    }
+
+    .master-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 14px;
+        max-width: 960px;
+    }
+
+    .master-item {
+        position: relative;
+        padding: 7px 5px 5px;
+        background: #fff;
+        box-shadow: var(--shadow-1);
+        cursor: pointer;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
+
+        .master-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-2);
+        }
+
+        .master-item.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.14);
+        }
+
+    .master-check-input {
+        position: absolute;
+        top: 4px;
+        right: 10px;
+        z-index: 2;
+    }
+
+    .master-name {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 13px;
+        line-height: 1.4;
+        padding-right: 24px;
+    }
+
+    .master-qty-wrap {
+        margin-top: 10px;
+    }
+
+    .master-qty-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 0px;
+    }
+
+    .master-qty-input {
+        max-width: 120px !important;
+        padding: 1px 7px !important;
+    }
+
+        .master-qty-input.is-disabled,
+        .master-qty-input:disabled {
+            background: #f8fafc !important;
+            color: #94a3b8 !important;
+            border-color: #e5e7eb !important;
+            cursor: not-allowed;
+        }
+
+    #galleryDropzone {
+        position: relative;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        min-height: 120px;
+        width: 100%;
+        padding: 18px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        color: var(--muted);
+        background: #f8fafc;
+        transition: border-color .16s ease, background .16s ease, color .16s ease;
+        cursor: pointer;
+        max-width: 760px;
+        margin-top: 8px;
+    }
+
+        #galleryDropzone:hover {
+            border-color: var(--primary);
+            background: #f1f5ff;
+            color: #1e293b;
+        }
+
+        #galleryDropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+    .gallery-note,
+    .muted-note {
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .gallery-section-title {
+        margin-top: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 14px;
+    }
+
+    .gallery-preview-grid,
+    .existing-gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+        max-width: 960px;
+    }
+
+    .gallery-preview-item,
+    .existing-gallery-item {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: var(--shadow-1);
+    }
+
+        .gallery-preview-item.is-cover,
+        .existing-gallery-item.is-cover {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.14);
+        }
+
+        .gallery-preview-item img,
+        .existing-gallery-item img {
+            width: 100%;
+            height: 132px;
+            object-fit: cover;
+            display: block;
+            background: #f3f4f6;
+        }
+
+    .gallery-preview-meta,
+    .existing-gallery-meta {
+        padding: 10px;
+        font-size: 12px;
+        color: #475569;
+    }
+
+    .gallery-file-name,
+    .existing-gallery-name {
+        margin-top: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .image-top-actions {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        z-index: 2;
+    }
+
+    .cover-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        background: rgba(255,255,255,.92);
+        border-radius: 999px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+        .cover-check input[type="radio"] {
+            margin: 0;
+        }
+
+    .icon-x {
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255,255,255,.96);
+        color: #dc2626;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+        .icon-x:hover {
+            background: #fee2e2;
+        }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .btn-save {
+        background: var(--primary);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--primary-700);
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(37,99,235,.18);
+        cursor: pointer;
+        transition: transform .06s ease, filter .16s ease, box-shadow .16s ease;
+    }
+
+        .btn-save:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(37,99,235,.22);
+        }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        background: #f3f4f6;
+        color: #374151;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        font-weight: 600;
+        transition: background .16s ease, transform .06s ease;
+    }
+
+        .btn-back:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+    .alert-success {
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #065f46;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .text-danger,
+    .validation-summary-errors {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin: 8px 0 12px;
+    }
+
+    .custom-error-summary {
+        margin-bottom: 16px;
+    }
+
+        .custom-error-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .custom-error-summary li + li {
+            margin-top: 6px;
+        }
+
+    .field-validation {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+        line-height: 1.45;
+    }
+
+    @@media (max-width: 640px) {
+        .admin-form {
+            padding: 14px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+            .form-row > label {
+                margin-top: 0;
+            }
+
+        .form-control,
+        .form-control-wide,
+        .select2-container,
+        #galleryDropzone {
+            max-width: 100%;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .gallery-preview-grid,
+        .existing-gallery-grid,
+        .master-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        }
+    }
+
+    .admin-form input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        vertical-align: middle;
+        accent-color: var(--primary);
+    }
+</style>
+
+<link rel="stylesheet" href="@Url.Content("~/Content/select2/css/select2.min.css")" />
+<script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
+<script src="@Url.Content("~/Scripts/select2/select2.min.js")"></script>
+
+<script>
+    var galleryItems = [];
+    function formatThousandsDigits(raw) {
+        raw = (raw || "").toString().replace(/[^\d]/g, "");
+        if (!raw) return "";
+        return raw.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function bindMoneyLiveInput(selector) {
+        var $el = $(selector);
+        if (!$el.length) return;
+
+        $el.each(function () {
+            this.value = formatThousandsDigits(this.value);
+        });
+
+        $(document).on("input", selector, function () {
+            var digits = (this.value || "").replace(/[^\d]/g, "");
+            this.value = formatThousandsDigits(digits);
+        });
+
+        $(document).on("blur", selector, function () {
+            this.value = formatThousandsDigits(this.value);
+        });
+    }
+    function syncAmenitiesValue() {
+        var values = [];
+
+        $("input[name='SelectedAmenities']:checked").each(function () {
+            var v = ($(this).val() || "").trim();
+            if (v) values.push(v);
+        });
+
+        $("#Amenities").val(values.join(","));
+    }
+
+    function syncInforTagValue() {
+        var values = [];
+
+        $("input[name='SelectedInforTags']:checked").each(function () {
+            var code = ($(this).val() || "").trim();
+            if (!code) return;
+
+            var $qty = $("input[name='InforTagQty_" + code + "']");
+            var qty = (($qty.val() || "") + "").replace(/[^\d]/g, "");
+
+            if (qty) {
+                values.push(code + ":" + qty);
+            } else {
+                values.push(code);
+            }
+        });
+
+        $("#InforProperty").val(values.join(","));
+    }
+
+    function toggleInforQtyBox(code, isChecked) {
+        var $qty = $("input[name='InforTagQty_" + code + "']");
+        if (!$qty.length) return;
+
+        if (isChecked) {
+            if (!($.trim($qty.val()))) {
+                $qty.val("1");
+            }
+
+            $qty.prop("disabled", false).removeClass("is-disabled");
+        } else {
+            $qty.prop("disabled", true).addClass("is-disabled");
+        }
+    }
+
+    function initSelect2Box(selector) {
+        var $el = $(selector);
+        if (!$el.length || typeof $.fn.select2 !== "function") return;
+
+        if ($el.hasClass("select2-hidden-accessible")) {
+            $el.select2("destroy");
+        }
+
+        $el.select2({
+            width: "100%",
+            placeholder: $el.data("placeholder") || "",
+            allowClear: false,
+            minimumResultsForSearch: 0,
+            dropdownAutoWidth: true
+        });
+    }
+
+    function buildGalleryToken(file) {
+        return "g_" + Date.now() + "_" + Math.floor(Math.random() * 1000000) + "_" + (file ? file.size : 0);
+    }
+
+    function syncGalleryInput() {
+        var dt = new DataTransfer();
+
+        for (var i = 0; i < galleryItems.length; i++) {
+            dt.items.add(galleryItems[i].file);
+        }
+
+        var input = document.getElementById("galleryInput");
+        input.files = dt.files;
+    }
+
+    function refreshCoverHiddenFields() {
+        var selectedNew = $("input[name='newGalleryCoverPicker']:checked").val() || "";
+        var selectedExisting = $("input[name='existingCoverPicker']:checked").val() || "";
+
+        $("#NewGalleryCoverToken").val(selectedNew);
+        $("#SelectedExistingCoverImageId").val(selectedExisting);
+    }
+
+    function renderNewGalleryPreview() {
+        var html = "";
+
+        for (var i = 0; i < galleryItems.length; i++) {
+            var item = galleryItems[i];
+            var checked = item.isCover ? "checked='checked'" : "";
+            var itemClass = item.isCover ? "gallery-preview-item is-cover" : "gallery-preview-item";
+
+            html += ""
+                + "<div class='" + itemClass + "' data-token='" + item.token + "'>"
+                + "  <div class='image-top-actions'>"
+                + "    <label class='cover-check'>"
+                + "      <input type='radio' name='newGalleryCoverPicker' class='js-new-cover-radio' value='" + item.token + "' " + checked + " />"
+                + "      <span>is_cover</span>"
+                + "    </label>"
+                + "    <button type='button' class='icon-x js-remove-new-gallery' data-token='" + item.token + "' title='Xóa ảnh'>×</button>"
+                + "  </div>"
+                + "  <img src='" + item.preview + "' alt='preview' />"
+                + "  <div class='gallery-preview-meta'>"
+                + "      <div><strong>Mới thêm</strong></div>"
+                + "      <div class='gallery-file-name'>" + escapeHtml(item.file.name) + "</div>"
+                + "      <input type='hidden' name='GalleryFileTokens' value='" + item.token + "' />"
+                + "  </div>"
+                + "</div>";
+        }
+
+        $("#galleryPreview").html(html);
+        refreshCoverHiddenFields();
+    }
+
+    function setOnlyNewCover(token) {
+        for (var i = 0; i < galleryItems.length; i++) {
+            galleryItems[i].isCover = (galleryItems[i].token === token);
+        }
+
+        $("input[name='existingCoverPicker']").prop("checked", false);
+        $("#SelectedExistingCoverImageId").val("");
+        renderNewGalleryPreview();
+    }
+
+    function removeNewGallery(token) {
+        var removedWasCover = false;
+
+        galleryItems = galleryItems.filter(function (x) {
+            if (x.token === token && x.isCover) {
+                removedWasCover = true;
+            }
+            return x.token !== token;
+        });
+
+        if (removedWasCover) {
+            $("#NewGalleryCoverToken").val("");
+        }
+
+        syncGalleryInput();
+        renderNewGalleryPreview();
+    }
+
+    function readFilesAndAppend(files) {
+        if (!files || !files.length) return;
+
+        Array.prototype.forEach.call(files, function (file) {
+            if (!file) return;
+
+            var lowerName = (file.name || "").toLowerCase();
+            var ok = [".jpg", ".jpeg", ".png", ".webp"].some(function (ext) {
+                return lowerName.endsWith(ext);
+            });
+
+            if (!ok) return;
+
+            var token = buildGalleryToken(file);
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                galleryItems.push({
+                    token: token,
+                    file: file,
+                    preview: e.target.result,
+                    isCover: false
+                });
+
+                syncGalleryInput();
+                renderNewGalleryPreview();
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function escapeHtml(text) {
+        return (text || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    $(function () {
+        bindMoneyLiveInput("#priceBox");
+        initSelect2Box("#ownerSelect");
+        initSelect2Box("#citySelect");
+        initSelect2Box("#wardSelect");
+        initSelect2Box("#orientationSelect");
+
+        if (!$("#statusSelect").val()) {
+            $("#statusSelect").val("published");
+        }
+
+        if ($("input[name='existingCoverPicker']:checked").length > 0) {
+            refreshCoverHiddenFields();
+        }
+
+        $("input[name='SelectedInforTags']").each(function () {
+            var code = ($(this).val() || "").trim();
+            toggleInforQtyBox(code, this.checked);
+        });
+
+        syncAmenitiesValue();
+        syncInforTagValue();
+    });
+
+    $(document).on("change", ".js-amenity-check", function () {
+        $(this).closest(".master-item").toggleClass("selected", this.checked);
+        syncAmenitiesValue();
+    });
+
+    $(document).on("change", ".js-infor-check", function () {
+        var code = ($(this).data("code") || $(this).val() || "").toString().trim();
+
+        $(this).closest(".master-item").toggleClass("selected", this.checked);
+        toggleInforQtyBox(code, this.checked);
+        syncInforTagValue();
+    });
+
+    $(document).on("input", ".js-infor-qty", function () {
+        this.value = (this.value || "").replace(/[^\d]/g, "");
+        syncInforTagValue();
+    });
+
+    $(document).on("input", ".js-decimal-input", function () {
+        this.value = (this.value || "").replace(/[^\d,\.]/g, "");
+    });
+
+    $(document).on("input", ".js-int-only-input", function () {
+        this.value = (this.value || "").replace(/[^\d]/g, "");
+    });
+
+    $("#propertyForm").on("submit", function () {
+        $(".js-money-live-input").each(function () {
+            this.value = (this.value || "").replace(/,/g, "").trim();
+        });
+
+        $(".js-decimal-input").each(function () {
+            this.value = (this.value || "").trim();
+        });
+
+        syncAmenitiesValue();
+        syncInforTagValue();
+        refreshCoverHiddenFields();
+    });
+
+    $("#citySelect").on("change", function () {
+        var cityId = $(this).val();
+
+        if (!cityId) {
+            $("#wardSelect").html("<option value=''>-- Select Ward (Chọn phường/xã) --</option>");
+            initSelect2Box("#wardSelect");
+            return;
+        }
+
+        $.get('@getWardsUrl', { cityId: cityId }, function (data) {
+            var html = "<option value=''>-- Select Ward (Chọn phường/xã) --</option>";
+
+            data.forEach(function (w) {
+                html += "<option value='" + w.Value + "'>" + w.Text + "</option>";
+            });
+
+            $("#wardSelect").html(html);
+            initSelect2Box("#wardSelect");
+        });
+    });
+
+    $("#galleryInput").on("change", function () {
+        readFilesAndAppend(this.files);
+        this.value = "";
+    });
+
+    $(document).on("click", ".js-remove-new-gallery", function () {
+        var token = $(this).data("token");
+        if (!token) return;
+
+        removeNewGallery(token);
+    });
+
+    $(document).on("change", ".js-new-cover-radio", function () {
+        var token = $(this).val();
+        if (!token) return;
+
+        setOnlyNewCover(token);
+    });
+
+    $(document).on("change", ".js-existing-cover-radio", function () {
+        var imageId = $(this).val() || "";
+
+        for (var i = 0; i < galleryItems.length; i++) {
+            galleryItems[i].isCover = false;
+        }
+
+        $("input[name='newGalleryCoverPicker']").prop("checked", false);
+        $("#NewGalleryCoverToken").val("");
+        $("#SelectedExistingCoverImageId").val(imageId);
+
+        $(".existing-gallery-item").removeClass("is-cover");
+        $(".existing-gallery-item[data-existing-image-id='" + imageId + "']").addClass("is-cover");
+
+        renderNewGalleryPreview();
+    });
+
+    $(document).on("click", ".js-delete-gallery", function () {
+        var imageId = $(this).data("image-id");
+        if (!imageId) return;
+
+        if (!confirm("Bạn có chắc muốn xóa ảnh này không?")) return;
+
+        $("#deleteGalleryImageId").val(imageId);
+        $("#deleteGalleryForm").submit();
+    });
+
+    (function () {
+        var firstError = document.querySelector('.input-error');
+        if (!firstError) return;
+
+        if (typeof firstError.scrollIntoView === "function") {
+            firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        if (typeof firstError.focus === "function") {
+            firstError.focus();
+        }
+    })();
+</script>

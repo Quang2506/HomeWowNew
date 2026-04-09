@@ -1,0 +1,14 @@
+<h2>VR Tile Generator</h2>
+
+<form method="post" enctype="multipart/form-data">
+
+    <input type="file" name="file" />
+
+    <button type="submit">Upload & Convert</button>
+
+</form>
+
+@if (ViewBag.Ok != null)
+{
+    <div>@ViewBag.Ok</div>
+}

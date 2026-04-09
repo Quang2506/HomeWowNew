@@ -1,0 +1,501 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account_Default" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Btn_Login" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Btn_Register" xml:space="preserve">
+    <value> 注册</value>
+  </data>
+  <data name="Btn_Resend" xml:space="preserve">
+    <value>重新发送</value>
+  </data>
+  <data name="Btn_ResetPassword" xml:space="preserve">
+    <value>重置密码</value>
+  </data>
+  <data name="Btn_SendOtp" xml:space="preserve">
+    <value>发送验证码</value>
+  </data>
+  <data name="Btn_Verify" xml:space="preserve">
+    <value>确认</value>
+  </data>
+  <data name="ChangePw_ConfirmNewPassword" xml:space="preserve">
+    <value>确认新密码</value>
+  </data>
+  <data name="ChangePw_Msg_ConfirmNotMatch" xml:space="preserve">
+    <value>两次输入的新密码不一致。</value>
+  </data>
+  <data name="ChangePw_Msg_Failed" xml:space="preserve">
+    <value>密码修改失败。</value>
+  </data>
+  <data name="ChangePw_Msg_RequireAll" xml:space="preserve">
+    <value>请填写所有信息。</value>
+  </data>
+  <data name="ChangePw_Msg_Success" xml:space="preserve">
+    <value>密码修改成功。</value>
+  </data>
+  <data name="ChangePw_NewPassword" xml:space="preserve">
+    <value>新密码</value>
+  </data>
+  <data name="ChangePw_OldPassword" xml:space="preserve">
+    <value>当前密码</value>
+  </data>
+  <data name="ChangePw_Title" xml:space="preserve">
+    <value>修改密码</value>
+  </data>
+  <data name="ChangePw_UpdateButton" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Common_BathroomShort" xml:space="preserve">
+    <value>卫</value>
+  </data>
+  <data name="Common_BedroomShort" xml:space="preserve">
+    <value>卧</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common_Play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="Common_Unit_m2" xml:space="preserve">
+    <value>m²</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="Detail_Amenities" xml:space="preserve">
+    <value>配套 / 家具</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="Detail_MapTitle" xml:space="preserve">
+    <value>地图位置</value>
+  </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>相似房源</value>
+  </data>
+  <data name="Detail_VrBadge" xml:space="preserve">
+    <value>VR 360°</value>
+  </data>
+  <data name="Email_Subject_Reset" xml:space="preserve">
+    <value>NhàWow-重置密码验证码</value>
+  </data>
+  <data name="Email_Subject_Verify" xml:space="preserve">
+    <value>NhàWow-邮箱验证码</value>
+  </data>
+  <data name="Err_InvalidData" xml:space="preserve">
+    <value>数据无效，请检查后重试。</value>
+  </data>
+  <data name="Err_LoginInvalid" xml:space="preserve">
+    <value>账号或密码错误。</value>
+  </data>
+  <data name="Err_OtpInvalid" xml:space="preserve">
+    <value>验证码无效。</value>
+  </data>
+  <data name="Err_SendEmailFailed" xml:space="preserve">
+    <value>发送邮件失败，请重试。</value>
+  </data>
+  <data name="Footer_Address" xml:space="preserve">
+    <value>南定</value>
+  </data>
+  <data name="Footer_Bottom_Privacy" xml:space="preserve">
+    <value> 隐私政策</value>
+  </data>
+  <data name="Footer_Bottom_Terms" xml:space="preserve">
+    <value> 使用条款</value>
+  </data>
+  <data name="Footer_BrandName" xml:space="preserve">
+    <value>NhaWow</value>
+  </data>
+  <data name="Footer_ContactBlockTitle" xml:space="preserve">
+    <value> 联系我们</value>
+  </data>
+  <data name="Footer_ContactTitle" xml:space="preserve">
+    <value>联系我们</value>
+  </data>
+  <data name="Footer_Copyright" xml:space="preserve">
+    <value>© 2025 NhaWow 股份公司</value>
+  </data>
+  <data name="Footer_ExploreTitle" xml:space="preserve">
+    <value> 探索</value>
+  </data>
+  <data name="Footer_Menu_Buy" xml:space="preserve">
+    <value>买房</value>
+  </data>
+  <data name="Footer_Menu_Contact" xml:space="preserve">
+    <value> 联系我们</value>
+  </data>
+  <data name="Footer_Menu_Faq" xml:space="preserve">
+    <value>常见问题</value>
+  </data>
+  <data name="Footer_Menu_News" xml:space="preserve">
+    <value> 新闻</value>
+  </data>
+  <data name="Footer_Menu_Privacy" xml:space="preserve">
+    <value>隐私政策</value>
+  </data>
+  <data name="Footer_Menu_Project" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="Footer_Menu_Rent" xml:space="preserve">
+    <value>租房</value>
+  </data>
+  <data name="Footer_Menu_Terms" xml:space="preserve">
+    <value>使用条款</value>
+  </data>
+  <data name="Footer_Slogan" xml:space="preserve">
+    <value>真实房源 · 真实信息 · 真实体验</value>
+  </data>
+  <data name="Footer_Slogan_Line1" xml:space="preserve">
+    <value>真实房源 | 真实信息 | 真实体验</value>
+  </data>
+  <data name="Footer_Slogan_Line2" xml:space="preserve">
+    <value>帮助你更安心地在越南租房与置业</value>
+  </data>
+  <data name="Footer_SupportTitle" xml:space="preserve">
+    <value> 支持</value>
+  </data>
+  <data name="Forgot_ConfirmNewPassword" xml:space="preserve">
+    <value>确认新密码</value>
+  </data>
+  <data name="Forgot_Email" xml:space="preserve">
+    <value>注册邮箱</value>
+  </data>
+  <data name="Forgot_NewPassword" xml:space="preserve">
+    <value>新密码</value>
+  </data>
+  <data name="Forgot_ResetButton" xml:space="preserve">
+    <value>重置密码</value>
+  </data>
+  <data name="Forgot_SendOtp" xml:space="preserve">
+    <value>发送验证码</value>
+  </data>
+  <data name="Forgot_Title" xml:space="preserve">
+    <value>重置密码</value>
+  </data>
+  <data name="Hint_VerifySent" xml:space="preserve">
+    <value>验证码已发送，请查收邮箱。</value>
+  </data>
+  <data name="Label_ConfirmPassword" xml:space="preserve">
+    <value>确认密码</value>
+  </data>
+  <data name="Label_DisplayName" xml:space="preserve">
+    <value>显示名称</value>
+  </data>
+  <data name="Label_Email" xml:space="preserve">
+    <value>邮箱</value>
+  </data>
+  <data name="Label_LoginName" xml:space="preserve">
+    <value>邮箱或手机号</value>
+  </data>
+  <data name="Label_Otp" xml:space="preserve">
+    <value>验证码</value>
+  </data>
+  <data name="Label_Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Label_Phone" xml:space="preserve">
+    <value>手机号</value>
+  </data>
+  <data name="Link_Forgot" xml:space="preserve">
+    <value>忘记密码？</value>
+  </data>
+  <data name="Login_Button" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Login_EmailOrPhone" xml:space="preserve">
+    <value>邮箱或手机号</value>
+  </data>
+  <data name="Login_Forgot" xml:space="preserve">
+    <value>忘记密码？</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Msg_ChangePasswordFailed" xml:space="preserve">
+    <value>密码修改失败。</value>
+  </data>
+  <data name="Msg_ChangePasswordSuccess" xml:space="preserve">
+    <value>密码修改成功。</value>
+  </data>
+  <data name="Msg_EmailExists" xml:space="preserve">
+    <value>邮箱已存在。</value>
+  </data>
+  <data name="Msg_EmailNotVerified" xml:space="preserve">
+    <value>该账户尚未验证邮箱</value>
+  </data>
+  <data name="Msg_EmailRequired" xml:space="preserve">
+    <value>请输入邮箱。</value>
+  </data>
+  <data name="Msg_Error" xml:space="preserve">
+    <value>发生错误</value>
+  </data>
+  <data name="Msg_InvalidCredentials" xml:space="preserve">
+    <value>邮箱/手机号或密码错误。</value>
+  </data>
+  <data name="Msg_InvalidSession" xml:space="preserve">
+    <value>会话无效，请重新登录。</value>
+  </data>
+  <data name="Msg_NeedLogin" xml:space="preserve">
+    <value>请先登录后再继续。</value>
+  </data>
+  <data name="Msg_NeedVerify" xml:space="preserve">
+    <value>账号未验证邮箱，请输入验证码。</value>
+  </data>
+  <data name="Msg_OtpExpired" xml:space="preserve">
+    <value>验证码已过期，请重新获取。</value>
+  </data>
+  <data name="Msg_OtpExpiresIn5Min" xml:space="preserve">
+    <value>验证码5分钟后过期。</value>
+  </data>
+  <data name="Msg_OtpInvalid" xml:space="preserve">
+    <value>验证码无效。</value>
+  </data>
+  <data name="Msg_OtpResent" xml:space="preserve">
+    <value>验证码已重新发送。</value>
+  </data>
+  <data name="Msg_OtpSendFail" xml:space="preserve">
+    <value>验证码发送失败，请重试。</value>
+  </data>
+  <data name="Msg_OtpSent" xml:space="preserve">
+    <value>验证码已发送到您的邮箱。</value>
+  </data>
+  <data name="Msg_PasswordNotMatch" xml:space="preserve">
+    <value>两次输入的密码不一致。</value>
+  </data>
+  <data name="Msg_PhoneExists" xml:space="preserve">
+    <value>手机号已存在。</value>
+  </data>
+  <data name="Msg_ProfileUpdateFailed" xml:space="preserve">
+    <value>更改保存失败。</value>
+  </data>
+  <data name="Msg_ProfileUpdateSuccess" xml:space="preserve">
+    <value>保存成功</value>
+  </data>
+  <data name="Msg_RegisterFailed" xml:space="preserve">
+    <value>注册失败</value>
+  </data>
+  <data name="Msg_RegisterSuccessCheckEmail" xml:space="preserve">
+    <value>注册成功，请前往邮箱查看 OTP 验证码。</value>
+  </data>
+  <data name="Msg_RequireAllFields" xml:space="preserve">
+    <value>请填写所有必填信息。</value>
+  </data>
+  <data name="Msg_ResendFailed" xml:space="preserve">
+    <value>重新发送失败</value>
+  </data>
+  <data name="Msg_ResetFailed" xml:space="preserve">
+    <value>重置密码失败</value>
+  </data>
+  <data name="Msg_ResetSuccess" xml:space="preserve">
+    <value>密码重置成功。</value>
+  </data>
+  <data name="Msg_SendFailed" xml:space="preserve">
+    <value>发送失败</value>
+  </data>
+  <data name="Msg_UserNotFound" xml:space="preserve">
+    <value>未找到用户。</value>
+  </data>
+  <data name="Msg_VerifyFailed" xml:space="preserve">
+    <value>验证失败</value>
+  </data>
+  <data name="Msg_VerifySuccess" xml:space="preserve">
+    <value>验证成功。</value>
+  </data>
+  <data name="Otp_Code" xml:space="preserve">
+    <value>验证码</value>
+  </data>
+  <data name="Otp_Resend" xml:space="preserve">
+    <value>重新发送</value>
+  </data>
+  <data name="Otp_Title" xml:space="preserve">
+    <value>验证邮箱</value>
+  </data>
+  <data name="Otp_VerifyButton" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="Profile_ContactInfo_Label" xml:space="preserve">
+    <value>联系方式</value>
+  </data>
+  <data name="Profile_DisplayName_Label" xml:space="preserve">
+    <value>姓名</value>
+  </data>
+  <data name="Profile_DisplayName_Placeholder" xml:space="preserve">
+    <value>请输入姓名</value>
+  </data>
+  <data name="Profile_Email_Label" xml:space="preserve">
+    <value>邮箱</value>
+  </data>
+  <data name="Profile_Msg_LoadFailed" xml:space="preserve">
+    <value>无法获取用户信息。</value>
+  </data>
+  <data name="Profile_Msg_SaveFailed" xml:space="preserve">
+    <value>保存失败。</value>
+  </data>
+  <data name="Profile_Msg_SaveSuccess" xml:space="preserve">
+    <value>保存成功。</value>
+  </data>
+  <data name="Profile_Phone_Label" xml:space="preserve">
+    <value>手机号码</value>
+  </data>
+  <data name="Profile_Phone_Placeholder" xml:space="preserve">
+    <value>请输入手机号</value>
+  </data>
+  <data name="Profile_SaveButton" xml:space="preserve">
+    <value>保存修改</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>账户管理</value>
+  </data>
+  <data name="Register_Button" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="Register_ConfirmPassword" xml:space="preserve">
+    <value>确认密码</value>
+  </data>
+  <data name="Register_DisplayName" xml:space="preserve">
+    <value>显示名称</value>
+  </data>
+  <data name="Register_Email" xml:space="preserve">
+    <value>邮箱</value>
+  </data>
+  <data name="Register_Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Register_Phone" xml:space="preserve">
+    <value>手机号</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="Site_Name" xml:space="preserve">
+    <value>NhàWow</value>
+  </data>
+  <data name="Verify_Title" xml:space="preserve">
+    <value>邮箱验证</value>
+  </data>
+</root>

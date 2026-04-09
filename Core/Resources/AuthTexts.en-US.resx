@@ -1,0 +1,501 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account_Default" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Btn_Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Btn_Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Btn_Resend" xml:space="preserve">
+    <value>Resend</value>
+  </data>
+  <data name="Btn_ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Btn_SendOtp" xml:space="preserve">
+    <value>Send OTP</value>
+  </data>
+  <data name="Btn_Verify" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="ChangePw_ConfirmNewPassword" xml:space="preserve">
+    <value>Confirm new password</value>
+  </data>
+  <data name="ChangePw_Msg_ConfirmNotMatch" xml:space="preserve">
+    <value>Password confirmation does not match.</value>
+  </data>
+  <data name="ChangePw_Msg_Failed" xml:space="preserve">
+    <value>Failed to change password.</value>
+  </data>
+  <data name="ChangePw_Msg_RequireAll" xml:space="preserve">
+    <value>Please fill in all fields.</value>
+  </data>
+  <data name="ChangePw_Msg_Success" xml:space="preserve">
+    <value>Password changed successfully.</value>
+  </data>
+  <data name="ChangePw_NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="ChangePw_OldPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="ChangePw_Title" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="ChangePw_UpdateButton" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Common_BathroomShort" xml:space="preserve">
+    <value>BA</value>
+  </data>
+  <data name="Common_BedroomShort" xml:space="preserve">
+    <value>BR</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Play" xml:space="preserve">
+    <value>PLAY</value>
+  </data>
+  <data name="Common_Unit_m2" xml:space="preserve">
+    <value>m²</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>Updating</value>
+  </data>
+  <data name="Detail_Amenities" xml:space="preserve">
+    <value>Amenities / Furnishings</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Detail_MapTitle" xml:space="preserve">
+    <value>Location on map</value>
+  </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>Similar listings</value>
+  </data>
+  <data name="Detail_VrBadge" xml:space="preserve">
+    <value>VR 360°</value>
+  </data>
+  <data name="Email_Subject_Reset" xml:space="preserve">
+    <value>NhaWow - Password reset code</value>
+  </data>
+  <data name="Email_Subject_Verify" xml:space="preserve">
+    <value>NhaWow - Email verification code</value>
+  </data>
+  <data name="Err_InvalidData" xml:space="preserve">
+    <value>Invalid data. Please check again.</value>
+  </data>
+  <data name="Err_LoginInvalid" xml:space="preserve">
+    <value>Invalid email/phone or password.</value>
+  </data>
+  <data name="Err_OtpInvalid" xml:space="preserve">
+    <value>Invalid OTP code.</value>
+  </data>
+  <data name="Err_SendEmailFailed" xml:space="preserve">
+    <value>Failed to send email. Please try again.</value>
+  </data>
+  <data name="Footer_Address" xml:space="preserve">
+    <value>Nam Dinh</value>
+  </data>
+  <data name="Footer_Bottom_Privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Footer_Bottom_Terms" xml:space="preserve">
+    <value>Terms</value>
+  </data>
+  <data name="Footer_BrandName" xml:space="preserve">
+    <value>NhaWow</value>
+  </data>
+  <data name="Footer_ContactBlockTitle" xml:space="preserve">
+    <value> Contact</value>
+  </data>
+  <data name="Footer_ContactTitle" xml:space="preserve">
+    <value>CONTACT</value>
+  </data>
+  <data name="Footer_Copyright" xml:space="preserve">
+    <value>© 2025 NhaWow Joint Stock Company</value>
+  </data>
+  <data name="Footer_ExploreTitle" xml:space="preserve">
+    <value>Explore</value>
+  </data>
+  <data name="Footer_Menu_Buy" xml:space="preserve">
+    <value> Buy a home</value>
+  </data>
+  <data name="Footer_Menu_Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Footer_Menu_Faq" xml:space="preserve">
+    <value>Frequently Asked Questions</value>
+  </data>
+  <data name="Footer_Menu_News" xml:space="preserve">
+    <value>News</value>
+  </data>
+  <data name="Footer_Menu_Privacy" xml:space="preserve">
+    <value> Privacy Policy</value>
+  </data>
+  <data name="Footer_Menu_Project" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="Footer_Menu_Rent" xml:space="preserve">
+    <value>Rent a home</value>
+  </data>
+  <data name="Footer_Menu_Terms" xml:space="preserve">
+    <value>Terms of Use</value>
+  </data>
+  <data name="Footer_Slogan" xml:space="preserve">
+    <value>Real Homes – Real Information – Real Experience</value>
+  </data>
+  <data name="Footer_Slogan_Line1" xml:space="preserve">
+    <value>Real homes | Real information | Real experience</value>
+  </data>
+  <data name="Footer_Slogan_Line2" xml:space="preserve">
+    <value>Helping you rent and buy homes with confidence</value>
+  </data>
+  <data name="Footer_SupportTitle" xml:space="preserve">
+    <value> Support</value>
+  </data>
+  <data name="Forgot_ConfirmNewPassword" xml:space="preserve">
+    <value>Confirm new password</value>
+  </data>
+  <data name="Forgot_Email" xml:space="preserve">
+    <value>Registered email</value>
+  </data>
+  <data name="Forgot_NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Forgot_ResetButton" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Forgot_SendOtp" xml:space="preserve">
+    <value>Send code</value>
+  </data>
+  <data name="Forgot_Title" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Hint_VerifySent" xml:space="preserve">
+    <value>OTP has been sent. Please check your email.</value>
+  </data>
+  <data name="Label_ConfirmPassword" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Label_DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Label_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Label_LoginName" xml:space="preserve">
+    <value>Email or Phone</value>
+  </data>
+  <data name="Label_Otp" xml:space="preserve">
+    <value>OTP code</value>
+  </data>
+  <data name="Label_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Label_Phone" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Link_Forgot" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="Login_Button" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login_EmailOrPhone" xml:space="preserve">
+    <value>Email or phone</value>
+  </data>
+  <data name="Login_Forgot" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value> Sign in</value>
+  </data>
+  <data name="Msg_ChangePasswordFailed" xml:space="preserve">
+    <value>Failed to change password.</value>
+  </data>
+  <data name="Msg_ChangePasswordSuccess" xml:space="preserve">
+    <value>Password changed successfully.</value>
+  </data>
+  <data name="Msg_EmailExists" xml:space="preserve">
+    <value>Email already exists.</value>
+  </data>
+  <data name="Msg_EmailNotVerified" xml:space="preserve">
+    <value>The account has not been email verified.</value>
+  </data>
+  <data name="Msg_EmailRequired" xml:space="preserve">
+    <value>Please enter your email.</value>
+  </data>
+  <data name="Msg_Error" xml:space="preserve">
+    <value>An error occurred</value>
+  </data>
+  <data name="Msg_InvalidCredentials" xml:space="preserve">
+    <value>Invalid email/phone or password.</value>
+  </data>
+  <data name="Msg_InvalidSession" xml:space="preserve">
+    <value>Invalid session. Please sign in again.</value>
+  </data>
+  <data name="Msg_NeedLogin" xml:space="preserve">
+    <value>Please sign in to continue.</value>
+  </data>
+  <data name="Msg_NeedVerify" xml:space="preserve">
+    <value>Your account is not verified. Please enter the OTP.</value>
+  </data>
+  <data name="Msg_OtpExpired" xml:space="preserve">
+    <value>OTP has expired. Please request a new code.</value>
+  </data>
+  <data name="Msg_OtpExpiresIn5Min" xml:space="preserve">
+    <value>The OTP will expire in 5 minutes.</value>
+  </data>
+  <data name="Msg_OtpInvalid" xml:space="preserve">
+    <value>Invalid OTP code.</value>
+  </data>
+  <data name="Msg_OtpResent" xml:space="preserve">
+    <value>OTP has been resent.</value>
+  </data>
+  <data name="Msg_OtpSendFail" xml:space="preserve">
+    <value>Failed to send OTP. Please try again.</value>
+  </data>
+  <data name="Msg_OtpSent" xml:space="preserve">
+    <value>OTP has been sent to your email.</value>
+  </data>
+  <data name="Msg_PasswordNotMatch" xml:space="preserve">
+    <value>Passwords do not match.</value>
+  </data>
+  <data name="Msg_PhoneExists" xml:space="preserve">
+    <value>Phone number already exists.</value>
+  </data>
+  <data name="Msg_ProfileUpdateFailed" xml:space="preserve">
+    <value>Failed to save changes.</value>
+  </data>
+  <data name="Msg_ProfileUpdateSuccess" xml:space="preserve">
+    <value>Changes saved successfully.</value>
+  </data>
+  <data name="Msg_RegisterFailed" xml:space="preserve">
+    <value>Registration failed</value>
+  </data>
+  <data name="Msg_RegisterSuccessCheckEmail" xml:space="preserve">
+    <value>Registration successful. Please check your email for the OTP.</value>
+  </data>
+  <data name="Msg_RequireAllFields" xml:space="preserve">
+    <value>Please fill in all required fields.</value>
+  </data>
+  <data name="Msg_ResendFailed" xml:space="preserve">
+    <value>Resend failed</value>
+  </data>
+  <data name="Msg_ResetFailed" xml:space="preserve">
+    <value>Password reset failed</value>
+  </data>
+  <data name="Msg_ResetSuccess" xml:space="preserve">
+    <value>Password has been reset successfully.</value>
+  </data>
+  <data name="Msg_SendFailed" xml:space="preserve">
+    <value>Send failed</value>
+  </data>
+  <data name="Msg_UserNotFound" xml:space="preserve">
+    <value>User not found.</value>
+  </data>
+  <data name="Msg_VerifyFailed" xml:space="preserve">
+    <value>Verification failed</value>
+  </data>
+  <data name="Msg_VerifySuccess" xml:space="preserve">
+    <value>Verification successful.</value>
+  </data>
+  <data name="Otp_Code" xml:space="preserve">
+    <value>OTP code</value>
+  </data>
+  <data name="Otp_Resend" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="Otp_Title" xml:space="preserve">
+    <value>Verify your email</value>
+  </data>
+  <data name="Otp_VerifyButton" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="Profile_ContactInfo_Label" xml:space="preserve">
+    <value>Contact information</value>
+  </data>
+  <data name="Profile_DisplayName_Label" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Profile_DisplayName_Placeholder" xml:space="preserve">
+    <value>Enter your full name</value>
+  </data>
+  <data name="Profile_Email_Label" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Profile_Msg_LoadFailed" xml:space="preserve">
+    <value>Unable to load user information.</value>
+  </data>
+  <data name="Profile_Msg_SaveFailed" xml:space="preserve">
+    <value>Failed to save changes.</value>
+  </data>
+  <data name="Profile_Msg_SaveSuccess" xml:space="preserve">
+    <value>Changes saved successfully.</value>
+  </data>
+  <data name="Profile_Phone_Label" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Profile_Phone_Placeholder" xml:space="preserve">
+    <value>Enter your phone number</value>
+  </data>
+  <data name="Profile_SaveButton" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>Account settings</value>
+  </data>
+  <data name="Register_Button" xml:space="preserve">
+    <value>Sign up</value>
+  </data>
+  <data name="Register_ConfirmPassword" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Register_DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Register_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Register_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Register_Phone" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Site_Name" xml:space="preserve">
+    <value>NhaWow</value>
+  </data>
+  <data name="Verify_Title" xml:space="preserve">
+    <value>Email verification.</value>
+  </data>
+</root>

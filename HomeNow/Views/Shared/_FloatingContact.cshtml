@@ -1,0 +1,357 @@
+﻿@using HomeNow.Resources
+@using System.Web
+
+<style>
+    .hn-float-wrap {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 250000;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    .hn-fab {
+        border: 0;
+        outline: 0;
+        cursor: pointer;
+        border-radius: 999px;
+        height: 54px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        /*gap: 10px;*/
+        padding: 0 16px;
+        box-shadow: 0 14px 30px rgba(0,0,0,.18);
+        color: #fff;
+        text-decoration: none;
+        user-select: none;
+        position: relative;
+    }
+
+        .hn-fab i {
+            font-size: 20px;
+        }
+
+    .hn-fab-mess {
+        width: 54px;
+        padding: 0;
+        background: radial-gradient(circle at 30% 30%, #a855f7, #4f46e5);
+    }
+
+    .hn-fab-contact {
+        background: #e11d2e;
+    }
+
+    .hn-fab-text {
+        font-weight: 700;
+        letter-spacing: .2px;
+    }
+
+    .hn-online-dot {
+        position: absolute;
+        right: 2px;
+        bottom: 20px;
+        width: 10px;
+        height: 10px;
+        background: #22c55e;
+        border: 2px solid #fff;
+        border-radius: 999px;
+    }
+
+    .hn-online-dot--small {
+        right: -2px;
+        bottom: -2px;
+        width: 9px;
+        height: 9px;
+        border-width: 2px;
+    }
+
+    .hn-contact-panel {
+        position: absolute;
+        right: 0;
+        bottom: 70px;
+        width: 360px;
+        max-width: calc(100vw - 36px);
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .hn-contact-card {
+        background: #fff;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 22px 40px rgba(0,0,0,.20);
+        border: 1px solid rgba(15,23,42,.08);
+    }
+
+    .hn-contact-header {
+        background: #e11d2e;
+        color: #fff;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .hn-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .hn-contact-title {
+        font-weight: 800;
+        line-height: 1.2;
+        font-size: 14px;
+    }
+
+    .hn-contact-close-top {
+        position: absolute;
+        right: 10px;
+        top: 8px;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 0;
+        background: rgba(0,0,0,.18);
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hn-contact-list {
+        padding: 10px;
+        background: #f8fafc;
+    }
+
+    .hn-contact-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #eee;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        text-decoration: none;
+        color: #0f172a;
+    }
+
+        .hn-contact-item:last-child {
+            margin-bottom: 0;
+        }
+
+    .hn-ico {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        flex: 0 0 34px;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    .hn-ico-phone {
+        background: #22c55e;
+    }
+
+    .hn-ico-mail {
+        background: #ef4444;
+    }
+
+    .hn-ico-fb {
+        background: #2563eb;
+    }
+
+    .hn-ico-zalo {
+        background: #0ea5e9;
+        font-size: 12px;
+    }
+
+    .hn-contact-txt b {
+        display: block;
+        font-size: 13px;
+    }
+
+    .hn-contact-txt small {
+        display: block;
+        opacity: .7;
+        margin-top: 2px;
+        font-size: 12px;
+    }
+
+    .hn-fab-close {
+        width: 54px;
+        padding: 0;
+        background: #e11d2e;
+        display: none;
+    }
+
+    .hn-float-wrap.open .hn-contact-panel {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    .hn-float-wrap.open .hn-fab-close {
+        display: inline-flex;
+    }
+
+    .hn-float-wrap.open #hnContactFab {
+        display: none;
+    }
+
+    @@media (max-width: 500px) {
+        .hn-fab-contact {
+            padding: 0 14px;
+        }
+
+        .hn-fab-text {
+            display: none;
+        }
+    }
+</style>
+
+<div class="hn-float-wrap" id="hnFloatWrap">
+    @*<a class="hn-fab hn-fab-mess"
+       href="https://m.me/" target="_blank" rel="noopener"
+       aria-label="@HomeTexts.FC_Messenger">
+        <i class="fa-brands fa-facebook-messenger"></i>
+    </a>*@
+
+    <button type="button" class="hn-fab hn-fab-contact" id="hnContactFab" aria-haspopup="dialog" aria-expanded="false">
+        <i class="fa-solid fa-headset"></i>
+        <span class="hn-fab-text">@HomeTexts.FC_Button</span>
+        <span class="hn-online-dot" aria-hidden="true"></span>
+    </button>
+
+    <div class="hn-contact-panel" id="hnContactPanel" aria-hidden="true">
+        <div class="hn-contact-card" role="dialog" aria-label="@HomeTexts.FC_PanelAriaLabel">
+            <button type="button" class="hn-contact-close-top" id="hnContactCloseTop" aria-label="@HomeTexts.FC_Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="hn-contact-header">
+                <div class="hn-avatar">
+                    <i class="fa-solid fa-headset"></i>
+                    <span class="hn-online-dot hn-online-dot--small" aria-hidden="true"></span>
+                </div>
+                <div class="hn-contact-title">
+                    @HomeTexts.FC_HeaderTitle
+                </div>
+            </div>
+
+            <div class="hn-contact-list">
+                <a class="hn-contact-item" href="tel:0822555380">
+                    <span class="hn-ico hn-ico-phone"><i class="fa-solid fa-phone"></i></span>
+                    <span class="hn-contact-txt">
+                        <b>@HomeTexts.FC_CallTitle</b>
+                        <small>@HomeTexts.FC_PhoneText</small>
+                    </span>
+                </a>
+
+                <a class="hn-contact-item" href="https://zalo.me/0822555380" target="_blank" rel="noopener">
+                    <span class="hn-ico hn-ico-zalo">@HomeTexts.FC_Zalo</span>
+                    <span class="hn-contact-txt">
+                        <b>@HomeTexts.FC_ZaloTitle</b>
+                        <small>@HomeTexts.FC_ZaloText</small>
+                    </span>
+                </a>
+
+                <a class="hn-contact-item" href="mailto:email@nhanow.com">
+                    <span class="hn-ico hn-ico-mail"><i class="fa-regular fa-envelope"></i></span>
+                    <span class="hn-contact-txt">
+                        <b>@HomeTexts.FC_EmailTitle</b>
+                        <small>@HomeTexts.FC_EmailText</small>
+                    </span>
+                </a>
+
+                <a class="hn-contact-item" href="https://facebook.com/" target="_blank" rel="noopener">
+                    <span class="hn-ico hn-ico-fb"><i class="fa-brands fa-facebook-f"></i></span>
+                    <span class="hn-contact-txt">
+                        <b>@HomeTexts.FC_FacebookTitle</b>
+                        <small>@HomeTexts.FC_FacebookText</small>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="hn-fab hn-fab-close" id="hnContactCloseFab" aria-label="@HomeTexts.FC_Close">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+
+<script>
+    (function () {
+        function initFloatingContact() {
+            var wrap = document.getElementById('hnFloatWrap');
+            var btnOpen = document.getElementById('hnContactFab');
+            var panel = document.getElementById('hnContactPanel');
+            var btnCloseTop = document.getElementById('hnContactCloseTop');
+            var btnCloseFab = document.getElementById('hnContactCloseFab');
+
+            if (!wrap || !btnOpen || !panel || !btnCloseTop || !btnCloseFab) return;
+
+            function open() {
+                wrap.classList.add('open');
+                btnOpen.setAttribute('aria-expanded', 'true');
+                panel.setAttribute('aria-hidden', 'false');
+            }
+
+            function close() {
+                wrap.classList.remove('open');
+                btnOpen.setAttribute('aria-expanded', 'false');
+                panel.setAttribute('aria-hidden', 'true');
+            }
+
+            btnOpen.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                open();
+            });
+
+            btnCloseTop.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+            });
+
+            btnCloseFab.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.classList.contains('open')) return;
+                if (wrap.contains(e.target)) return;
+                close();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') close();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initFloatingContact);
+        } else {
+            initFloatingContact();
+        }
+    })();
+</script>

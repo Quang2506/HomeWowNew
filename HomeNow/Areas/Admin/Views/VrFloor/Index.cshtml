@@ -1,0 +1,33 @@
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>VR Floor Map</h2>
+
+<input type="file" id="floorUpload" />
+
+<div id="floorEditor">
+
+    <img id="floorImage" />
+
+</div>
+
+<script>
+
+document.getElementById("floorUpload").onchange=function(e){
+
+var file=e.target.files[0]
+
+var reader=new FileReader()
+
+reader.onload=function(){
+
+document.getElementById("floorImage").src=reader.result
+
+}
+
+reader.readAsDataURL(file)
+
+}
+
+</script>

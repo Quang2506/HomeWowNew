@@ -1,0 +1,1302 @@
+﻿@using Core.Resources
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - @AuthTexts.Site_Name</title>
+
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="~/Content/font-awesome/all.min.css" />
+    <link rel="stylesheet" href="~/Content/style/shared/property-cards.css" />
+    <link rel="stylesheet" href="~/Content/Site.css" />
+    @*<link rel="stylesheet" href="~/Content/style/shared/floating-contact.css" />*@
+
+    @Scripts.Render("~/bundles/modernizr")
+
+    @RenderSection("Styles", required: false)
+
+<style>
+    /* =========================================
+       BASE
+    ========================================= */
+    body {
+        margin: 0 !important;
+    }
+
+    .body-content {
+        min-height: calc(100vh - 220px);
+    }
+
+    /* =========================================
+       AUTH OVERLAY / POPUP
+    ========================================= */
+    #loginOverlay,
+    #otpOverlay,
+    #forgotOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #loginBox,
+    #otpBox,
+    #forgotBox {
+        background: #fff;
+        padding: 20px;
+        border-radius: 14px;
+        width: 350px;
+        max-width: 90%;
+        position: relative;
+        box-sizing: border-box;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+    }
+
+        #loginBox h3,
+        #otpBox h3,
+        #forgotBox h3 {
+            margin-bottom: 10px;
+        }
+
+        #loginBox input,
+        #otpBox input,
+        #forgotBox input {
+            width: 93%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+            #loginBox input:focus,
+            #otpBox input:focus,
+            #forgotBox input:focus {
+                border-color: #94a3b8;
+                box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.12);
+            }
+
+        #loginBox button,
+        #otpBox button,
+        #forgotBox button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #00B1FE;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+            #loginBox button:hover,
+            #otpBox button:hover,
+            #forgotBox button:hover {
+                background: #1e293b;
+            }
+
+    #closeLogin,
+    #otpClose,
+    #forgotClose {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        color: #999;
+        z-index: 2;
+        line-height: 1;
+    }
+
+    #switchToRegister,
+    #switchToLogin {
+        display: block;
+        margin-top: 10px;
+        text-align: center;
+        color: #0f172a;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .tiny-link {
+        font-size: 12px;
+        color: #0f172a;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+    .msg {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 8px 0;
+    }
+
+        .msg.ok {
+            color: #16a34a;
+        }
+
+        .msg.err {
+            color: #ef4444;
+        }
+
+    #otpBox .otp-row {
+        display: flex;
+        gap: 10px;
+    }
+
+        #otpBox .otp-row button {
+            width: auto;
+            flex: 0 0 auto;
+            padding: 10px 12px;
+        }
+
+    /* =========================================
+       AUTH POPUP HEADER
+    ========================================= */
+    .auth-popup-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-right: 26px;
+        min-height: 52px;
+    }
+
+    .auth-popup-logo {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+        flex: 0 0 46px;
+        display: block;
+    }
+
+    .auth-popup-title-wrap {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .auth-popup-title {
+        margin: 0 !important;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #0f172a;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    /* =========================================
+       FOOTER - WARM NEUTRAL
+    ========================================= */
+    .footer-section {
+        --ft-bg: #F8F7F4;
+        --ft-surface: #FFFFFF;
+        --ft-border: #E7DED2;
+        --ft-border-strong: #D9CFBF;
+        --ft-text: #243247;
+        --ft-text-soft: #6F7C89;
+        --ft-text-muted: #8E877F;
+        --ft-accent: #173765;
+        --ft-dot: #90A6BE;
+        --ft-social-bg: #EEE5D9;
+        --ft-social-icon: #334B67;
+        --ft-side: clamp(12px, 2vw, 24px);
+        --ft-gap: clamp(14px, 2vw, 28px);
+        --ft-divider-gap: clamp(14px, 2vw, 26px);
+        --ft-title-size: clamp(13px, 1.1vw, 18px);
+        --ft-text-size: clamp(11px, .92vw, 15px);
+        --ft-copy-size: clamp(11px, .86vw, 14px);
+        --ft-qr: clamp(58px, 6.2vw, 88px);
+        --ft-social: clamp(34px, 3vw, 46px);
+        --ft-social-icon-size: clamp(14px, 1.15vw, 18px);
+        --ft-icon-pink: #FF5D90;
+        position: relative;
+        background: var(--ft-bg);
+        color: var(--ft-text);
+        padding: clamp(18px, 2.6vw, 30px) 0 clamp(8px, 1.4vw, 14px);
+        overflow: hidden;
+        border-top: 1px solid rgba(31, 41, 55, .05);
+    }
+
+        .footer-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 18% 20%, rgba(23, 55, 101, .03), transparent 28%), radial-gradient(circle at 78% 72%, rgba(109, 125, 143, .04), transparent 22%);
+            pointer-events: none;
+        }
+
+    .container_footer {
+        position: relative;
+        z-index: 1;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 var(--ft-side);
+    }
+
+    .footer-top {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr 1fr .9fr;
+        gap: var(--ft-gap);
+        align-items: start;
+        padding-bottom: clamp(10px, 1.2vw, 16px);
+        border-bottom: 1px solid var(--ft-border);
+    }
+
+    .footer-col {
+        min-width: 0;
+    }
+
+        .footer-col.with-divider {
+            padding-left: var(--ft-divider-gap);
+            border-left: 1px solid var(--ft-border);
+        }
+
+    .footer-contact-col {
+        --ft-left-indent  : clamp(12px, 0.4vw, 0px);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding-top: 2px;
+    }
+
+    .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        /*margin-bottom: 2px;*/
+    }
+
+    .img_logo_footer {
+        height: clamp(42px, 3.15vw, 56px);
+        width: auto;
+        object-fit: contain;
+        display: block;
+        flex: 0 0 auto;
+    }
+
+    .footer-brand-name {
+        font-size: clamp(20px, 1.95vw, 28px);
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        color: var(--ft-accent);
+        white-space: nowrap;
+    }
+
+    .footer-slogan {
+        width: 100%;
+        max-width: 340px;
+        margin: 0 0 6px;
+        padding-left: var(--ft-left-indent);
+    }
+
+    .footer-slogan-line {
+        display: block;
+        font-size: clamp(12px, .84vw, 15px);
+        line-height: 1.48;
+       /* font-weight: 500;*/
+       font-style:italic;
+        color: #6D7580;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .footer-contact-list {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 0 var(--ft-left-indent);
+        display: grid;
+        gap: 4px;
+    }
+
+        .footer-contact-pill,
+        .footer-contact-list li {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px !important;
+            width: auto;
+            max-width: 100%;
+            min-height: 0;
+            padding: 0 !important;
+            margin: 0;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: visible;
+            position: static !important;
+        }
+
+            .footer-contact-pill::before {
+                display: none !important;
+                content: none !important;
+            }
+
+            .footer-contact-pill i {
+                width: 16px !important;
+                flex: 0 0 16px !important;
+                text-align: center;
+                margin: 0 !important;
+                line-height: 1;
+            }
+
+    .footer-contact-pill--location i {
+        color: var(--ft-icon-pink) !important;
+        font-size: 15px !important;
+    }
+
+    .footer-contact-pill--phone i {
+        color: var(--ft-icon-pink) !important;
+        font-size: 14px !important;
+    }
+
+    .footer-contact-pill--email i {
+        color: var(--ft-dot) !important;
+        font-size: 13px !important;
+    }
+
+    .footer-contact-pill a,
+    .footer-contact-pill span {
+        color: var(--ft-text-soft) !important;
+        font-size: var(--ft-text-size) !important;
+        line-height: 1.35 !important;
+        font-weight: 0 !important;
+        letter-spacing: 0;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .footer-contact-pill a:hover {
+            color: var(--ft-accent) !important;
+        }
+
+    .footer-contact-pill--location,
+    .footer-contact-pill--phone,
+    .footer-contact-pill--email {
+        min-width: 0 !important;
+    }
+
+    .footer-title {
+        margin: 0 0 clamp(8px, 1vw, 12px);
+        font-size: var(--ft-title-size);
+        font-weight: 800;
+        color: var(--ft-accent);
+        letter-spacing: -.01em;
+        white-space: nowrap;
+    }
+
+    .footer-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: clamp(13px, .0vw, 0px);
+    }
+
+        .footer-menu li a {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: clamp(7px, .7vw, 10px);
+            color: var(--ft-text-soft);
+            text-decoration: none;
+            font-size: var(--ft-text-size);
+            line-height: 1.3;
+            transition: all .2s ease;
+            white-space: nowrap;
+        }
+
+            .footer-menu li a::before {
+                content: "";
+                width: clamp(6px, .55vw, 8px);
+                height: clamp(6px, .55vw, 8px);
+                border-radius: 50%;
+                background: var(--ft-dot);
+                opacity: .95;
+                flex: 0 0 auto;
+                transition: all .2s ease;
+            }
+
+            .footer-menu li a:hover {
+                color: var(--ft-accent);
+                transform: translateX(2px);
+            }
+
+                .footer-menu li a:hover::before {
+                    transform: scale(1.08);
+                    opacity: 1;
+                }
+
+    .footer-qr {
+        width: var(--ft-qr);
+        height: var(--ft-qr);
+        border-radius: 8px;
+        background: #FFFFFF;
+        padding: 4px;
+        display: block;
+        object-fit: contain;
+        margin-bottom: clamp(10px, 1vw, 14px);
+        border: 1px solid var(--ft-border);
+        box-shadow: 0 4px 12px rgba(31, 41, 55, .05);
+    }
+
+    .footer-social {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, .9vw, 12px);
+        flex-wrap: nowrap;
+    }
+
+    .footer-social-link {
+        width: var(--ft-social);
+        height: var(--ft-social);
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ft-social-bg);
+        color: var(--ft-social-icon);
+        font-size: var(--ft-social-icon-size);
+        text-decoration: none;
+        transition: all .2s ease;
+        border: 1px solid rgba(51, 75, 103, .06);
+        flex: 0 0 auto;
+    }
+
+        .footer-social-link:hover {
+            background: #E7DDD0;
+            color: var(--ft-accent);
+            transform: translateY(-1px);
+        }
+
+    .footer-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(8px, 1vw, 14px);
+        padding-top: clamp(10px, 1.3vw, 16px);
+    }
+
+    .footer-copy {
+        margin: 0;
+        color: var(--ft-text-muted);
+        font-size: clamp(10px, .82vw, 13px);
+        line-height: 1.35;
+    }
+
+    .footer-bottom-links {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, .8vw, 10px);
+        flex-wrap: nowrap;
+    }
+
+        .footer-bottom-links a,
+        .footer-bottom-links span {
+            color: var(--ft-text-muted);
+            text-decoration: none;
+            font-size: var(--ft-copy-size);
+            line-height: 1.35;
+            white-space: nowrap;
+            transition: color .2s ease;
+        }
+
+            .footer-bottom-links a:hover {
+                color: var(--ft-accent);
+            }
+
+        .footer-bottom-links .footer-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(16px, 1.7vw, 22px);
+            height: clamp(16px, 1.7vw, 22px);
+            border-radius: 50%;
+            color: var(--ft-accent);
+            font-size: clamp(8px, .75vw, 11px);
+        }
+
+    /* =========================================
+       <= 991px
+    ========================================= */
+    @@media (max-width: 991px) {
+        .footer-menu {
+         
+            gap: clamp(0px, .0vw, 0px);
+        }
+        .footer-section {
+            --ft-side: 14px;
+            --ft-gap: 16px;
+            --ft-divider-gap: 14px;
+            --ft-title-size: 12px;
+            --ft-text-size: 10.5px;
+            --ft-copy-size: 10.5px;
+            --ft-qr: 58px;
+            --ft-social: 30px;
+            --ft-social-icon-size: 12px;
+        }
+
+        .footer-top {
+            grid-template-columns: 1.32fr 0.96fr 0.96fr 0.86fr;
+            gap: 14px;
+        }
+
+        .footer-contact-col {
+            --ft-left-indent: 10px;
+        }
+
+        .img_logo_footer {
+            height: 34px;
+        }
+
+        .footer-brand {
+            gap: 8px;
+        }
+
+        .footer-brand-name {
+            font-size: 17px;
+        }
+
+        .footer-slogan {
+            max-width: none;
+            margin: 0 0 5px;
+            padding-left: var(--ft-left-indent);
+        }
+
+        .footer-slogan-line {
+            font-size: 8.8px;
+            line-height: 1.48;
+            white-space: normal;
+        }
+
+        .footer-contact-list {
+            gap: 3px;
+        }
+
+        .footer-contact-pill i {
+            width: 12px !important;
+            flex: 0 0 12px !important;
+        }
+
+        .footer-contact-pill--location i,
+        .footer-contact-pill--phone i {
+            font-size: 11px !important;
+        }
+
+        .footer-contact-pill--email i {
+            font-size: 10px !important;
+        }
+
+        .footer-contact-pill a,
+        .footer-contact-pill span,
+        .footer-menu li a,
+        .footer-copy,
+        .footer-bottom-links a,
+        .footer-bottom-links span {
+            white-space: normal;
+            word-break: break-word;
+        }
+    }
+
+
+
+    @@media (max-width: 769px) {
+        .footer-section {
+            --ft-side: 10px;
+            --ft-gap: 10px;
+            --ft-divider-gap: 10px;
+            --ft-title-size: 11px;
+            --ft-text-size: 9.5px;
+            --ft-copy-size: 9.5px;
+            --ft-qr: 50px;
+            --ft-social: 26px;
+            --ft-social-icon-size: 11px;
+            padding-top: 14px;
+            padding-bottom: 8px;
+        }
+
+        .container_footer {
+            padding: 0 10px;
+        }
+
+        .footer-top {
+            grid-template-columns: 1.28fr 0.92fr 0.92fr 0.84fr;
+            gap: 10px;
+            padding-bottom: 10px;
+        }
+       
+        .footer-col.with-divider {
+            padding-left: 10px;
+        }
+
+        .footer-contact-col {
+            --ft-left-indent: 11px;
+        }
+
+        .img_logo_footer {
+            height: 28px;
+        }
+
+        .footer-brand {
+            gap: 7px;
+            margin-bottom: 1px;
+        }
+
+        .footer-brand-name {
+            font-size: 15px;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+
+        .footer-slogan {
+            margin: 0 0 4px;
+            padding-left: var(--ft-left-indent);
+        }
+
+        .footer-slogan-line {
+            font-size: 8px;
+            line-height: 1.46;
+            white-space: normal;
+        }
+
+        .footer-contact-list {
+            gap: 5px;
+            padding-left: var(--ft-left-indent);
+        }
+
+            .footer-contact-pill,
+            .footer-contact-list li {
+                gap: 6px !important;
+                align-items: flex-start;
+            }
+
+                .footer-contact-pill i {
+                    width: 10px !important;
+                    flex: 0 0 10px !important;
+                    margin-top: 2px !important;
+                }
+
+        .footer-contact-pill--location i,
+        .footer-contact-pill--phone i {
+            font-size: 9px !important;
+        }
+
+        .footer-contact-pill--email i {
+            font-size: 8px !important;
+        }
+
+        .footer-title {
+            white-space: nowrap;
+            margin-bottom: 7px;
+        }
+
+        .footer-menu {
+            gap: 0px;
+        }
+
+            .footer-menu li a {
+                gap: 6px;
+                line-height: 1.25;
+            }
+
+                .footer-menu li a::before {
+                    width: 5px;
+                    height: 5px;
+                }
+
+        .footer-qr {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 8px;
+        }
+
+        .footer-social {
+            gap: 6px;
+        }
+
+        .footer-social-link {
+            width: 26px;
+            height: 26px;
+        }
+
+        .footer-bottom {
+            gap: 8px;
+            padding-top: 8px;
+        }
+
+        .footer-bottom-links {
+            gap: 5px;
+        }
+    }
+    /* =========================================
+       <= 575px
+    ========================================= */
+    @@media (max-width: 575px) {
+        .footer-section {
+            --ft-side: 8px;
+            --ft-gap: 8px;
+            --ft-divider-gap: 8px;
+            --ft-title-size: 10px;
+            --ft-text-size: 8.6px;
+            --ft-copy-size: 8.6px;
+            --ft-qr: 44px;
+            --ft-social: 24px;
+            --ft-social-icon-size: 10px;
+        }
+
+        .container_footer {
+            padding: 0 8px;
+        }
+
+        .footer-top {
+            grid-template-columns: 1.24fr 0.6fr 0.9fr 0.86fr;
+            gap: 8px;
+        }
+
+        .footer-col.with-divider {
+            padding-left: 8px;
+        }
+
+        .footer-contact-col {
+            --ft-left-indent: 6px;
+        }
+
+        .img_logo_footer {
+            height: 24px;
+        }
+
+        .footer-brand-name {
+            font-size: 13px;
+        }
+
+        .footer-slogan {
+            margin: 0 0 3px;
+        }
+
+        .footer-slogan-line {
+            font-size: 7.2px;
+            line-height: 1.44;
+        }
+
+        .footer-contact-list {
+            gap: 5px;
+        }
+
+        .footer-contact-pill i {
+            width: 9px !important;
+            flex: 0 0 9px !important;
+        }
+
+        .footer-contact-pill--location i,
+        .footer-contact-pill--phone i {
+            font-size: 8px !important;
+        }
+
+        .footer-contact-pill--email i {
+            font-size: 7.5px !important;
+        }
+
+        .footer-menu li a::before {
+            width: 4px;
+            height: 4px;
+        }
+
+        .footer-qr {
+            width: 44px;
+            height: 44px;
+            padding: 3px;
+        }
+
+        .footer-social-link {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    @@media (max-width: 390px) {
+        .footer-section {
+            --ft-title-size: 9px;
+            --ft-text-size: 8px;
+            --ft-copy-size: 8px;
+            --ft-qr: 40px;
+            --ft-social: 22px;
+            --ft-social-icon-size: 9px;
+        }
+
+        .footer-top {
+            grid-template-columns: 1.2fr 0.6fr 0.88fr 1fr;
+            gap: 7px;
+        }
+
+        .footer-contact-col {
+            --ft-left-indent: 6px;
+        }
+
+        .img_logo_footer {
+            height: 22px;
+        }
+
+        .footer-brand {
+            gap: 6px;
+        }
+
+        .footer-brand-name {
+            font-size: 12px;
+        }
+
+        .footer-slogan-line {
+            font-size: 6.8px;
+        }
+
+        .footer-contact-list {
+            gap: 4px;
+        }
+
+        .footer-contact-pill i {
+            width: 8px !important;
+            flex: 0 0 8px !important;
+        }
+
+        .footer-contact-pill--location i,
+        .footer-contact-pill--phone i {
+            font-size: 7.5px !important;
+        }
+
+        .footer-contact-pill--email i {
+            font-size: 7px !important;
+        }
+    }
+</style>
+</head>
+
+<body>
+    <div class="body-content">
+        @RenderSection("PageHeader", required: false)
+        @RenderBody()
+    </div>
+
+    <footer class="footer-section">
+        <div class="container_footer">
+            <div class="footer-top">
+
+                <div class="footer-col footer-contact-col">
+                    <div class="footer-brand">
+                        <img class="img_logo_footer" src="~/Assets/Cities/logo.png" alt="NhaWow logo" />
+                        <div class="footer-brand-name">@AuthTexts.Footer_BrandName</div>
+                    </div>
+
+                    <div class="footer-slogan">
+                        <div class="footer-slogan-line">@AuthTexts.Footer_Slogan_Line1</div>
+                        <div class="footer-slogan-line">@AuthTexts.Footer_Slogan_Line2</div>
+                    </div>
+
+                    <ul class="footer-contact-list">
+                        <li class="footer-contact-pill footer-contact-pill--location">
+                            <i class="fa-solid">📍</i>
+                            @*<i class="fa-solid fa-location-dot"></i>*@
+                            <span>@AuthTexts.Footer_Address</span>
+                        </li>
+                        <li class="footer-contact-pill footer-contact-pill--phone">
+                            @*<i class="fa-solid fa-phone"></i>*@
+                            <i class="fa-solid">📞</i>
+                            <a href="tel:0822555380">0822 555 380</a>
+                        </li>
+                        <li class="footer-contact-pill footer-contact-pill--email">
+                            @*<i class="fa-solid fa-envelope"></i>*@
+                            <i class="fa-solid">✉️</i>
+                            <a href="mailto:email@nhawow.com">email@nhawow.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="footer-col with-divider">
+                    <h3 class="footer-title">@AuthTexts.Footer_ExploreTitle</h3>
+                    <ul class="footer-menu">
+                        <li>
+                            <a href="@Url.Action("List", "Property", new { mode = "sale" })">
+                                @AuthTexts.Footer_Menu_Buy
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("List", "Property", new { mode = "rent" })">
+                                @AuthTexts.Footer_Menu_Rent
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#">@AuthTexts.Footer_Menu_Project</a>
+                        </li>
+                        <li>
+                            <a href="#">@AuthTexts.Footer_Menu_News</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="footer-col with-divider">
+                    <h3 class="footer-title">@AuthTexts.Footer_SupportTitle</h3>
+                    <ul class="footer-menu">
+                        <li><a href="#">@AuthTexts.Footer_Menu_Contact</a></li>
+                        <li><a href="#">@AuthTexts.Footer_Menu_Privacy</a></li>
+                        <li><a href="#">@AuthTexts.Footer_Menu_Terms</a></li>
+                        <li><a href="#">@AuthTexts.Footer_Menu_Faq</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col with-divider">
+                    <h3 class="footer-title">@AuthTexts.Footer_ContactBlockTitle</h3>
+
+                    <img class="footer-qr" src="~/Assets/Cities/QrZalo.png" alt="QR Code" />
+
+                    <div class="footer-social">
+                        <a class="footer-social-link" href="#" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a class="footer-social-link" href="#" aria-label="Zalo">
+                            <span style="font-weight:700;font-size:18px;">Za</span>
+                        </a>
+                        <a class="footer-social-link" href="#" aria-label="TikTok">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p class="footer-copy">@AuthTexts.Footer_Copyright</p>
+
+                <div class="footer-bottom-links">
+                    <a href="#">@AuthTexts.Footer_Bottom_Privacy</a>
+                    <span>-</span>
+                    <a href="#">@AuthTexts.Footer_Bottom_Terms</a>
+                    <span class="footer-arrow">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="loginOverlay">
+        <div id="loginBox">
+            <span id="closeLogin">&times;</span>
+
+            <div id="loginForm">
+                <div class="auth-popup-header">
+                    <img class="auth-popup-logo" src="~/Assets/Cities/logo.png" alt="Logo" />
+                    <div class="auth-popup-title-wrap">
+                        <h3 class="auth-popup-title">@AuthTexts.Login_Title</h3>
+                    </div>
+                </div>
+
+                <input type="text" id="loginName" placeholder="@AuthTexts.Login_EmailOrPhone" />
+                <input type="password" id="loginPassword" placeholder="@AuthTexts.Login_Password" />
+                <button id="btnLogin">@AuthTexts.Login_Button</button>
+                <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+                    <span class="tiny-link" id="openForgot">@AuthTexts.Login_Forgot</span>
+                    <span id="switchToRegister">@AuthTexts.Register_Title</span>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <div class="auth-popup-header">
+                    <img class="auth-popup-logo" src="~/Assets/Cities/logo.png" alt="Logo" />
+                    <div class="auth-popup-title-wrap">
+                        <h3 class="auth-popup-title">@AuthTexts.Register_Title</h3>
+                    </div>
+                </div>
+
+                <input type="text" id="regEmail" placeholder="@AuthTexts.Register_Email" />
+                <input type="text" id="regPhone" placeholder="@AuthTexts.Register_Phone" />
+                <input type="text" id="regDisplayName" placeholder="@AuthTexts.Register_DisplayName" />
+                <input type="password" id="regPassword" placeholder="@AuthTexts.Register_Password" />
+                <input type="password" id="regConfirmPassword" placeholder="@AuthTexts.Register_ConfirmPassword" />
+                <button id="btnRegister">@AuthTexts.Register_Button</button>
+                <span id="switchToLogin">@AuthTexts.Login_Title</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="otpOverlay">
+        <div id="otpBox">
+            <span id="otpClose">&times;</span>
+
+            <div class="auth-popup-header">
+                <img class="auth-popup-logo" src="~/Assets/Cities/logo.png" alt="Logo" />
+                <div class="auth-popup-title-wrap">
+                    <h3 class="auth-popup-title">@AuthTexts.Otp_Title</h3>
+                </div>
+            </div>
+
+            <div class="msg" id="otpMsg" style="display:none;"></div>
+            <div class="msg" id="otpCountdown" style="display:none;"></div>
+            <input type="text" id="otpEmail" readonly />
+            <div class="otp-row">
+                <input type="text" id="otpCode" placeholder="@AuthTexts.Otp_Code" style="margin-bottom:0;" />
+                <button id="btnOtpVerify">@AuthTexts.Otp_VerifyButton</button>
+            </div>
+            <div style="margin-top:10px; display:flex; justify-content:space-between;">
+                <span class="tiny-link" id="btnOtpResend">@AuthTexts.Otp_Resend</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotOverlay">
+        <div id="forgotBox">
+            <span id="forgotClose">&times;</span>
+
+            <div class="auth-popup-header">
+                <img class="auth-popup-logo" src="~/Assets/Cities/logo.png" alt="Logo" />
+                <div class="auth-popup-title-wrap">
+                    <h3 class="auth-popup-title">@AuthTexts.Forgot_Title</h3>
+                </div>
+            </div>
+
+            <div class="msg" id="forgotMsg" style="display:none;"></div>
+            <input type="text" id="fgEmail" placeholder="@AuthTexts.Forgot_Email" />
+            <button id="btnSendResetOtp">@AuthTexts.Forgot_SendOtp</button>
+            <hr />
+            <input type="text" id="fgCode" placeholder="@AuthTexts.Otp_Code" />
+            <input type="password" id="fgNewPass" placeholder="@AuthTexts.Forgot_NewPassword" />
+            <input type="password" id="fgConfirmPass" placeholder="@AuthTexts.Forgot_ConfirmNewPassword" />
+            <button id="btnResetPass">@AuthTexts.Forgot_ResetButton</button>
+        </div>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+
+    @Html.Partial("~/Views/Shared/_FavoritesCore.cshtml")
+    @Html.Partial("~/Views/Shared/_ChangePasswordModal.cshtml")
+    @Html.Partial("~/Views/Shared/_ProfilePopup.cshtml")
+
+    <script>
+        var loginUrls = {
+            login: '@Url.Action("LoginAjax","Account")',
+            register: '@Url.Action("RegisterAjax", "Account")',
+            verifyOtp: '@Url.Action("VerifyEmailOtpAjax", "Account")',
+            resendOtp: '@Url.Action("ResendVerifyOtpAjax", "Account")',
+            sendResetOtp: '@Url.Action("SendResetOtpAjax", "Account")',
+            resetPassword: '@Url.Action("ResetPasswordByOtpAjax", "Account")'
+        };
+
+        function showMsg($el, text, ok) {
+            $el.removeClass('ok err');
+            $el.addClass(ok ? 'ok' : 'err');
+            $el.text(text).show();
+        }
+
+        var otpCountdownTimer = null;
+        var otpRemainSeconds = 0;
+
+        function stopOtpCountdown() {
+            if (otpCountdownTimer) {
+                clearInterval(otpCountdownTimer);
+                otpCountdownTimer = null;
+            }
+        }
+
+        function startOtpCountdown(seconds) {
+            stopOtpCountdown();
+
+            otpRemainSeconds = seconds || 60;
+
+            function renderOtpCountdown() {
+                if (otpRemainSeconds > 0) {
+                    $("#otpCountdown")
+                        .removeClass("ok err")
+                        .addClass("ok")
+                        .text("OTP còn hiệu lực trong " + otpRemainSeconds + " giây.")
+                        .show();
+                } else {
+                    $("#otpCountdown")
+                        .removeClass("ok err")
+                        .addClass("err")
+                        .text("OTP đã hết hạn. Vui lòng bấm gửi lại OTP.")
+                        .show();
+                }
+            }
+
+            renderOtpCountdown();
+
+            otpCountdownTimer = setInterval(function () {
+                otpRemainSeconds--;
+                renderOtpCountdown();
+
+                if (otpRemainSeconds <= 0) {
+                    stopOtpCountdown();
+                }
+            }, 1000);
+        }
+
+        window.__loginReturnUrl = null;
+        window.loginModal = {
+            open: function (returnUrl) {
+                window.__loginReturnUrl = returnUrl || null;
+                $("#loginOverlay").css("display", "flex");
+                $("#loginForm").show();
+                $("#registerForm").hide();
+            },
+            close: function () {
+                window.__loginReturnUrl = null;
+                $("#loginOverlay").hide();
+            }
+        };
+
+        $(document).on("click", ".js-open-login", function (e) {
+            e.preventDefault();
+            window.loginModal.open(window.location.pathname + window.location.search);
+        });
+
+        $("#closeLogin").click(function () { $("#loginOverlay").hide(); });
+        $("#switchToRegister").click(function () { $("#loginForm").hide(); $("#registerForm").show(); });
+        $("#switchToLogin").click(function () { $("#registerForm").hide(); $("#loginForm").show(); });
+
+        function openOtp(email, msg) {
+            $("#otpEmail").val(email || "");
+            $("#otpCode").val("");
+            $("#otpMsg").hide();
+            $("#otpCountdown").hide();
+
+            if (msg) showMsg($("#otpMsg"), msg, true);
+            $("#otpOverlay").css("display", "flex");
+            startOtpCountdown(60);
+        }
+
+        function closeOtp() {
+            stopOtpCountdown();
+            $("#otpOverlay").hide();
+        }
+
+        $("#otpClose").click(closeOtp);
+
+        $("#openForgot").click(function () {
+            $("#forgotMsg").hide();
+            $("#forgotOverlay").css("display", "flex");
+        });
+
+        $("#forgotClose").click(function () {
+            $("#forgotOverlay").hide();
+        });
+
+        $("#btnLogin").click(function () {
+            $.post(loginUrls.login, {
+                loginName: $("#loginName").val(),
+                password: $("#loginPassword").val()
+            }, function (res) {
+                if (res && res.success) {
+                    if (window.__loginReturnUrl) window.location.href = window.__loginReturnUrl;
+                    else location.reload();
+                    return;
+                }
+
+                if (res && res.needVerify) {
+                    $("#loginOverlay").hide();
+                    openOtp(res.email, res.message);
+                    return;
+                }
+
+                alert((res && res.message) ? res.message : "@AuthTexts.Msg_InvalidCredentials");
+            });
+        });
+
+        $("#btnRegister").click(function () {
+            $.post(loginUrls.register, {
+                email: $("#regEmail").val(),
+                phoneNumber: $("#regPhone").val(),
+                displayName: $("#regDisplayName").val(),
+                password: $("#regPassword").val(),
+                confirmPassword: $("#regConfirmPassword").val()
+            }, function (res) {
+                if (!res) {
+                    alert("@AuthTexts.Msg_Error");
+                    return;
+                }
+
+                if (res && res.needVerify) {
+                    $("#loginOverlay").hide();
+                    openOtp(res.email, res.message);
+                    return;
+                }
+
+                alert((res && res.message) ? res.message : "@AuthTexts.Msg_RegisterFailed");
+            });
+        });
+
+        $("#btnOtpVerify").click(function () {
+            $.post(loginUrls.verifyOtp, {
+                email: $("#otpEmail").val(),
+                code: $("#otpCode").val()
+            }, function (res) {
+                if (res && res.success) {
+                    closeOtp();
+                    if (window.__loginReturnUrl) window.location.href = window.__loginReturnUrl;
+                    else location.reload();
+                    return;
+                }
+
+                showMsg($("#otpMsg"), (res && res.message) ? res.message : "@AuthTexts.Msg_VerifyFailed", false);
+            });
+        });
+
+        $("#btnOtpResend").click(function () {
+            $.post(loginUrls.resendOtp, {
+                email: $("#otpEmail").val()
+            }, function (res) {
+                if (res && res.success) {
+                    showMsg($("#otpMsg"), res.message || "@AuthTexts.Msg_OtpResent", true);
+                    startOtpCountdown(60);
+                    return;
+                }
+
+                showMsg($("#otpMsg"), (res && res.message) ? res.message : "@AuthTexts.Msg_ResendFailed", false);
+            });
+        });
+
+        $("#btnSendResetOtp").click(function () {
+            $.post(loginUrls.sendResetOtp, {
+                email: $("#fgEmail").val()
+            }, function (res) {
+                if (res && res.success) {
+                    showMsg($("#forgotMsg"), res.message || "@AuthTexts.Msg_OtpSent", true);
+                    return;
+                }
+
+                showMsg($("#forgotMsg"), (res && res.message) ? res.message : "@AuthTexts.Msg_SendFailed", false);
+            });
+        });
+
+        $("#btnResetPass").click(function () {
+            $.post(loginUrls.resetPassword, {
+                email: $("#fgEmail").val(),
+                code: $("#fgCode").val(),
+                newPassword: $("#fgNewPass").val(),
+                confirmPassword: $("#fgConfirmPass").val()
+            }, function (res) {
+                if (res && res.success) {
+                    showMsg($("#forgotMsg"), res.message || "@AuthTexts.Msg_ResetSuccess", true);
+                    return;
+                }
+
+                showMsg($("#forgotMsg"), (res && res.message) ? res.message : "@AuthTexts.Msg_ResetFailed", false);
+            });
+        });
+    </script>
+
+    @Html.Partial("~/Views/Shared/_FloatingContact.cshtml")
+    @*<script src="~/Scripts/shared/floating-contact.js"></script>*@
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,314 @@
+﻿@model IEnumerable<dynamic>
+@using System
+@using System.Linq
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var sceneInfo = ViewBag.SceneInfo as Core.ViewModels.Admin.VrSceneEditVm;
+    var sceneId = ViewBag.SceneId == null ? 0 : Convert.ToInt32(ViewBag.SceneId);
+    var propertyId = sceneInfo == null ? 0 : sceneInfo.PropertyId;
+    var panoUrl = ViewBag.Pano == null ? "" : FixUrl(ViewBag.Pano.ToString());
+    var panoType = ViewBag.PanoType == null ? "" : ViewBag.PanoType.ToString();
+}
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">@TempData["ok"]</div>
+}
+
+@if (TempData["err"] != null)
+{
+    <div class="alert-error">@TempData["err"]</div>
+}
+
+<div class="page-header">
+    <div>
+        <h2>Hotspots</h2>
+        @if (sceneInfo != null)
+        {
+            <div class="page-subtitle">
+                Scene: <strong>@sceneInfo.Title</strong> (@sceneInfo.SceneKey)
+            </div>
+        }
+    </div>
+
+    <div class="header-actions">
+        <a class="btn-back"
+           href="@Url.Action("Index", "VrScene", new { area = "Admin", propertyId = propertyId })">
+            Back to Scenes
+        </a>
+
+        <a class="btn-create"
+           href="@Url.Action("Create", "VrHotspot", new { area = "Admin", sceneId = sceneId })">
+            + Add Hotspot
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(panoUrl))
+{
+    <div class="preview-box">
+        <div class="preview-meta">
+            <div><strong>Panorama:</strong> @panoUrl</div>
+            <div><strong>PanoType:</strong> @(string.IsNullOrWhiteSpace(panoType) ? "equirectangular" : panoType)</div>
+        </div>
+
+        <img src="@panoUrl" class="scene-preview" alt="Scene preview" />
+    </div>
+}
+
+<table class="table-hotspot">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Text</th>
+            <th>Pitch</th>
+            <th>Yaw</th>
+            <th>Target Scene</th>
+            <th>Target Pitch</th>
+            <th>Target Yaw</th>
+            <th>Target Hfov</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var x in Model)
+            {
+                <tr>
+                    <td>@x.Id</td>
+                    <td>@x.Text</td>
+                    <td>@x.Pitch</td>
+                    <td>@x.Yaw</td>
+                    <td>@x.TargetSceneKey</td>
+                    <td>@x.TargetPitch</td>
+                    <td>@x.TargetYaw</td>
+                    <td>@x.TargetHfov</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn-edit"
+                               href="@Url.Action("Edit", "VrHotspot", new { area = "Admin", id = x.Id })">
+                                Edit
+                            </a>
+
+                            @using (Html.BeginForm("Delete", "VrHotspot", new { area = "Admin" }, FormMethod.Post, new { style = "display:inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@x.Id" />
+                                <input type="hidden" name="sceneId" value="@sceneId" />
+                                <button type="submit"
+                                        class="btn-delete"
+                                        onclick="return confirm('Delete this hotspot?');">
+                                    Delete
+                                </button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="9" class="empty-cell">No hotspots found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<style>
+    .alert-success {
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #065f46;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+        .page-header h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+    .page-subtitle {
+        margin-top: 4px;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-create,
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .btn-create {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .btn-back {
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    .preview-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 16px;
+    }
+
+    .preview-meta {
+        margin-bottom: 10px;
+        color: #475569;
+        font-size: 13px;
+        word-break: break-all;
+        line-height: 1.6;
+    }
+
+    .scene-preview {
+        display: block;
+        max-width: 380px;
+        width: 100%;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+    }
+
+    .table-hotspot {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        color: #111827;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table-hotspot th,
+        .table-hotspot td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .table-hotspot th {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b7280;
+            background: #f8fafc;
+        }
+
+        .table-hotspot tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-hotspot tr:hover td {
+            background: #f9fafb;
+        }
+
+    .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .empty-cell {
+        text-align: center;
+        color: #6b7280;
+        padding: 24px 12px;
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .header-actions {
+            flex-direction: column;
+        }
+
+        .btn-create,
+        .btn-back {
+            width: 100%;
+        }
+    }
+</style>

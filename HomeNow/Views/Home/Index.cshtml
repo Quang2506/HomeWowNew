@@ -1,0 +1,1359 @@
+﻿@using HomeNow.Resources
+@using Core.Models
+@using Core.ViewModels
+@using System.Web
+@using System.Linq
+@using System.Collections.Generic
+
+@model HomeIndexViewModel
+
+@functions{
+
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+        if (string.IsNullOrEmpty(p)) return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/")) return Url.Content(p);
+        if (p.StartsWith("/")) return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public string DecodeHtml(string s)
+    {
+        return HttpUtility.HtmlDecode(s ?? "");
+    }
+}
+
+@{
+    ViewBag.Title = HomeTexts.PageTitle_Home;
+
+    var currentLang = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+    var totalListings = ViewBag.TotalListings ?? 0;
+
+    var results = Model.SearchResults ?? new List<PropertyListItemViewModel>();
+    var featuredRent = Model.FeaturedRent ?? new List<PropertyListItemViewModel>();
+    var featuredSale = Model.FeaturedSale ?? new List<PropertyListItemViewModel>();
+
+    var defaultCityId = 34;
+
+    var isInitialHome =
+        !Model.HasSearch &&
+        !Model.CityId.HasValue &&
+        string.IsNullOrWhiteSpace(Model.TransactionType) &&
+        string.IsNullOrWhiteSpace(Model.PriceRange) &&
+        string.IsNullOrWhiteSpace(Model.PropertyType) &&
+        string.IsNullOrWhiteSpace(Model.Keyword);
+
+    var selectedCityId = isInitialHome ? (int?)defaultCityId : Model.CityId;
+
+    var currentType = string.IsNullOrWhiteSpace(Model.TransactionType) ? "rent" : Model.TransactionType;
+
+    var defaultCityBg = (Model.Cities ?? new List<CityDropDownItem>())
+        .Where(c => c.CityId == defaultCityId)
+        .Select(c => string.IsNullOrWhiteSpace(c.BackgroundUrl)
+            ? FixUrl("/Assets/Cities/Banner.png")
+            : FixUrl(c.BackgroundUrl))
+        .FirstOrDefault();
+
+    var DefaultHeroBg = isInitialHome
+        ? (defaultCityBg ?? FixUrl("/Assets/Cities/Banner.png"))
+        : FixUrl((ViewBag.HeroBackground ?? "/Assets/Cities/Banner.png").ToString());
+
+    string placeholderRent = HomeTexts.Search_Placeholder_Rent;
+    string placeholderSale = HomeTexts.Search_Placeholder_Sale;
+    string defaultPlaceholder = HomeTexts.Search_Placeholder;
+
+}
+
+@helper RenderPropertyCard(PropertyListItemViewModel item)
+{
+    var tags = (item.InforTags ?? new List<string>())
+        .Select(t => (t ?? "").Trim())
+        .Where(t => t.Length > 0)
+        .ToList();
+
+    if (!tags.Any())
+    {
+        var rawInfor = item.InforProperty ?? "";
+        tags = rawInfor
+            .Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .ToList();
+    }
+
+    var thumb = (item.ThumbnailUrl ?? "").Trim();
+    if (!string.IsNullOrEmpty(thumb) &&
+        !thumb.StartsWith("http", System.StringComparison.OrdinalIgnoreCase) &&
+        !thumb.StartsWith("/"))
+    {
+        thumb = "/" + thumb;
+    }
+
+    var detailUrl = Url.Action("Detail", "Property", new { id = item.PropertyId });
+
+    var maxTagShow = 2;
+    var displayTags = tags.Take(maxTagShow).ToList();
+    var hiddenTagCount = Math.Max(0, tags.Count - displayTags.Count);
+
+    <div class="property-card property-card--hero">
+        <div class="property-card-media">
+            <a class="property-card-link property-card-link--image"
+               href="@detailUrl">
+                <img src="@(thumb.StartsWith("http", System.StringComparison.OrdinalIgnoreCase) ? thumb : Url.Content("~" + thumb))"
+                     alt="@item.Title"
+                     loading="lazy"
+                     decoding="async" />
+            </a>
+
+            @if (item.IsVrAvailable)
+            {
+                <div class="property-vr-badge property-vr-badge--top" aria-label="360 view">
+                    <span>360</span>
+                </div>
+            }
+
+            <div class="property-card-fav js-fav-toggle @(item.IsFavorite ? "is-fav" : "")"
+                 data-id="@item.PropertyId"
+                 role="button"
+                 tabindex="0"
+                 aria-label="@HomeTexts.Favorite_Title">
+                <i class="fa-solid fa-heart fa-heart_card"></i>
+            </div>
+        </div>
+
+        <a class="property-card-link property-card-link--body"
+           href="@detailUrl">
+
+            <div class="property-card-body">
+                <div class="property-card-title">@item.Title</div>
+
+                <div class="property-card-price">
+                    @item.PriceShort
+                </div>
+
+                <div class="property-card-address">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>@item.Address</span>
+                </div>
+
+                @if (displayTags.Any())
+                {
+                    <div class="property-card-meta-inline">
+                        @for (int i = 0; i < displayTags.Count; i++)
+                        {
+                            if (i > 0)
+                            {
+                                <span class="property-card-meta-sep">•</span>
+                            }
+                            <span class="property-card-meta-item">@displayTags[i]</span>
+                        }
+
+                        @if (hiddenTagCount > 0)
+                        {
+                            <span class="property-card-meta-sep">•</span>
+                            <span class="property-card-meta-more-wrap">
+                                <span type="button"
+                                      class="property-card-meta-more"
+                                      aria-expanded="false">
+                                    +@hiddenTagCount
+                                </span>
+
+                                <span class="property-card-meta-tooltip">
+
+                                    <span class="property-card-meta-tooltip-close"
+                                          role="button"
+                                          tabindex="0"
+                                          aria-label="Close">
+                                        ×
+                                    </span>
+
+                                    <span class="property-card-meta-tooltip-inner">
+                                        @for (int i = 0; i < tags.Count; i++)
+                                        {
+                                            <span class="property-card-meta-tooltip-item">@tags[i]</span>
+                                            if (i < tags.Count - 1)
+                                            {
+                                                <span class="property-card-meta-tooltip-sep">•</span>
+                                            }
+                                        }
+                                    </span>
+                                </span>
+                            </span>
+                        }
+                    </div>
+                }
+
+                <div class="property-card-bottom">
+                    <span class="property-card-meta-item property-card-meta-item-area">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <span>@item.Area m²</span>
+                    </span>
+                    <div class="property-view-count" title="@HomeTexts.Property_ViewCount_Label">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>@string.Format(HomeTexts.Property_ViewCount_Format, item.ViewCountText)</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/Content/style/shared/property-cards.css" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/select2/css/select2.min.css")" />
+    <link rel="stylesheet" href="~/Content/Home.css" />
+
+    <style>
+        .home-search-filter-ward .select2-container,
+        .home-search-filter-select2 .select2-container {
+            width: 100% !important;
+        }
+
+        .home-search-filter-ward .select2-selection--single,
+        .home-search-filter-select2 .select2-selection--single {
+            height: 26px !important;
+            min-height: 26px !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        .home-search-filter-ward .select2-selection__rendered,
+        .home-search-filter-select2 .select2-selection__rendered {
+            line-height: 26px !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            color: #4b5563 !important;
+            font-size: .8rem !important;
+        }
+
+        .home-search-filter-ward .select2-selection__arrow,
+        .home-search-filter-select2 .select2-selection__arrow {
+            height: 26px !important;
+            right: 0 !important;
+        }
+
+        .home-search-filter-ward .select2-container--default.select2-container--focus .select2-selection--single,
+        .home-search-filter-ward .select2-container--open .select2-selection--single,
+        .home-search-filter-select2 .select2-container--default.select2-container--focus .select2-selection--single,
+        .home-search-filter-select2 .select2-container--open .select2-selection--single {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #dbe3ee !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, .12);
+        }
+
+        .select2-search--dropdown {
+            padding: 10px;
+            background: #fff;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+            .select2-search--dropdown .select2-search__field {
+                border: 1px solid #dbe3ee !important;
+                border-radius: 8px !important;
+                padding: 8px 10px !important;
+                font-size: 14px !important;
+            }
+
+        .select2-results__option {
+            padding: 10px 12px !important;
+            font-size: 14px !important;
+        }
+
+        .select2-results__option--highlighted[aria-selected] {
+            background: #2563eb !important;
+            color: #fff !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: black !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            color: red !important;
+            font-size: 16px !important;
+            margin-right: 18px !important;
+            line-height: 24px !important;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+                color: #ef4444 !important;
+            }
+
+        .home-search-filter-city-fixed {
+            width: clamp(110px, 12vw, 150px);
+            min-width: clamp(110px, 12vw, 150px);
+            max-width: clamp(110px, 12vw, 150px);
+        }
+
+        .home-search-city-display {
+            width: 100%;
+            height: 26px;
+            min-height: 26px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 7px;
+            font-weight: 700;
+            color: #2563eb;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-sizing: border-box;
+            font-size: clamp(12px, .85vw, 14px);
+        }
+
+        .home-search-city-icon {
+            color: #FF5D90;
+            font-style: normal;
+            line-height: 1;
+            flex: 0 0 auto;
+        }
+
+        .home-search-city-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .home-search-filter-ward-fixed .select2-container {
+            width: 100% !important;
+        }
+
+        .home-search-wrapper {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .home-search-top {
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, .9vw, 12px);
+        }
+
+        .home-search-tabs {
+            flex: 0 0 auto;
+        }
+
+        .home-search-input-wrap {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+            .home-search-input-wrap input {
+                width: 100%;
+                min-width: 0;
+                font-size: clamp(13px, .9vw, 14px);
+            }
+
+        .home-search-btn-main {
+            flex: 0 0 auto;
+        }
+
+        .home-search-bottom {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: clamp(8px, 1vw, 12px);
+            flex-wrap: nowrap;
+            width: 100%;
+            min-width: 0;
+        }
+
+            .home-search-bottom > .home-search-filter,
+            .home-search-bottom .home-search-filter {
+                min-width: 0;
+            }
+
+                .home-search-bottom > .home-search-filter:first-child {
+                    flex: 0 0 clamp(110px, 12vw, 150px);
+                    max-width: clamp(110px, 12vw, 150px);
+                }
+
+        .home-search-filter-ward {
+            flex: 0 0 clamp(170px, 22vw, 284px);
+            max-width: clamp(170px, 22vw, 284px);
+        }
+
+        .home-search-filter-select2 {
+            flex: 1 1 clamp(145px, 18vw, 280px);
+            min-width: 0;
+        }
+
+        @@media (max-width: 1199.98px) {
+            .home-search-bottom {
+                gap: 10px;
+            }
+
+            .home-search-filter-ward {
+                flex: 0 0 240px;
+                max-width: 240px;
+            }
+
+            .home-search-filter-select2 {
+                flex: 1 1 200px;
+            }
+        }
+
+        @@media (max-width: 991.98px) {
+            .home-search-top {
+                gap: 8px;
+            }
+
+            .home-search-city-display {
+                font-size: 12px;
+            }
+
+            .home-search-filter-ward .select2-selection__rendered,
+            .home-search-filter-select2 .select2-selection__rendered {
+                font-size: 12px !important;
+            }
+
+            .home-search-bottom {
+                gap: 8px;
+                flex-wrap: nowrap;
+            }
+
+                .home-search-bottom > .home-search-filter:first-child {
+                    flex: 0 0 108px;
+                    max-width: 108px;
+                }
+
+            .home-search-filter-ward {
+                flex: 0 0 190px;
+                max-width: 190px;
+            }
+
+            .home-search-filter-select2 {
+                flex: 1 1 150px;
+            }
+        }
+
+        @@media (max-width: 767.98px) {
+            .home-search-top {
+                gap: 6px;
+            }
+
+            .home-search-bottom {
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+
+                .home-search-bottom::-webkit-scrollbar {
+                    display: none;
+                }
+
+                .home-search-bottom > .home-search-filter:first-child {
+                    flex: 0 0 104px;
+                    max-width: 104px;
+                }
+
+            .home-search-filter-ward {
+                flex: 0 0 178px;
+                max-width: 178px;
+            }
+
+            .home-search-filter-select2 {
+                flex: 0 0 138px;
+                max-width: 138px;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .home-search-city-display {
+                padding: 0 5px;
+            }
+
+            .home-search-bottom > .home-search-filter:first-child {
+                flex: 0 0 100px;
+                max-width: 100px;
+            }
+
+            .home-search-filter-ward {
+                flex: 0 0 168px;
+                max-width: 168px;
+            }
+
+            .home-search-filter-select2 {
+                flex: 0 0 130px;
+                max-width: 130px;
+            }
+        }
+    </style>
+}
+
+<div class="home-hero" style="--hero-bg:url('@DefaultHeroBg');">
+    <div class="home-hero-shell">
+        <div class="home-hero-header">
+            <a href="@Url.Action("Index", "Home")" class="home-header-left-box">
+                <img class="img_logo img_logo_header" src="~/Assets/Cities/logo.png" />
+                <div class="home-header-left">
+                    <div class="home-header-left-top"><span>NhaWow</span></div>
+                    <div class="home-header-left-tagline">
+                        <i class="fa-solid fa-users"></i>
+                        <span id="liveVisitorsText"
+                              data-format="@HttpUtility.HtmlAttributeEncode(HomeTexts.LiveVisitors_Format)"
+                              data-init="@(ViewBag.DisplayVisitors ?? 0)">
+                            @string.Format(HomeTexts.LiveVisitors_Format, (ViewBag.DisplayVisitors ?? 0))
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <div class="home-header-right-box">
+                <div class="home-header-right-top">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        var name = Session["CurrentUserName"] as string ?? HomeTexts.Account_Default;
+
+                        @Html.Partial("~/Views/Shared/_FavoritesMenu.cshtml")
+
+                        <div class="hidden-xs account-hover" id="hnAccountHover">
+                            <div class="account-trigger" id="hnAccountTrigger">
+                                <i class="fa-solid fa-user"></i>
+                                <span>@name</span>
+                                <i class="fa-solid fa-caret-down" style="font-size:12px; opacity:.8;"></i>
+                            </div>
+                        </div>
+
+                        <div id="hnAccountMenuOverlay" class="hn-acc-overlay" aria-hidden="true">
+                            <div class="hn-acc-panel" role="menu" aria-label="@HomeTexts.Account_MenuLabel">
+                                <a class="hn-acc-item js-open-profile" href="javascript:void(0)">
+                                    <i class="fa-regular fa-user"></i>
+                                    @HomeTexts.Account_Profile
+                                </a>
+
+                                <a class="hn-acc-item js-open-change-password" href="javascript:void(0)">
+                                    <i class="fa-solid fa-lock"></i>
+                                    @HomeTexts.Account_ChangePassword
+                                </a>
+
+                                <div class="hn-acc-divider"></div>
+                                <a class="hn-acc-item logout" href="@Url.Action("Logout", "Account")">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    @HomeTexts.Account_Logout
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        @Html.Partial("~/Views/Shared/_FavoritesMenu.cshtml")
+                        <a href="javascript:void(0)" class="hidden-xs js-open-login">@HomeTexts.Login</a>
+                    }
+
+                    <a href="@Url.Action("Request", "Landlord")" class="nav-post">
+                        @HomeTexts.Menu_Post
+                    </a>
+                </div>
+
+                <div class="home-header-right-bottom">
+                    <a href="@Url.Action("Set", "Language", new { lang = "vi-VN", returnUrl = Request.RawUrl })"
+                       class="@(currentLang.StartsWith("vi") ? "lang-active" : "")">VI</a>
+                    |
+                    <a href="@Url.Action("Set", "Language", new { lang = "en-US", returnUrl = Request.RawUrl })"
+                       class="@(currentLang.StartsWith("en") ? "lang-active" : "")">EN</a>
+                    |
+                    <a href="@Url.Action("Set", "Language", new { lang = "zh-CN", returnUrl = Request.RawUrl })"
+                       class="@(currentLang.StartsWith("zh") ? "lang-active" : "")">中文</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="home-hero-main">
+            <div class="home-main-text">
+                <div class="home-main-title">@HomeTexts.MainTitle</div>
+                <div class="home-sub-title">@string.Format(HomeTexts.SubTitle, totalListings)</div>
+            </div>
+
+            <div class="home-main-search">
+                @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "home-search-form", id = "homeSearchForm" }))
+                {
+                    <div class="home-search-tabs-strip">
+                        <div class="home-search-tabs">
+                            <button type="button"
+                                    class="home-search-tab-btn @(currentType == "rent" ? "active" : "")"
+                                    data-value="rent">
+                                @HomeTexts.Tab_Rent
+                            </button>
+                            <button type="button"
+                                    class="home-search-tab-btn @(currentType == "sale" ? "active" : "")"
+                                    data-value="sale">
+                                @HomeTexts.Tab_Sale
+                            </button>
+
+                            <span class="home-search-tabs-pointer" id="homeSearchTabsPointer"></span>
+                        </div>
+                    </div>
+
+                    <div class="home-search-wrapper">
+                        <div class="home-search-top">
+                            <div class="home-search-input-wrap">
+                                <input type="text"
+                                       id="keywordInput"
+                                       name="keyword"
+                                       value="@Model.Keyword"
+                                       placeholder="@defaultPlaceholder"
+                                       data-placeholder-default="@defaultPlaceholder"
+                                       data-placeholder-rent="@placeholderRent"
+                                       data-placeholder-sale="@placeholderSale" />
+                            </div>
+
+                            <button type="submit" class="home-search-btn-main">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+
+                        <input type="hidden" name="transactionType" id="transactionTypeInput" value="@currentType" />
+                        <input type="hidden" name="cityId" value="@(selectedCityId.HasValue ? selectedCityId.Value.ToString() : "")" />
+
+                        <div class="home-search-bottom">
+                            <div class="home-search-filter home-search-filter-city-fixed">
+                                <select id="citySelect" class="home-search-filter-select" style="display:none">
+                                    <option value="">@HomeTexts.Filter_City</option>
+                                    @if (Model.Cities != null)
+                                    {
+                                        foreach (var c in Model.Cities)
+                                        {
+                                            <option value="@c.CityId"
+                                                    data-bg="@(string.IsNullOrWhiteSpace(c.BackgroundUrl) ? FixUrl("/Assets/Cities/Banner.png") : FixUrl(c.BackgroundUrl))"
+                                                    @(selectedCityId == c.CityId ? "selected" : "")>
+                                                @c.Name
+                                            </option>
+                                        }
+                                    }
+                                </select>
+
+                                <span class="home-search-city-display">
+                                    <i class="fa-solid home-search-city-icon">📍</i>
+                                    <span class="home-search-city-text">Nam Định</span>
+                                </span>
+                            </div>
+
+                            <div class="home-search-filter home-search-filter-ward home-search-filter-ward-fixed">
+                                <select id="wardSelect"
+                                        name="wardId"
+                                        class="home-search-filter-select js-select2-ward"
+                                        data-placeholder="@HomeTexts.Filter_Ward"
+                                        data-selected="@(Model.WardId.HasValue ? Model.WardId.Value.ToString() : "")">
+                                    <option value="">@HomeTexts.Filter_Ward</option>
+                                </select>
+                            </div>
+
+                            <div class="home-search-filter home-search-filter-select2">
+                                <select name="priceRange"
+                                        id="priceRange"
+                                        class="home-search-filter-select js-select2-home"
+                                        data-placeholder="@HomeTexts.Filter_Price">
+                                    <option value=""></option>
+                                    @if (Model.PriceFilters != null)
+                                    {
+                                        foreach (var pf in Model.PriceFilters)
+                                        {
+                                            <option value="@pf.Code" @(Model.PriceRange == pf.Code ? "selected" : "")>@pf.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="home-search-filter home-search-filter-select2">
+                                <select name="propertyType"
+                                        id="propertyType"
+                                        class="home-search-filter-select js-select2-home"
+                                        data-placeholder="@HomeTexts.Filter_PropertyType">
+                                    <option value=""></option>
+                                    @if (Model.PropertyTypes != null)
+                                    {
+                                        foreach (var pt in Model.PropertyTypes)
+                                        {
+                                            <option value="@pt.Code" @(Model.PropertyType == pt.Code ? "selected" : "")>@pt.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="home-body-container">
+    @if (Model.HasSearch)
+    {
+        <div class="home-section-header">
+            <h2>@HomeTexts.SearchResult_Title</h2>
+        </div>
+
+        if (results.Any())
+        {
+            <div id="search-results-desktop" class="search-results-desktop">
+                <div class="property-grid">
+                    @Html.Partial("_PropertyCardList", results)
+                </div>
+            </div>
+
+            <div id="search-results-mobile" class="search-results-mobile">
+                @Html.Partial("_PropertyRowList", results)
+            </div>
+
+            <input type="hidden" id="currentPage" value="@Model.Page" />
+            <input type="hidden" id="totalPages" value="@Model.TotalPages" />
+            <div id="load-more-sentinel" style="height: 1px;"></div>
+        }
+        else
+        {
+            <p>@HomeTexts.Search_NotFound</p>
+        }
+    }
+    else
+    {
+        <div class="home-featured-desktop">
+            <section style="margin-bottom:24px;">
+                <div class="home-section-header">
+                    <h2>@Html.Raw(DecodeHtml(HomeTexts.FeaturedRent_Title))</h2>
+                    <a class="home-section-more" href="@Url.Action("List", "Property", new { mode = "rent" })">
+                        @HomeTexts.ViewMore <i class="fa-solid fa-angle-right"></i>
+                    </a>
+                </div>
+
+                <div class="property-grid">
+                    @foreach (var item in featuredRent)
+                    {
+                        @RenderPropertyCard(item)
+                    }
+                </div>
+            </section>
+
+            <section>
+                <div class="home-section-header">
+                    <h2>@Html.Raw(DecodeHtml(HomeTexts.FeaturedSale_Title))</h2>
+                    <a class="home-section-more" href="@Url.Action("List", "Property", new { mode = "sale" })">
+                        @HomeTexts.ViewMore <i class="fa-solid fa-angle-right"></i>
+                    </a>
+                </div>
+
+                <div class="property-grid">
+                    @foreach (var item in featuredSale)
+                    {
+                        @RenderPropertyCard(item)
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="home-featured-mobile">
+            <div class="home-section-header">
+                <h2 id="featuredMobileTitle">@Html.Raw(DecodeHtml(HomeTexts.FeaturedRent_Title))</h2>
+
+                <a id="featuredMobileMoreLink" class="home-section-more" href="@Url.Action("List", "Property", new { mode = "rent" })">
+                    @HomeTexts.ViewMore <i class="fa-solid fa-angle-right"></i>
+                </a>
+            </div>
+
+            <div class="featured-mobile-tabs">
+                <button type="button" class="fm-tab-btn active" data-mode="rent">@HomeTexts.Tab_Rent</button>
+                <button type="button" class="fm-tab-btn" data-mode="sale">@HomeTexts.Tab_Sale</button>
+            </div>
+
+            <div id="featuredMobileRent" class="featured-mobile-list active list-results_class">
+                @Html.Partial("~/Views/Home/_PropertyRowList.cshtml", featuredRent)
+            </div>
+
+            <div id="featuredMobileSale" class="featured-mobile-list list-results_class">
+                @Html.Partial("~/Views/Home/_PropertyRowList.cshtml", featuredSale)
+            </div>
+        </div>
+    }
+</div>
+
+<div id="scrollTopBtn" class="scroll-top-btn">
+    <i class="fa-solid fa-angles-up"></i>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/select2/select2.min.js")"></script>
+
+    <script>
+        (function () {
+            var trigger = document.getElementById('hnAccountTrigger');
+            var overlay = document.getElementById('hnAccountMenuOverlay');
+            if (!trigger || !overlay) return;
+
+            function openMenu() {
+                overlay.style.display = 'block';
+                overlay.setAttribute('aria-hidden', 'false');
+            }
+            function closeMenu() {
+                overlay.style.display = 'none';
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            window.__closeAccountMenu = closeMenu;
+
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (overlay.style.display === 'block') closeMenu();
+                else openMenu();
+            });
+
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closeMenu();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeMenu();
+            });
+
+            document.addEventListener('click', function () { closeMenu(); });
+        })();
+
+        (function () {
+            var buttons = document.querySelectorAll(".home-search-tab-btn");
+            var hiddenInput = document.getElementById("transactionTypeInput");
+            var keywordInput = document.getElementById("keywordInput");
+            var tabs = document.querySelector(".home-search-tabs");
+            var pointer = document.getElementById("homeSearchTabsPointer");
+
+            if (!buttons.length || !hiddenInput || !keywordInput || !tabs || !pointer) return;
+
+            function movePointer(btn) {
+                if (!btn) return;
+                var rect = btn.getBoundingClientRect();
+                var rootRect = tabs.getBoundingClientRect();
+                var center = rect.left + rect.width / 2 - rootRect.left;
+                pointer.style.left = center + "px";
+                pointer.style.opacity = "1";
+            }
+
+            function applyPlaceholder(mode) {
+                var def = keywordInput.getAttribute("data-placeholder-default") || "";
+                var rent = keywordInput.getAttribute("data-placeholder-rent") || def;
+                var sale = keywordInput.getAttribute("data-placeholder-sale") || def;
+
+                if (mode === "rent") {
+                    keywordInput.placeholder = rent;
+                } else if (mode === "sale") {
+                    keywordInput.placeholder = sale;
+                } else {
+                    keywordInput.placeholder = def;
+                }
+            }
+
+            function setActive(btn, mode) {
+                buttons.forEach(function (b) { b.classList.remove("active"); });
+                hiddenInput.value = mode || "";
+
+                if (mode) {
+                    if (btn) btn.classList.add("active");
+                    applyPlaceholder(mode);
+                    movePointer(btn);
+                } else {
+                    applyPlaceholder("");
+                    pointer.style.opacity = "0";
+                }
+            }
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var val = this.getAttribute("data-value") || "";
+                    setActive(this, val);
+                });
+            });
+
+            var initMode = hiddenInput.value || "";
+            var initBtn = null;
+
+            if (initMode) {
+                buttons.forEach(function (b) {
+                    if (b.getAttribute("data-value") === initMode) initBtn = b;
+                });
+            }
+
+            setActive(initBtn, initMode);
+        })();
+
+        (function () {
+            var container = document.querySelector('.home-featured-mobile');
+            if (!container) return;
+
+            var titleEl = document.getElementById('featuredMobileTitle');
+            var btns = container.querySelectorAll('.fm-tab-btn');
+            var rentEl = document.getElementById('featuredMobileRent');
+            var saleEl = document.getElementById('featuredMobileSale');
+
+            var moreLink = document.getElementById('featuredMobileMoreLink');
+            var baseListUrl = '@Url.Action("List", "Property")';
+
+            var titleRent = '@Html.Raw(HttpUtility.JavaScriptStringEncode(DecodeHtml(HomeTexts.FeaturedRent_Title)))';
+            var titleSale = '@Html.Raw(HttpUtility.JavaScriptStringEncode(DecodeHtml(HomeTexts.FeaturedSale_Title)))';
+
+            function setMode(mode) {
+                btns.forEach(function (b) { b.classList.remove('active'); });
+
+                if (mode === 'sale') {
+                    saleEl.classList.add('active');
+                    rentEl.classList.remove('active');
+                    titleEl.textContent = titleSale;
+                    container.querySelector('.fm-tab-btn[data-mode="sale"]').classList.add('active');
+
+                    if (moreLink) moreLink.href = baseListUrl + '?mode=sale';
+                } else {
+                    rentEl.classList.add('active');
+                    saleEl.classList.remove('active');
+                    titleEl.textContent = titleRent;
+                    container.querySelector('.fm-tab-btn[data-mode="rent"]').classList.add('active');
+
+                    if (moreLink) moreLink.href = baseListUrl + '?mode=rent';
+                }
+            }
+
+            btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var mode = this.getAttribute('data-mode') || 'rent';
+                    setMode(mode);
+                });
+            });
+
+            setMode('rent');
+        })();
+
+        (function () {
+            var hero = document.querySelector(".home-hero");
+            if (!hero) return;
+
+            var ua = navigator.userAgent || '';
+            var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (!isIOS) return;
+
+            hero.classList.add('ios-fixed');
+
+            var ticking = false;
+            function updateOffset() {
+                var rect = hero.getBoundingClientRect();
+                hero.style.setProperty('--hero-ios-offset', (-rect.top) + 'px');
+            }
+
+            function onScroll() {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(function () {
+                    updateOffset();
+                    ticking = false;
+                });
+            }
+
+            window.__syncHeroBgIOS = function () { updateOffset(); };
+
+            updateOffset();
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', updateOffset);
+        })();
+
+        (function () {
+            var hero = document.querySelector(".home-hero");
+            var citySelect = document.getElementById("citySelect");
+            if (!hero || !citySelect) return;
+
+            var defaultBg = '@DefaultHeroBg';
+            var mobileBg = "/Assets/Cities/ninhbinh_mobile.png";
+
+            function normalizeUrl(u) {
+                if (!u) return defaultBg;
+                return u.trim();
+            }
+
+            function setHeroBg(url) {
+                var finalUrl = "url('" + url + "')";
+                hero.style.backgroundImage = finalUrl;
+                hero.style.setProperty('--hero-bg', finalUrl);
+
+                if (window.__syncHeroBgIOS) {
+                    window.__syncHeroBgIOS();
+                }
+            }
+
+            function applyCityBackground() {
+                if (window.matchMedia("(max-width: 430px)").matches) {
+                    setHeroBg(mobileBg);
+                    return;
+                }
+
+                var opt = citySelect.options[citySelect.selectedIndex];
+                if (!opt) {
+                    setHeroBg(defaultBg);
+                    return;
+                }
+
+                var bg = normalizeUrl(opt.getAttribute("data-bg"));
+                setHeroBg(bg);
+            }
+
+            citySelect.addEventListener("change", applyCityBackground);
+            window.addEventListener("resize", applyCityBackground);
+            applyCityBackground();
+        })();
+
+        (function () {
+            function initWardSelect2() {
+                var $el = $('#wardSelect');
+                if ($el.length === 0 || typeof $.fn.select2 !== 'function') return;
+
+                if ($el.hasClass('select2-hidden-accessible')) {
+                    $el.select2('destroy');
+                }
+
+                $el.select2({
+                    width: '100%',
+                    placeholder: $el.data('placeholder') || '',
+                    allowClear: true,
+                    minimumResultsForSearch: 0,
+                    dropdownAutoWidth: true
+                });
+            }
+
+            function initBasicFilterSelect2() {
+                var $els = $('.js-select2-home');
+                if ($els.length === 0 || typeof $.fn.select2 !== 'function') return;
+
+                $els.each(function () {
+                    var $el = $(this);
+
+                    if ($el.hasClass('select2-hidden-accessible')) {
+                        $el.select2('destroy');
+                    }
+
+                    $el.select2({
+                        width: '100%',
+                        placeholder: $el.data('placeholder') || '',
+                        allowClear: true,
+                        minimumResultsForSearch: 0,
+                        dropdownAutoWidth: true
+                    });
+                });
+            }
+
+            $(document).ready(function () {
+                initWardSelect2();
+                initBasicFilterSelect2();
+            });
+
+            window.initWardSelect2 = initWardSelect2;
+            window.initBasicFilterSelect2 = initBasicFilterSelect2;
+        })();
+
+        (function () {
+            var citySelect = document.getElementById('citySelect');
+            var wardSelect = document.getElementById('wardSelect');
+            if (!citySelect || !wardSelect) return;
+
+            var endpoint = '@Url.Action("GetWardsByCity", "Home")';
+            var selectedWard = wardSelect.getAttribute('data-selected') || '';
+
+            function resetWardOptions() {
+            wardSelect.innerHTML = '<option value=""></option>';
+
+            if (window.initWardSelect2) {
+                window.initWardSelect2();
+                }
+            }
+
+            function fillWardOptions(res, keepSelectedWard) {
+                wardSelect.innerHTML = '<option value=""></option>';
+
+                if (res && res.length) {
+                    $.each(res, function (_, item) {
+                        var opt = document.createElement('option');
+                        opt.value = item.id;
+                        opt.text = item.name || '';
+
+                        if (keepSelectedWard && String(keepSelectedWard) === String(item.id)) {
+                            opt.selected = true;
+                        }
+
+                        wardSelect.appendChild(opt);
+                    });
+                }
+
+                if (window.initWardSelect2) {
+                    window.initWardSelect2();
+                }
+            }
+
+            function loadWards(cityId, keepSelectedWard) {
+                if (!cityId) {
+                    resetWardOptions();
+                    return;
+                }
+
+                $.ajax({
+                    url: endpoint,
+                    type: 'GET',
+                    data: { cityId: cityId },
+                    cache: false
+                })
+                .done(function (res) {
+                    fillWardOptions(res, keepSelectedWard);
+                })
+                .fail(function (xhr) {
+                    console.log('Load wards failed:', xhr);
+                    resetWardOptions();
+                });
+            }
+
+            citySelect.addEventListener('change', function () {
+                selectedWard = '';
+                loadWards(this.value, '');
+            });
+
+            if (citySelect.value) {
+                loadWards(citySelect.value, selectedWard);
+            } else {
+                resetWardOptions();
+            }
+        })();
+
+        (function () {
+            var $desktopWrap = $('#search-results-desktop');
+            var $desktopGrid = $('#search-results-desktop .property-grid');
+            var $mobileWrap = $('#search-results-mobile');
+
+            if ($desktopWrap.length === 0 && $mobileWrap.length === 0) return;
+
+            var currentPage = parseInt($('#currentPage').val() || '1', 10);
+            var totalPages = parseInt($('#totalPages').val() || '1', 10);
+
+            var isLoading = false;
+            var done = false;
+
+            function isRowMode() {
+                return window.matchMedia && window.matchMedia('(max-width: 1024px)').matches;
+            }
+
+            function getCurrentContainer() {
+                return isRowMode() ? $mobileWrap : $desktopGrid;
+            }
+
+            function buildQuery(page) {
+                return {
+                    transactionType: $('#transactionTypeInput').val() || '',
+                    cityId: $('input[name="cityId"]').val() || '',
+                    wardId: $('#wardSelect').val() || '',
+                    priceRange: $('#priceRange').val() || '',
+                    propertyType: $('#propertyType').val() || '',
+                    keyword: $('input[name="keyword"]').val() || '',
+                    page: page,
+                    useRow: isRowMode()
+                };
+            }
+
+            var sentinel = document.getElementById('load-more-sentinel');
+            if (!sentinel) return;
+
+            function loadNextPage(io) {
+                if (isLoading || done) return;
+                if (currentPage >= totalPages) {
+                    done = true;
+                    if (io) io.unobserve(sentinel);
+                    return;
+                }
+
+                isLoading = true;
+                var nextPage = currentPage + 1;
+
+                $.get('@Url.Action("LoadMore", "Home")', buildQuery(nextPage))
+                    .done(function (html) {
+                        if (html && $.trim(html).length > 0) {
+                            var $chunk = $(html);
+                            getCurrentContainer().append($chunk);
+
+                            if (window.hnFav && typeof window.hnFav.applyTo === 'function') {
+                                window.hnFav.applyTo($chunk);
+                            }
+
+                            currentPage = nextPage;
+                            $('#currentPage').val(currentPage);
+                        } else {
+                            done = true;
+                        }
+                    })
+                    .always(function () {
+                        isLoading = false;
+                    });
+            }
+
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) loadNextPage(io);
+                    });
+                }, { root: null, rootMargin: '0px 0px 800px 0px', threshold: 0 });
+
+                io.observe(sentinel);
+            } else {
+                $(window).on('scroll', function () {
+                    if ($(window).scrollTop() + $(window).height() + 800 >= $(document).height()) {
+                        loadNextPage(null);
+                    }
+                });
+            }
+        })();
+
+        (function () {
+            var $btn = $('#scrollTopBtn');
+            if ($btn.length === 0) return;
+
+            $(window).on('scroll', function () {
+                if ($(this).scrollTop() > window.innerHeight) $btn.addClass('show');
+                else $btn.removeClass('show');
+            });
+
+            $btn.on('click', function (e) {
+                e.preventDefault();
+                $('html, body').animate({ scrollTop: 0 }, 400);
+            });
+        })();
+
+        (function () {
+            var textEl = document.getElementById('liveVisitorsText');
+            if (!textEl) return;
+
+            var format = textEl.getAttribute('data-format') || 'Online: {0}';
+            var initVal = parseInt(textEl.getAttribute('data-init') || '0', 10) || 0;
+
+            function render(n) {
+                textEl.textContent = format.replace('{0}', n.toLocaleString());
+            }
+
+            render(initVal);
+
+            setInterval(function () {
+                $.get('@Url.Action("GetLiveVisitors", "Home")')
+                    .done(function (res) {
+                        if (!res) return;
+
+                        var n = parseInt(res.display || 0, 10) || 0;
+                        render(n);
+                    });
+            }, 1000);
+        })();
+
+        (function () {
+            if (window.__propertyCardMetaMoreInit) return;
+            window.__propertyCardMetaMoreInit = true;
+
+            function isMobileMetaMode() {
+                return window.matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches;
+            }
+
+            function setCardOpenState(wrap, isOpen) {
+                if (!wrap) return;
+
+                var card = wrap.closest(".property-card");
+                var btn = wrap.querySelector(".property-card-meta-more");
+
+                if (isOpen) {
+                    wrap.classList.add("is-open");
+                    if (card) card.classList.add("is-meta-open");
+                    if (btn) btn.setAttribute("aria-expanded", "true");
+                } else {
+                    wrap.classList.remove("is-open");
+                    if (card) card.classList.remove("is-meta-open");
+                    if (btn) btn.setAttribute("aria-expanded", "false");
+                }
+            }
+
+            function closeAllMetaPopups() {
+                var opened = document.querySelectorAll(".property-card-meta-more-wrap.is-open");
+                for (var i = 0; i < opened.length; i++) {
+                    setCardOpenState(opened[i], false);
+                }
+            }
+
+            document.addEventListener("click", function (e) {
+                var moreBtn = e.target.closest(".property-card-meta-more");
+                var closeBtn = e.target.closest(".property-card-meta-tooltip-close");
+                var tooltip = e.target.closest(".property-card-meta-tooltip");
+
+                if (closeBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var closeWrap = closeBtn.closest(".property-card-meta-more-wrap");
+                    setCardOpenState(closeWrap, false);
+                    return;
+                }
+
+                if (moreBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                    if (!currentWrap) return;
+
+                    if (isMobileMetaMode()) {
+                        var willOpen = !currentWrap.classList.contains("is-open");
+                        closeAllMetaPopups();
+                        setCardOpenState(currentWrap, willOpen);
+                    }
+
+                    return;
+                }
+
+                if (tooltip) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+
+                closeAllMetaPopups();
+            }, true);
+
+            document.addEventListener("keydown", function (e) {
+                var moreBtn = e.target.closest(".property-card-meta-more");
+
+                if ((e.key === "Enter" || e.key === " ") && moreBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                    if (!currentWrap) return;
+
+                    var willOpen = !currentWrap.classList.contains("is-open");
+                    closeAllMetaPopups();
+                    setCardOpenState(currentWrap, willOpen);
+                }
+
+                if (e.key === "Escape") {
+                    closeAllMetaPopups();
+                }
+            }, true);
+
+            window.addEventListener("resize", function () {
+                closeAllMetaPopups();
+            });
+        })();
+    </script>
+}

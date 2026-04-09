@@ -1,0 +1,337 @@
+﻿@using HomeNow.Resources
+@using System.Web
+@using Core.ViewModels
+
+@model object
+
+@{
+    
+    Func<string, string, string> R = (key, fallback) =>
+    {
+        var s = HomeTexts.ResourceManager.GetString(key, System.Threading.Thread.CurrentThread.CurrentUICulture);
+        return string.IsNullOrWhiteSpace(s) ? fallback : s;
+    };
+
+    var vm = Model as HeaderBarViewModel;
+
+    var currentLang = vm?.CurrentLang ?? System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+
+    var cityName =
+        !string.IsNullOrWhiteSpace(vm?.HeaderCityName) ? vm.HeaderCityName
+        : (!string.IsNullOrWhiteSpace(ViewBag.HeaderCityName as string) ? (string)ViewBag.HeaderCityName : HomeTexts.CityName);
+
+    var name =
+        !string.IsNullOrWhiteSpace(vm?.CurrentUserName) ? vm.CurrentUserName
+        : (Session["CurrentUserName"] as string ?? HomeTexts.Account_Default);
+
+    var returnUrl = vm?.ReturnUrl ?? (Request?.RawUrl ?? "/");
+
+    var JS_FeatureComingSoon = HttpUtility.JavaScriptStringEncode(R("Common_FeatureComingSoon", "Tính năng đang phát triển"));
+}
+
+<style>
+    .img_logo {
+        height: 3rem;
+        width: auto;
+    }
+
+    .home-header-left-box {
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    .list-hero {
+        position: relative;
+        /*background: #051636;*/
+        padding: 7px 0 3px;
+    }
+
+        .list-hero .home-hero-shell {
+            position: relative;
+            z-index: 1;
+            width: 97%;
+            margin: 0 auto;
+            padding: 0 !important;
+        }
+
+    .home-hero-header {
+        margin: 0;
+    }
+
+    .home-header-right-top a {
+        margin: 0;
+    }
+
+    /* Account */
+    .account-hover {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding-bottom: 0px;
+        z-index: 99999;
+    }
+
+    .account-trigger {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        color: #fff;
+        border-radius: 999px;
+        background: rgba(15,23,42,0);
+        border: 0;
+        outline: 0;
+        padding: 4px 8px;
+        gap: 6px;
+        user-select: none;
+    }
+
+        .account-trigger:hover {
+            background: rgba(15,23,42,.55);
+        }
+
+    /* y account menu */
+    .hn-acc-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        /*background: rgba(0,0,0,.35);*/
+        z-index: 200000;
+    }
+
+    .hn-acc-panel {
+        position: absolute;
+        top: 43px;
+        right: 12px;
+        width: 280px;
+        max-width: calc(100vw - 24px);
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(0,0,0,.18);
+        border: 1px solid rgba(15,23,42,.10);
+        overflow: hidden;
+    }
+
+    .hn-acc-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 14px;
+        color: #0f172a !important;
+        text-decoration: none !important;
+        line-height: 1;
+        background: #fff;
+    }
+
+        .hn-acc-item i {
+            width: 18px;
+            text-align: center;
+            opacity: .9;
+        }
+
+        .hn-acc-item:hover {
+            background: #f1f5f9;
+        }
+
+    .hn-acc-divider {
+        height: 1px;
+        background: rgba(15,23,42,.08);
+        margin: 0;
+    }
+
+    .hn-acc-item.logout {
+        color: #dc2626 !important;
+    }
+
+        .hn-acc-item.logout:hover {
+            background: #fef2f2;
+        }
+
+
+    .home-header-left-tagline {
+        display: flex;
+        font-size: 0.75rem !important;
+        opacity: .85;
+        margin-top: 0;
+        align-items: baseline;
+        justify-content: flex-start;
+        width: 68%;
+    }
+
+
+    @@media(max-width:500px) {
+        .hn-acc-panel {
+            top: 39px;
+            right: 10px;
+            width: 53vw;
+        }
+        .home-header-left-tagline {
+            font-size: 0.6rem !important;
+        }
+    }
+    .home-header-left-top{color:white !important}
+
+
+    .home-hero {
+        position: relative;
+        width: 100%;
+        /* min-height: 75vh; */
+        background: #F8F7F4 !important;
+        background-size: cover;
+        color: #fff;
+    }
+        .home-hero::before {
+            
+            background:none;
+        }
+    .home-header-left-top {
+        color: #173765 !important;
+    }
+    .home-header-right-top a {
+        color: #173765 !important;
+        
+    }
+    .home-hero {
+       
+        color: #173765 !important;
+        
+    }
+    .home-header-right-bottom a {
+        color: #173765;
+    }
+    .home-header-right-top .nav-post {
+      
+        color: white !important;
+    }
+    .account-trigger {
+        color: #173765;
+    }
+</style>
+
+<div class="home-hero list-hero">
+    <div class="home-hero-shell">
+        <div class="home-hero-header">
+            <a href="@Url.Action("Index", "Home")" class="home-header-left-box">
+                <img class="img_logo" src="~/Assets/Cities/logo.png" />
+                <div class="home-header-left">
+                    <div class="home-header-left-top"><span>NhàWow</span></div>
+                    <div class="home-header-left-tagline">
+                        @*<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M12 2.5C8.96 2.5 6.5 4.96 6.5 8c0 3.74 3.39 7.47 4.96 9.15.29.31.77.31 1.06 0C14.11 15.47 17.5 11.74 17.5 8c0-3.04-2.46-5.5-5.5-5.5zm0 6.5A2 2 0 1 1 12 5a2 2 0 0 1 0 4z" />
+        </svg>
+        @cityName*@
+                        @*<i class="fa-solid fa-vr-cardboard"></i>  Vr 360*@
+                    </div>
+                </div>
+            </a>
+
+            <div class="home-header-right-box">
+                <div class="home-header-right-top">
+                  
+                    @Html.Partial("~/Views/Shared/_FavoritesMenu.cshtml")
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="account-hover" id="hnAccountHover">
+                            <div class="account-trigger" id="hnAccountTrigger" aria-haspopup="menu" aria-expanded="false">
+                                <i class="fa-solid fa-user"></i>
+                                <span>@name</span>
+                                <i class="fa-solid fa-caret-down" style="font-size:12px; opacity:.8;"></i>
+                            </div>
+                        </div>
+
+                        <div id="hnAccountMenuOverlay" class="hn-acc-overlay" aria-hidden="true">
+                            <div class="hn-acc-panel" role="menu" aria-label="@R("Account_MenuLabel","Account menu")">
+                                <a class="hn-acc-item js-open-profile" href="javascript:void(0)">
+                                    <i class="fa-regular fa-user"></i>
+                                    @R("Account_Profile", "Thay đổi thông tin cá nhân")
+                                </a>
+
+                                <a class="hn-acc-item js-open-change-password" href="javascript:void(0)">
+                                    <i class="fa-solid fa-lock"></i>
+                                    @R("Account_ChangePassword", "Thay đổi mật khẩu")
+                                </a>
+
+                                <div class="hn-acc-divider"></div>
+
+                                <a class="hn-acc-item logout" href="@Url.Action("Logout","Account")">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    @R("Account_Logout", "Đăng xuất")
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="javascript:void(0)" class="js-open-login">@HomeTexts.Login</a>
+                    }
+
+                    <a href="@Url.Action("Request", "Landlord")" class="nav-post">@HomeTexts.Menu_Post</a>
+                </div>
+
+                <div class="home-header-right-bottom">
+                    <a href="@Url.Action("Set", "Language", new { lang = "vi-VN", returnUrl = returnUrl })"
+                       class="@(currentLang.StartsWith("vi") ? "lang-active" : "")">VI</a>
+                    |
+                    <a href="@Url.Action("Set", "Language", new { lang = "en-US", returnUrl = returnUrl })"
+                       class="@(currentLang.StartsWith("en") ? "lang-active" : "")">EN</a>
+                    |
+                    <a href="@Url.Action("Set", "Language", new { lang = "zh-CN", returnUrl = returnUrl })"
+                       class="@(currentLang.StartsWith("zh") ? "lang-active" : "")">中文</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    
+    if (window.__TopHeaderBarInited_V4) return;
+    window.__TopHeaderBarInited_V4 = true;
+
+    var MSG_COMING = '@JS_FeatureComingSoon';
+
+    (function () {
+        var trigger = document.getElementById('hnAccountTrigger');
+        var overlay = document.getElementById('hnAccountMenuOverlay');
+        if (!trigger || !overlay) return;
+
+        function openMenu() {
+            overlay.style.display = 'block';
+            overlay.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+        function closeMenu() {
+            overlay.style.display = 'none';
+            overlay.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+        window.__closeAccountMenu = closeMenu;
+
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (overlay.style.display === 'block') closeMenu();
+            else openMenu();
+        });
+
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) closeMenu();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeMenu();
+        });
+
+        document.addEventListener('click', function () { closeMenu(); });
+    })();
+
+   
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t) return;
+    
+    });
+})();
+</script>

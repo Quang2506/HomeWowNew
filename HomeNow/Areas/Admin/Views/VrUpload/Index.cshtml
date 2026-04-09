@@ -1,0 +1,40 @@
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Upload VR</h2>
+
+<input type="file" id="vrUpload" multiple />
+
+<button onclick="upload()">Upload</button>
+
+<script>
+
+function upload(){
+
+var files=document.getElementById("vrUpload").files
+
+var form=new FormData()
+
+for(var i=0;i<files.length;i++)
+form.append("file"+i,files[i])
+
+fetch("/Admin/VrCapture/Upload",{
+
+method:"POST",
+
+body:form
+
+})
+
+.then(r=>r.json())
+
+.then(function(){
+
+alert("Upload complete")
+
+})
+
+}
+
+</script>

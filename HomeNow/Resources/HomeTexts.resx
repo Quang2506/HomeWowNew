@@ -1,0 +1,527 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainTitle" xml:space="preserve">
+    <value>Nhà thật – Thông tin thật – Trải nghiệm thật</value>
+    <comment>MainTitle</comment>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Đăng nhập</value>
+  </data>
+  <data name="SubTitle" xml:space="preserve">
+    <value>Ở đâu cũng xem được! Khám phá phòng bằng VR 360°</value>
+    <comment>SubTitle</comment>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Đăng ký</value>
+    <comment>Register</comment>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>Bắt đầu tìm nhà</value>
+    <comment>SearchButton</comment>
+  </data>
+  <data name="CityName" xml:space="preserve">
+    <value>Đà Nẵng</value>
+    <comment>CityName</comment>
+  </data>
+  <data name="LogoTagline" xml:space="preserve">
+    <value>Thử Nghiệm logo</value>
+  </data>
+  <data name="TabFindRoom" xml:space="preserve">
+    <value>Tìm phòng trọ</value>
+  </data>
+  <data name="BottomNote" xml:space="preserve">
+    <value>Cam kết và bảo đảm dịch vụ trung thực của công ty môi giới bất động sản</value>
+  </data>
+  <data name="MapLabel" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="TabFindApartment" xml:space="preserve">
+    <value>Thử nghiệm</value>
+  </data>
+  <data name="TabFindArea" xml:space="preserve">
+    <value> Thử nghiệm TabFindArea</value>
+  </data>
+  <data name="NavRent" xml:space="preserve">
+    <value>Thuê Nhà</value>
+  </data>
+  <data name="NavBuy" xml:space="preserve">
+    <value>Bán Nhà</value>
+  </data>
+  <data name="NavPostListing" xml:space="preserve">
+    <value>Đăng tin</value>
+  </data>
+  <data name="Meta_PageTitle" xml:space="preserve">
+    <value>Đăng tin chủ nhà - NhàWow(Preview)</value>
+  </data>
+  <data name="Meta_HtmlTitle" xml:space="preserve">
+    <value>NhàWow - Nâng tầm Bất động sản</value>
+  </data>
+  <data name="Brand_Name" xml:space="preserve">
+    <value>NhàWow
+</value>
+  </data>
+  <data name="Brand_City" xml:space="preserve">
+    <value>Hà Nội
+</value>
+  </data>
+  <data name="Menu_Rent" xml:space="preserve">
+    <value>Thuê nhà
+</value>
+  </data>
+  <data name="Menu_Buy" xml:space="preserve">
+    <value>Mua nhà
+</value>
+  </data>
+  <data name="Menu_Post" xml:space="preserve">
+    <value>Đăng tin
+</value>
+  </data>
+  <data name="Hero_Title" xml:space="preserve">
+    <value>Nền tảng bất động sản minh bạch &amp; Trải nghiệm thực tế</value>
+  </data>
+  <data name="Hero_Subtitle" xml:space="preserve">
+    <value>Tìm nhà xem nhà và kết nối nhanh chóng với công nghệ hình ảnh 360 hiện đại.</value>
+  </data>
+  <data name="Hero_CTA" xml:space="preserve">
+    <value>ĐĂNG KÝ TƯ VẤN MIỄN PHÍ
+</value>
+  </data>
+  <data name="Features_Title" xml:space="preserve">
+    <value>Tại sao chọn NhàWow?
+</value>
+  </data>
+  <data name="Feature_360" xml:space="preserve">
+    <value>Hình ảnh 360° Chuyên nghiệp
+</value>
+  </data>
+  <data name="Feature_Reach" xml:space="preserve">
+    <value>Tiếp cận tối đa Khách thuê
+</value>
+  </data>
+  <data name="Feature_TimeSaving" xml:space="preserve">
+    <value>Tiết kiệm thời gian Quản lý
+</value>
+  </data>
+  <data name="Process_Title" xml:space="preserve">
+    <value>Quy trình hợp tác đơn giản
+</value>
+  </data>
+  <data name="Process_Step1" xml:space="preserve">
+    <value>1. Gửi yêu cầu
+</value>
+  </data>
+  <data name="Process_Step2" xml:space="preserve">
+    <value>2. Đội ngũ Media đến
+</value>
+  </data>
+  <data name="Process_Step3" xml:space="preserve">
+    <value>3. NhàWowdẫn khách
+</value>
+  </data>
+  <data name="Process_Step4" xml:space="preserve">
+    <value>4. Chốt &amp; Nhận tiền
+</value>
+  </data>
+  <data name="Process_Step5" xml:space="preserve">
+    <value>4. Chốt &amp; Nhận tiền
+</value>
+  </data>
+  <data name="Contact_Title" xml:space="preserve">
+    <value>Khu vực Đăng ký &amp; Liên hệ
+</value>
+  </data>
+  <data name="Form_Header" xml:space="preserve">
+    <value>Để lại thông tin đăng ký
+</value>
+  </data>
+  <data name="Form_FullNamePlaceholder" xml:space="preserve">
+    <value>Họ và Tên
+</value>
+  </data>
+  <data name="Form_PhonePlaceholder" xml:space="preserve">
+    <value>Số điện thoại
+</value>
+  </data>
+  <data name="Form_AddressPlaceholder" xml:space="preserve">
+    <value>Địa chỉ BĐS
+</value>
+  </data>
+  <data name="Form_OptionMedia" xml:space="preserve">
+    <value>Gói Media
+</value>
+  </data>
+  <data name="Form_OptionManage" xml:space="preserve">
+    <value>Gói Quản lý
+</value>
+  </data>
+  <data name="Form_Submit" xml:space="preserve">
+    <value>Gửi yêu cầu ngay
+</value>
+  </data>
+  <data name="PageTitle_Home" xml:space="preserve">
+    <value>NhàWow - Tìm nhà dễ dàng</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Đăng xuất</value>
+  </data>
+  <data name="Account_Default" xml:space="preserve">
+    <value>Tài khoản</value>
+  </data>
+  <data name="Tab_Rent" xml:space="preserve">
+    <value>Thuê nhà</value>
+  </data>
+  <data name="Tab_Sale" xml:space="preserve">
+    <value> Mua nhà</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Nhập địa chỉ hoặc  tên bất động sản...</value>
+  </data>
+  <data name="Filter_City" xml:space="preserve">
+    <value>Thành phố</value>
+  </data>
+  <data name="Filter_Price" xml:space="preserve">
+    <value>Mốc giá</value>
+  </data>
+  <data name="Filter_PropertyType" xml:space="preserve">
+    <value> Loại nhà</value>
+  </data>
+  <data name="SearchResult_Title" xml:space="preserve">
+    <value>Kết quả tìm kiếm</value>
+  </data>
+  <data name="Search_NotFound" xml:space="preserve">
+    <value>Không tìm thấy căn phù hợp, bạn thử thay đổi điều kiện tìm kiếm nhé.</value>
+  </data>
+  <data name="FeaturedRent_Title" xml:space="preserve">
+    <value>Các căn cho thuê nổi bật</value>
+  </data>
+  <data name="FeaturedSale_Title" xml:space="preserve">
+    <value>Các căn bán nổi bật</value>
+  </data>
+  <data name="ViewMore" xml:space="preserve">
+    <value>Xem thêm</value>
+  </data>
+  <data name="Unit_Bedroom" xml:space="preserve">
+    <value>PN</value>
+  </data>
+  <data name="Unit_Bathroom" xml:space="preserve">
+    <value>WC</value>
+  </data>
+  <data name="Currency_VND" xml:space="preserve">
+    <value>VND</value>
+  </data>
+  <data name="Favorite_NeedLogin" xml:space="preserve">
+    <value>Bạn cần đăng nhập để sử dụng chức năng Yêu thích.</value>
+  </data>
+  <data name="Favorite_UpdateFailed" xml:space="preserve">
+    <value>Không thể cập nhật Yêu thích. Vui lòng thử lại.</value>
+  </data>
+  <data name="Account_Profile" xml:space="preserve">
+    <value>Thay đổi thông tin cá nhân</value>
+  </data>
+  <data name="Account_ChangePassword" xml:space="preserve">
+    <value>Thay đổi mật khẩu</value>
+  </data>
+  <data name="Account_Logout" xml:space="preserve">
+    <value>Đăng xuất</value>
+  </data>
+  <data name="Favorite_Title" xml:space="preserve">
+    <value>Yêu thích</value>
+  </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Đang tải…</value>
+  </data>
+  <data name="Favorite_Empty" xml:space="preserve">
+    <value>Chưa có căn nào trong danh sách yêu thích.</value>
+  </data>
+  <data name="Favorite_LoadFailed" xml:space="preserve">
+    <value>Tải danh sách yêu thích thất bại.</value>
+  </data>
+  <data name="Account_MenuLabel" xml:space="preserve">
+    <value>Menu tài khoản</value>
+  </data>
+  <data name="Common_FeatureComingSoon" xml:space="preserve">
+    <value>Tính năng đang phát triển</value>
+  </data>
+  <data name="Detail_Amenities" xml:space="preserve">
+    <value>Tiện ích / Nội thất</value>
+  </data>
+  <data name="Detail_Description" xml:space="preserve">
+    <value>Thông tin chi tiết</value>
+  </data>
+  <data name="Detail_MapTitle" xml:space="preserve">
+    <value>Vị trí trên bản đồ</value>
+  </data>
+  <data name="Detail_Similar" xml:space="preserve">
+    <value>Căn hộ tương tự</value>
+  </data>
+  <data name="Vr_Title" xml:space="preserve">
+    <value>Trải nghiệm VR</value>
+  </data>
+  <data name="Vr_Close" xml:space="preserve">
+    <value>Đóng VR</value>
+  </data>
+  <data name="Vr_MinimapTitle" xml:space="preserve">
+    <value>Sơ đồ phòng (chạm để chuyển):</value>
+  </data>
+  <data name="Vr_HotspotMode" xml:space="preserve">
+    <value>Tạo hotspot</value>
+  </data>
+  <data name="Vr_Autorun" xml:space="preserve">
+    <value>Tự chạy</value>
+  </data>
+  <data name="Common_Off" xml:space="preserve">
+    <value>TẮT</value>
+  </data>
+  <data name="Common_On" xml:space="preserve">
+    <value>BẬT</value>
+  </data>
+  <data name="Vr_Scene" xml:space="preserve">
+    <value>Phòng</value>
+  </data>
+  <data name="Vr_Pitch" xml:space="preserve">
+    <value>ngẩng/cúi</value>
+  </data>
+  <data name="Vr_Yaw" xml:space="preserve">
+    <value>trái/phải</value>
+  </data>
+  <data name="Vr_Hfov" xml:space="preserve">
+    <value>góc nhìn</value>
+  </data>
+  <data name="Vr_NotYet" xml:space="preserve">
+    <value>(chưa)</value>
+  </data>
+  <data name="Vr_ErrorPrefix" xml:space="preserve">
+    <value>VR gặp lỗi</value>
+  </data>
+  <data name="Form_NotesPlaceholder" xml:space="preserve">
+    <value>Ghi chú</value>
+  </data>
+  <data name="FC_Button" xml:space="preserve">
+    <value>Liên hệ</value>
+  </data>
+  <data name="FC_Messenger" xml:space="preserve">
+    <value>Messenger</value>
+  </data>
+  <data name="FC_Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="FC_PanelAriaLabel" xml:space="preserve">
+    <value>Liên hệ</value>
+  </data>
+  <data name="FC_HeaderTitle" xml:space="preserve">
+    <value>NhàWow có thể hỗ trợ gì cho anh chị ạ?</value>
+  </data>
+  <data name="FC_CallTitle" xml:space="preserve">
+    <value>Gọi điện thoại trực tiếp</value>
+  </data>
+  <data name="FC_PhoneText" xml:space="preserve">
+    <value>0822 555 380</value>
+  </data>
+  <data name="FC_Zalo" xml:space="preserve">
+    <value>Zalo</value>
+  </data>
+  <data name="FC_ZaloTitle" xml:space="preserve">
+    <value>Nhắn tin qua Zalo</value>
+  </data>
+  <data name="FC_ZaloText" xml:space="preserve">
+    <value>zalo.me/0822555380</value>
+  </data>
+  <data name="FC_EmailTitle" xml:space="preserve">
+    <value>Liên hệ qua Email</value>
+  </data>
+  <data name="FC_EmailText" xml:space="preserve">
+    <value>email@nhanow.com</value>
+  </data>
+  <data name="FC_FacebookTitle" xml:space="preserve">
+    <value>Xem thêm tại Facebook</value>
+  </data>
+  <data name="FC_FacebookText" xml:space="preserve">
+    <value>facebook.com/...</value>
+  </data>
+  <data name="Search_Placeholder_Rent" xml:space="preserve">
+    <value>Nhập địa chỉ hoặc tên nhà bạn muốn thuê</value>
+  </data>
+  <data name="Search_Placeholder_Sale" xml:space="preserve">
+    <value>Nhập địa chỉ hoặc tên nhà bạn muốn mua</value>
+  </data>
+  <data name="LiveVisitors_Format" xml:space="preserve">
+    <value> {0} người đang truy cập</value>
+  </data>
+  <data name="List_Title_AllRent" xml:space="preserve">
+    <value>Tất cả căn cho thuê</value>
+  </data>
+  <data name="List_Title_AllSale" xml:space="preserve">
+    <value>Tất cả căn bán</value>
+  </data>
+  <data name="Property_ViewCount_Label" xml:space="preserve">
+    <value> lượt xem</value>
+  </data>
+  <data name="Property_ViewCount_Format" xml:space="preserve">
+    <value>{0} lượt xem</value>
+  </data>
+  <data name="Detail_Basic_Area" xml:space="preserve">
+    <value>Diện tích</value>
+  </data>
+  <data name="Detail_HouseInfoTitle" xml:space="preserve">
+    <value>Thông tin căn nhà</value>
+  </data>
+  <data name="Detail_BasicInfo" xml:space="preserve">
+    <value>Thông tin cơ bản</value>
+  </data>
+  <data name="Detail_Basic_Orientation" xml:space="preserve">
+    <value>Hướng</value>
+  </data>
+  <data name="Detail_Basic_Updated" xml:space="preserve">
+    <value>Thời gian bảo trì/cập nhật:</value>
+  </data>
+  <data name="Detail_Basic_MoveIn" xml:space="preserve">
+    <value>Tình trạng vào ở:</value>
+  </data>
+  <data name="Detail_Basic_Floor" xml:space="preserve">
+    <value>Tầng:</value>
+  </data>
+  <data name="Detail_Basic_Water" xml:space="preserve">
+    <value>Nước sinh hoạt:</value>
+  </data>
+  <data name="Detail_Basic_Electricity" xml:space="preserve">
+    <value>Điện sử dụng:</value>
+  </data>
+  <data name="Detail_Basic_LeaseTerm" xml:space="preserve">
+    <value> Thời hạn thuê:</value>
+  </data>
+  <data name="Detail_Basic_Viewing" xml:space="preserve">
+    <value>Xem nhà:</value>
+  </data>
+  <data name="Detail_PreviewPrev" xml:space="preserve">
+    <value>Ảnh trước</value>
+  </data>
+  <data name="Detail_Basic_PropertyType" xml:space="preserve">
+    <value>Kiểu nhà :</value>
+  </data>
+  <data name="Common_Updating" xml:space="preserve">
+    <value>Đang Cập nhật</value>
+  </data>
+  <data name="Filter_Ward" xml:space="preserve">
+    <value>Xã/Phường</value>
+  </data>
+  <data name="Common_ViewMore" xml:space="preserve">
+    <value>Xem Thêm</value>
+  </data>
+</root>

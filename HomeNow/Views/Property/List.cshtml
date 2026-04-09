@@ -1,0 +1,887 @@
+﻿@using HomeNow.Resources
+@using Core.Models
+@using System.Web
+@using System.Linq
+@using System.Collections.Generic
+
+@model Core.Models.HomeIndexViewModel
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+        if (string.IsNullOrEmpty(p)) return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/")) return Url.Content(p);
+        if (p.StartsWith("/")) return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public IEnumerable<int?> BuildPaginationDesktop(int currentPage, int totalPages)
+    {
+        var pages = new List<int?>();
+
+        if (totalPages <= 1)
+        {
+            pages.Add(1);
+            return pages;
+        }
+
+        if (totalPages <= 7)
+        {
+            for (var i = 1; i <= totalPages; i++)
+                pages.Add(i);
+
+            return pages;
+        }
+
+        pages.Add(1);
+
+        var start = System.Math.Max(2, currentPage - 1);
+        var end = System.Math.Min(totalPages - 1, currentPage + 1);
+
+        if (currentPage <= 3) end = 4;
+        if (currentPage >= totalPages - 2) start = totalPages - 3;
+
+        start = System.Math.Max(2, start);
+        end = System.Math.Min(totalPages - 1, end);
+
+        if (start > 2)
+            pages.Add(null);
+
+        for (var i = start; i <= end; i++)
+            pages.Add(i);
+
+        if (end < totalPages - 1)
+            pages.Add(null);
+
+        pages.Add(totalPages);
+
+        return pages;
+    }
+
+    public IEnumerable<int?> BuildPaginationMobile(int totalPages)
+    {
+        var pages = new List<int?>();
+
+        if (totalPages <= 1)
+        {
+            pages.Add(1);
+            return pages;
+        }
+
+        if (totalPages <= 5)
+        {
+            for (var i = 1; i <= totalPages; i++)
+                pages.Add(i);
+
+            return pages;
+        }
+
+        pages.Add(1);
+        pages.Add(2);
+        pages.Add(3);
+        pages.Add(null);
+        pages.Add(totalPages - 1);
+        pages.Add(totalPages);
+
+        return pages
+            .Distinct()
+            .OrderBy(x => x ?? int.MaxValue)
+            .ToList();
+    }
+
+    public string PageSizeLabel(int size, string lang)
+    {
+        lang = (lang ?? "").Trim().ToLower();
+
+        if (lang.StartsWith("en"))
+            return "Show " + size + " listings per page";
+
+        if (lang.StartsWith("zh"))
+            return "每页显示 " + size + " 条房源";
+
+        return "Hiển thị " + size + " tin mỗi trang";
+    }
+}
+
+@{
+    Func<string, string, string> R = (key, fallback) =>
+    {
+        var s = HomeTexts.ResourceManager.GetString(key, System.Threading.Thread.CurrentThread.CurrentUICulture);
+        return string.IsNullOrWhiteSpace(s) ? fallback : s;
+    };
+
+    var mode = string.IsNullOrWhiteSpace(Model.TransactionType) ? "rent" : Model.TransactionType;
+    mode = mode.ToLower();
+
+    ViewBag.Title = (mode == "rent")
+        ? R("List_Title_AllRent", "Tất cả căn cho thuê")
+        : R("List_Title_AllSale", "Tất cả căn bán");
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var defaultNamDinh = (Model.Cities ?? new List<CityDropDownItem>())
+        .FirstOrDefault(x =>
+        {
+            var name = (x.Name ?? "").Trim().ToLower();
+            return name == "nam định" || name == "nam dinh";
+        });
+
+    var effectiveCityId = Model.CityId ?? defaultNamDinh?.CityId;
+
+    var selectedCity = effectiveCityId.HasValue
+        ? (Model.Cities ?? new List<CityDropDownItem>()).FirstOrDefault(x => x.CityId == effectiveCityId.Value)
+        : (Model.Cities ?? new List<CityDropDownItem>()).FirstOrDefault();
+
+    var headerCityName = selectedCity?.Name ?? HomeTexts.CityName;
+    ViewBag.HeaderCityName = headerCityName;
+
+    var ROW_PARTIAL = "~/Views/Home/_PropertyRowList.cshtml";
+
+    var currentPage = Model.Page <= 0 ? 1 : Model.Page;
+    var totalPages = Model.TotalPages <= 0 ? 1 : Model.TotalPages;
+    var currentPageSize = Model.PageSize <= 0 ? 10 : Model.PageSize;
+    var lang2 = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName ?? "vi";
+
+    Func<int, string> pageUrl = p => Url.Action("List", "Property", new
+    {
+        mode = mode,
+        cityId = effectiveCityId,
+        wardId = Model.WardId,
+        priceRange = Model.PriceRange,
+        propertyType = Model.PropertyType,
+        keyword = Model.Keyword,
+        page = p,
+        pageSize = currentPageSize
+    });
+}
+
+@section PageHeader{
+    @Html.Partial("~/Views/Shared/_TopHeaderBar.cshtml")
+}
+
+@section Styles{
+    <link rel="stylesheet" href="~/Content/font-awesome/all.min.css">
+    <link rel="stylesheet" href="@Url.Content("~/Content/select2/css/select2.min.css")" />
+    <link rel="stylesheet" href="~/Content/style/Property/List.css" />
+
+    <style>
+    .home-search-filter-ward .select2-container,
+    .home-search-filter-price .select2-container,
+    .home-search-filter-type .select2-container {
+        width: 100% !important;
+    }
+
+    .home-search-filter-ward .select2-selection--single,
+    .home-search-filter-price .select2-selection--single,
+    .home-search-filter-type .select2-selection--single {
+        height: 26px !important;
+        min-height: 26px !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .home-search-filter-ward .select2-selection__rendered,
+    .home-search-filter-price .select2-selection__rendered,
+    .home-search-filter-type .select2-selection__rendered {
+        line-height: 26px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        color: #4b5563 !important;
+        font-size: .8rem !important;
+    }
+
+    .home-search-filter-ward .select2-selection__arrow,
+    .home-search-filter-price .select2-selection__arrow,
+    .home-search-filter-type .select2-selection__arrow {
+        height: 26px !important;
+        right: 0 !important;
+    }
+
+    .home-search-filter-ward .select2-container--default.select2-container--focus .select2-selection--single,
+    .home-search-filter-ward .select2-container--open .select2-selection--single,
+    .home-search-filter-price .select2-container--default.select2-container--focus .select2-selection--single,
+    .home-search-filter-price .select2-container--open .select2-selection--single,
+    .home-search-filter-type .select2-container--default.select2-container--focus .select2-selection--single,
+    .home-search-filter-type .select2-container--open .select2-selection--single {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .select2-dropdown {
+        border: 1px solid #dbe3ee !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, .12);
+    }
+
+    .select2-search--dropdown {
+        padding: 10px;
+        background: #fff;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .select2-search--dropdown .select2-search__field {
+        border: 1px solid #dbe3ee !important;
+        border-radius: 8px !important;
+        padding: 8px 10px !important;
+        font-size: 14px !important;
+    }
+
+    .select2-results__option {
+        padding: 10px 12px !important;
+        font-size: 14px !important;
+    }
+
+    .select2-results__option--highlighted[aria-selected] {
+        background: #2563eb !important;
+        color: #fff !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: black !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        color: red !important;
+        font-size: 16px !important;
+        margin-right: 18px !important;
+        line-height: 24px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+        color: #ef4444 !important;
+    }
+
+    .list-shell {
+        width: 100%;
+        max-width: 100%;
+        padding-left: clamp(10px, 1.6vw, 18px);
+        padding-right: clamp(10px, 1.6vw, 18px);
+        box-sizing: border-box;
+    }
+
+    .home-search-wrapper {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .home-search-top {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1vw, 12px);
+    }
+
+    .home-search-tabs {
+        flex: 0 0 auto;
+    }
+
+    .home-search-input-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .home-search-input-wrap input {
+        width: 100%;
+        min-width: 0;
+        font-size: clamp(13px, .9vw, 14px);
+    }
+
+    .home-search-btn-main {
+        flex: 0 0 auto;
+    }
+
+    .home-search-filter-city-fixed {
+        width: clamp(118px, 12vw, 150px);
+        min-width: clamp(118px, 12vw, 150px);
+        max-width: clamp(118px, 12vw, 150px);
+    }
+
+    .home-search-city-display {
+        width: 100%;
+        height: 26px;
+        min-height: 26px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 7px;
+        font-weight: 700;
+        color: #2563eb;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: clamp(12px, .85vw, 14px);
+        box-sizing: border-box;
+    }
+
+    .home-search-city-icon {
+        color: #FF5D90;
+        font-style: normal;
+        line-height: 1;
+        flex: 0 0 auto;
+    }
+
+    .home-search-city-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .home-search-filter-ward-fixed .select2-container {
+        width: 100% !important;
+    }
+
+    .home-search-bottom {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: clamp(8px, 1vw, 12px);
+        flex-wrap: nowrap;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .home-search-bottom > .home-search-filter,
+    .home-search-bottom .home-search-filter {
+        min-width: 0;
+    }
+
+    .home-search-bottom > .home-search-filter:first-child {
+        flex: 0 0 clamp(118px, 12vw, 150px);
+        max-width: clamp(118px, 12vw, 150px);
+    }
+
+    .home-search-filter-ward {
+        flex: 0 0 clamp(170px, 22vw, 284px);
+        max-width: clamp(170px, 22vw, 284px);
+    }
+
+    .home-search-filter-price {
+        flex: 1 1 clamp(150px, 18vw, 280px);
+        min-width: 0;
+    }
+
+    .home-search-filter-type {
+        flex: 1 1 clamp(150px, 18vw, 280px);
+        min-width: 0;
+    }
+
+    .list-head h2 {
+        font-size: clamp(20px, 2vw, 28px);
+        line-height: 1.25;
+    }
+
+    @@media (max-width: 1199.98px) {
+        .home-search-bottom {
+            gap: 10px;
+        }
+
+        .home-search-filter-ward {
+            flex: 0 0 240px;
+            max-width: 240px;
+        }
+
+        .home-search-filter-price,
+        .home-search-filter-type {
+            flex: 1 1 200px;
+        }
+    }
+
+    @@media (max-width: 991.98px) {
+        .list-shell {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .home-search-top {
+            gap: 8px;
+        }
+
+        .home-search-input-wrap input {
+            font-size: 13px;
+        }
+
+        .home-search-city-display {
+            font-size: 12px;
+        }
+
+        .home-search-filter-ward .select2-selection__rendered,
+        .home-search-filter-price .select2-selection__rendered,
+        .home-search-filter-type .select2-selection__rendered {
+            font-size: 12px !important;
+        }
+
+        .home-search-bottom {
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .home-search-bottom > .home-search-filter:first-child {
+            flex: 0 0 112px;
+            max-width: 112px;
+        }
+
+        .home-search-filter-ward {
+            flex: 0 0 190px;
+            max-width: 190px;
+        }
+
+        .home-search-filter-price,
+        .home-search-filter-type {
+            flex: 1 1 150px;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .home-search-wrapper {
+            overflow: hidden;
+        }
+
+        .home-search-top {
+            gap: 6px;
+        }
+
+        .home-search-bottom {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+        }
+
+        .home-search-bottom::-webkit-scrollbar {
+            display: none;
+        }
+
+        .home-search-bottom > .home-search-filter:first-child {
+            flex: 0 0 108px;
+            max-width: 108px;
+        }
+
+        .home-search-filter-ward {
+            flex: 0 0 178px;
+            max-width: 178px;
+        }
+
+        .home-search-filter-price {
+            flex: 0 0 138px;
+            max-width: 138px;
+        }
+
+        .home-search-filter-type {
+            flex: 0 0 138px;
+            max-width: 138px;
+        }
+
+        .list-head h2 {
+            font-size: 18px;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .list-shell {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .home-search-bottom > .home-search-filter:first-child {
+            flex: 0 0 104px;
+            max-width: 104px;
+        }
+
+        .home-search-filter-ward {
+            flex: 0 0 168px;
+            max-width: 168px;
+        }
+
+        .home-search-filter-price,
+        .home-search-filter-type {
+            flex: 0 0 132px;
+            max-width: 132px;
+        }
+
+        .home-search-city-display {
+            padding: 0 5px;
+        }
+    }
+    </style>
+}
+
+<div class="list-shell">
+
+    @using (Html.BeginForm("List", "Property", FormMethod.Get, new { id = "listSearchForm", @class = "home-search-form" }))
+    {
+        <div class="home-search-wrapper" style="margin-bottom:12px;">
+            <div class="home-search-top">
+                <div class="home-search-tabs">
+                    <button type="button" class="home-search-tab-btn @(mode == "rent" ? "active" : "")" data-value="rent">@HomeTexts.Tab_Rent</button>
+                    <button type="button" class="home-search-tab-btn @(mode == "sale" ? "active" : "")" data-value="sale">@HomeTexts.Tab_Sale</button>
+                </div>
+
+                <div class="home-search-input-wrap">
+                    <input type="text" name="keyword" value="@(Model.Keyword ?? "")" placeholder="@HomeTexts.Search_Placeholder" />
+                </div>
+
+                <button type="submit" class="home-search-btn-main">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+
+            <input type="hidden" name="mode" id="modeInput" value="@mode" />
+            <input type="hidden" name="page" id="pageInput" value="@currentPage" />
+            <input type="hidden" name="pageSize" id="pageSizeInput" value="@currentPageSize" />
+            <input type="hidden" name="cityId" value="@(effectiveCityId.HasValue ? effectiveCityId.Value.ToString() : "")" />
+
+            <div class="home-search-bottom">
+                <div class="home-search-filter home-search-filter-city-fixed">
+                    <select id="cityId" class="home-search-filter-select" disabled style="display:none">
+                        <option value="">@HomeTexts.Filter_City</option>
+                        @foreach (var c in (Model.Cities ?? new List<CityDropDownItem>()))
+                        {
+                            <option value="@c.CityId" @(effectiveCityId == c.CityId ? "selected" : "")>@c.Name</option>
+                        }
+                    </select>
+
+                    <span class="home-search-city-display">
+                        <i class="fa-solid home-search-city-icon">📍</i>
+                        <span class="home-search-city-text">Nam Định</span>
+                    </span>
+                </div>
+
+                <div class="home-search-filter home-search-filter-ward home-search-filter-ward-fixed">
+                    <select name="wardId"
+                            id="wardId"
+                            class="home-search-filter-select js-select2-ward"
+                            data-placeholder="@HomeTexts.Filter_Ward"
+                            data-selected="@((Model.WardId ?? 0).ToString())">
+                        <option value=""></option>
+                        @foreach (var w in (Model.Wards ?? new List<WardDropDownItem>()))
+                        {
+                            <option value="@w.WardId" @(Model.WardId == w.WardId ? "selected" : "")>@w.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="home-search-filter home-search-filter-price">
+                    <select name="priceRange"
+                            id="priceRange"
+                            class="home-search-filter-select js-select2-basic"
+                            data-placeholder="@HomeTexts.Filter_Price">
+                        <option value=""></option>
+                        @foreach (var pf in (Model.PriceFilters ?? new List<PriceFilterDropDownItem>()))
+                        {
+                            <option value="@pf.Code" @(Model.PriceRange == pf.Code ? "selected" : "")>@pf.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="home-search-filter home-search-filter-type">
+                    <select name="propertyType"
+                            id="propertyType"
+                            class="home-search-filter-select js-select2-basic"
+                            data-placeholder="@HomeTexts.Filter_PropertyType">
+                        <option value=""></option>
+                        @foreach (var pt in (Model.PropertyTypes ?? new List<PropertyTypeDropDownItem>()))
+                        {
+                            <option value="@pt.Code" @(Model.PropertyType == pt.Code ? "selected" : "")>@pt.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="list-head">
+        <h2>@ViewBag.Title</h2>
+    </div>
+
+    <div id="list-results" class="list-results_class">
+        @Html.Partial(ROW_PARTIAL, Model.SearchResults ?? new List<PropertyListItemViewModel>())
+    </div>
+
+    @if ((Model.SearchResults ?? new List<PropertyListItemViewModel>()).Any())
+    {
+        <div class="list-pagination-wrap">
+            <div class="list-pagination">
+                <div class="list-pagination-left">
+                    @if (currentPage > 1)
+                    {
+                        <a class="list-pager-btn" href="@pageUrl(currentPage - 1)">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span class="list-pager-btn-text">@R("Common_Previous", "Previous")</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="list-pager-btn disabled" aria-disabled="true">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span class="list-pager-btn-text">@R("Common_Previous", "Previous")</span>
+                        </span>
+                    }
+                </div>
+
+                <div class="list-pagination-center list-pagination-center-desktop">
+                    @foreach (var p in BuildPaginationDesktop(currentPage, totalPages))
+                    {
+                        if (!p.HasValue)
+                        {
+                            <span class="list-pager-ellipsis">...</span>
+                        }
+                        else if (p.Value == currentPage)
+                        {
+                            <span class="list-pager-page-active">@p.Value</span>
+                        }
+                        else
+                        {
+                            <a class="list-pager-page" href="@pageUrl(p.Value)">@p.Value</a>
+                        }
+                    }
+                </div>
+
+                <div class="list-pagination-center list-pagination-center-mobile">
+                    @foreach (var p in BuildPaginationMobile(totalPages))
+                    {
+                        if (!p.HasValue)
+                        {
+                            <span class="list-pager-ellipsis">...</span>
+                        }
+                        else if (p.Value == currentPage)
+                        {
+                            <span class="list-pager-page-active">@p.Value</span>
+                        }
+                        else
+                        {
+                            <a class="list-pager-page" href="@pageUrl(p.Value)">@p.Value</a>
+                        }
+                    }
+                </div>
+
+                <div class="list-pagination-right">
+                    @if (currentPage < totalPages)
+                    {
+                        <a class="list-pager-btn" href="@pageUrl(currentPage + 1)">
+                            <span class="list-pager-btn-text">@R("Common_Next", "Next")</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="list-pager-btn disabled" aria-disabled="true">
+                            <span class="list-pager-btn-text">@R("Common_Next", "Next")</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            @*<div class="list-pagination" style="margin-top:10px;">
+                    <div class="list-pagination-right" style="width:100%; justify-content:flex-start;">
+                        <label for="pageSizeSelect" class="sr-only">Page size</label>
+                        <select id="pageSizeSelect" class="list-page-size-select">
+                            <option value="10" @(currentPageSize == 10 ? "selected" : "")>@PageSizeLabel(10, lang2)</option>
+                            <option value="12" @(currentPageSize == 12 ? "selected" : "")>@PageSizeLabel(12, lang2)</option>
+                            <option value="16" @(currentPageSize == 16 ? "selected" : "")>@PageSizeLabel(16, lang2)</option>
+                            <option value="20" @(currentPageSize == 20 ? "selected" : "")>@PageSizeLabel(20, lang2)</option>
+                            <option value="24" @(currentPageSize == 24 ? "selected" : "")>@PageSizeLabel(24, lang2)</option>
+                            <option value="32" @(currentPageSize == 32 ? "selected" : "")>@PageSizeLabel(32, lang2)</option>
+                        </select>
+                    </div>
+                </div>*@
+        </div>
+    }
+</div>
+
+<a href="#" id="scrollTopBtn" class="scroll-top-btn" aria-label="@R("Common_ScrollTop","Về đầu trang")">
+    <i class="fa-solid fa-angles-up"></i>
+</a>
+
+@section Scripts{
+    <script src="@Url.Content("~/Scripts/select2/select2.min.js")"></script>
+
+    <script>
+        (function () {
+            var buttons = document.querySelectorAll(".home-search-tab-btn");
+            var hidden = document.getElementById("modeInput");
+            var form = document.getElementById("listSearchForm");
+            var pageInput = document.getElementById("pageInput");
+
+            if (!hidden || !buttons.length || !form) return;
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var val = this.getAttribute("data-value");
+                    if (!val) return;
+
+                    if (hidden.value === val && this.classList.contains("active")) return;
+
+                    hidden.value = val;
+
+                    if (pageInput) {
+                        pageInput.value = "1";
+                    }
+
+                    buttons.forEach(function (b) { b.classList.remove("active"); });
+                    this.classList.add("active");
+
+                    form.submit();
+                });
+            });
+        })();
+
+        (function () {
+            var form = document.getElementById("listSearchForm");
+            var pageInput = document.getElementById("pageInput");
+            var pageSizeInput = document.getElementById("pageSizeInput");
+            var pageSizeSelect = document.getElementById("pageSizeSelect");
+
+            if (form) {
+                form.addEventListener("submit", function () {
+                    if (pageInput) pageInput.value = "1";
+                });
+            }
+
+            if (pageSizeSelect) {
+                pageSizeSelect.addEventListener("change", function () {
+                    if (pageInput) pageInput.value = "1";
+                    if (pageSizeInput) pageSizeInput.value = this.value;
+                    if (form) form.submit();
+                });
+            }
+        })();
+
+        (function () {
+            var $btn = $('#scrollTopBtn');
+            if ($btn.length === 0) return;
+
+            $(window).on('scroll', function () {
+                if ($(this).scrollTop() > window.innerHeight) $btn.addClass('show');
+                else $btn.removeClass('show');
+            });
+
+            $btn.on('click', function (e) {
+                e.preventDefault();
+                $('html, body').animate({ scrollTop: 0 }, 400);
+            });
+        })();
+
+        (function () {
+            function initSingleSelect2(selector) {
+                var $el = $(selector);
+                if ($el.length === 0 || typeof $.fn.select2 !== 'function') return;
+
+                if ($el.hasClass('select2-hidden-accessible')) {
+                    $el.select2('destroy');
+                }
+
+                $el.select2({
+                    width: '100%',
+                    placeholder: $el.data('placeholder') || '',
+                    allowClear: true,
+                    minimumResultsForSearch: 0,
+                    dropdownAutoWidth: true
+                });
+            }
+
+            function initWardSelect2() {
+                initSingleSelect2('#wardId');
+            }
+
+            function initPriceSelect2() {
+                initSingleSelect2('#priceRange');
+            }
+
+            function initPropertyTypeSelect2() {
+                initSingleSelect2('#propertyType');
+            }
+
+            function initAllSearchSelect2() {
+                initWardSelect2();
+                initPriceSelect2();
+                initPropertyTypeSelect2();
+            }
+
+            $(document).ready(function () {
+                initAllSearchSelect2();
+            });
+
+            window.initWardSelect2 = initWardSelect2;
+            window.initPriceSelect2 = initPriceSelect2;
+            window.initPropertyTypeSelect2 = initPropertyTypeSelect2;
+            window.initAllSearchSelect2 = initAllSearchSelect2;
+        })();
+
+        (function () {
+            var citySelect = document.getElementById('cityId');
+            var wardSelect = document.getElementById('wardId');
+            var pageInput = document.getElementById('pageInput');
+
+            if (!citySelect || !wardSelect) return;
+
+            var selectedWardId = wardSelect.getAttribute('data-selected') || '';
+            var url = '@Url.Action("GetWardsByCity", "Property")';
+
+            function resetWardOptions() {
+                wardSelect.innerHTML = '<option value=""></option>';
+
+                if (window.initWardSelect2) {
+                    window.initWardSelect2();
+                }
+            }
+
+            function loadWards(cityId, selectedValue) {
+                resetWardOptions();
+
+                if (!cityId) return;
+
+                $.get(url, { cityId: cityId })
+                    .done(function (res) {
+                        if (!res || !res.length) {
+                            if (window.initWardSelect2) {
+                                window.initWardSelect2();
+                            }
+                            return;
+                        }
+
+                        $.each(res, function (_, item) {
+                            var opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.text = item.name;
+
+                            if ((selectedValue || '') !== '' && String(item.id) === String(selectedValue)) {
+                                opt.selected = true;
+                            }
+
+                            wardSelect.appendChild(opt);
+                        });
+
+                        if (window.initWardSelect2) {
+                            window.initWardSelect2();
+                        }
+                    });
+            }
+
+            citySelect.addEventListener('change', function () {
+                if (pageInput) pageInput.value = '1';
+                selectedWardId = '';
+                loadWards(this.value, '');
+            });
+
+            if (citySelect.value && wardSelect.options.length <= 1) {
+                loadWards(citySelect.value, selectedWardId);
+            } else if (window.initAllSearchSelect2) {
+                window.initAllSearchSelect2();
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,1390 @@
+﻿@model Core.ViewModels.PropertyDetailViewModel
+@using HomeNow.Resources
+@using System.Web
+@using System.Linq
+@using System.Collections.Generic
+@using System.Globalization
+@using Core.ViewModels
+@using Core.Models
+@using Core.Helpers
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+        if (string.IsNullOrEmpty(p)) return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/")) return Url.Content(p);
+        if (p.StartsWith("/")) return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public string SafeBasicText(string value, string fallback)
+    {
+        return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+    }
+
+    public string NormalizeUiLang()
+    {
+        var name = System.Threading.Thread.CurrentThread.CurrentUICulture.Name ?? "vi-VN";
+        name = name.Trim().ToLower();
+
+        if (name == "en" || name == "en-us") return "en-US";
+        if (name == "zh" || name == "zh-cn") return "zh-CN";
+        return "vi-VN";
+    }
+
+    public bool TryParseDecimalFlexibleText(string raw, out decimal value)
+    {
+        value = 0m;
+
+        if (string.IsNullOrWhiteSpace(raw))
+            return false;
+
+        raw = raw.Trim().Replace(",", "");
+
+        if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value))
+            return true;
+
+        if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out value))
+            return true;
+
+        return false;
+    }
+
+    public string FormatFloorInfoDisplay(string raw)
+    {
+        raw = (raw ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(raw))
+            return "";
+
+        raw = raw.Replace(",", "");
+
+        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int floor) || floor <= 0)
+            return raw;
+
+        var lang = NormalizeUiLang();
+
+        if (lang == "en-US")
+            return "Floor " + floor;
+
+        if (lang == "zh-CN")
+            return floor + "楼";
+
+        return "Tầng " + floor;
+    }
+
+    public string FormatUtilityPriceDisplay(string raw, string viSuffix, string enSuffix, string zhSuffix)
+    {
+        raw = (raw ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(raw))
+            return "";
+
+        if (!TryParseDecimalFlexibleText(raw, out decimal value) || value <= 0)
+            return raw;
+
+        var lang = NormalizeUiLang();
+        var money = MoneyText.ToVndShort(value);
+
+        if (lang == "en-US")
+            return money + " " + enSuffix;
+
+        if (lang == "zh-CN")
+            return money + zhSuffix;
+
+        return money + " " + viSuffix;
+    }
+
+    public string FormatLeaseTermDisplay(string raw)
+    {
+        raw = (raw ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(raw))
+            return "";
+
+        raw = raw.Replace(",", "");
+
+        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int totalMonths) || totalMonths <= 0)
+            return raw;
+
+        int years = totalMonths / 12;
+        int months = totalMonths % 12;
+
+        var lang = NormalizeUiLang();
+
+        if (lang == "en-US")
+        {
+            var parts = new List<string>();
+
+            if (years > 0)
+                parts.Add(years + " " + (years == 1 ? "year" : "years"));
+
+            if (months > 0)
+                parts.Add(months + " " + (months == 1 ? "month" : "months"));
+
+            return string.Join(" ", parts);
+        }
+
+        if (lang == "zh-CN")
+        {
+            if (years > 0 && months > 0) return years + "年" + months + "个月";
+            if (years > 0) return years + "年";
+            return months + "个月";
+        }
+
+        var viParts = new List<string>();
+
+        if (years > 0)
+            viParts.Add(years + " năm");
+
+        if (months > 0)
+            viParts.Add(months + " tháng");
+
+        return string.Join(" ", viParts);
+    }
+}
+
+@{
+    Func<string, string, string> R = (key, fallback) =>
+    {
+        var s = HomeTexts.ResourceManager.GetString(key, System.Threading.Thread.CurrentThread.CurrentUICulture);
+        return string.IsNullOrWhiteSpace(s) ? fallback : s;
+    };
+
+    ViewBag.Title = Model?.Title ?? R("Detail_Title", "Chi tiết");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ViewBag.HeaderCityName = !string.IsNullOrWhiteSpace(Model?.CityName) ? Model.CityName : HomeTexts.CityName;
+
+    var mapQuery = (Model?.AddressLine ?? "") + (string.IsNullOrWhiteSpace(Model?.CityName) ? "" : (", " + Model.CityName));
+    var mapOpenUrl = "https://www.google.com/maps/search/?api=1&query=" + HttpUtility.UrlEncode(mapQuery ?? "");
+
+    var inforTags = (Model?.InforTags ?? new List<string>())
+        .Select(t => (t ?? "").Trim())
+        .Where(t => t.Length > 0)
+        .ToList();
+
+    if (!inforTags.Any())
+    {
+        var inforRaw = Model?.InforProperty ?? "";
+        inforTags = (inforRaw ?? "")
+            .Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .ToList();
+    }
+
+    var galleryImages = (Model?.Images ?? new List<PropertyImageItemVm>())
+        .Where(x => !string.IsNullOrWhiteSpace(x.ImageUrl))
+        .OrderByDescending(x => x.IsCover)
+        .ThenBy(x => x.SortOrder)
+        .ThenBy(x => x.ImageId)
+        .ToList();
+
+    if (!galleryImages.Any() && !string.IsNullOrWhiteSpace(Model?.CoverImageUrl))
+    {
+        galleryImages.Add(new PropertyImageItemVm
+        {
+            ImageId = 0,
+            ImageUrl = Model.CoverImageUrl,
+            ThumbUrl = Model.CoverImageUrl,
+            IsCover = true,
+            SortOrder = 0
+        });
+    }
+
+    var mainItem = galleryImages.FirstOrDefault();
+    var mainImage = mainItem?.ImageUrl ?? Model?.CoverImageUrl ?? "";
+    var mainIsVr = (Model?.IsVrAvailable ?? false) && (mainItem?.IsCover ?? false);
+    var vrUrl = Url.Action("Vr", "Property", new { id = Model.PropertyId });
+
+    var amenityItems = (Model?.Amenities ?? new List<AmenityDisplayVm>())
+        .Where(x => x != null && !string.IsNullOrWhiteSpace(x.Name))
+        .ToList();
+
+    var notUpdatedText = R("Common_Updating", "Đang cập nhật");
+
+    var basicAreaText = (Model != null && Model.Area > 0)
+? (Model.Area.ToString("0.##") + " " + R("Common_Unit_m2", "m²"))
+: notUpdatedText;
+
+    var basicPropertyTypeText = SafeBasicText(Model?.PropertyType, notUpdatedText);
+    var basicOrientationText = SafeBasicText(Model?.Orientation, notUpdatedText);
+    var basicUpdatedText = SafeBasicText(Model?.UpdatedAgoText, notUpdatedText);
+    var basicMoveInText = SafeBasicText(Model?.MoveInStatus, notUpdatedText);
+
+    var formattedFloorText = FormatFloorInfoDisplay(Model?.FloorInfo);
+    var formattedWaterText = FormatUtilityPriceDisplay(Model?.WaterInfo, "/khối", "/m³", "/立方");
+    var formattedElectricityText = FormatUtilityPriceDisplay(Model?.ElectricityInfo, "/số", "/number", "/度");
+    var formattedLeaseTermText = FormatLeaseTermDisplay(Model?.LeaseTerm);
+
+    var basicFloorText = SafeBasicText(formattedFloorText, notUpdatedText);
+    var basicWaterText = SafeBasicText(formattedWaterText, notUpdatedText);
+    var basicElectricityText = SafeBasicText(formattedElectricityText, notUpdatedText);
+    var basicLeaseTermText = SafeBasicText(formattedLeaseTermText, notUpdatedText);
+    var basicViewingText = SafeBasicText(Model?.ViewingNote, notUpdatedText);
+}
+
+<link rel="stylesheet" href="~/Content/font-awesome/all.min.css" />
+<link rel="stylesheet" href="~/Content/style/shared/property-cards.css" />
+<link rel="stylesheet" href="~/Content/style/Home/index.css" />
+
+@section PageHeader{
+    @Html.Partial("~/Views/Shared/_TopHeaderBar.cshtml", (Core.ViewModels.HeaderBarViewModel)null)
+}
+
+@section Styles{
+    <link rel="stylesheet" href="~/Content/style/shared/user-detail.css" />
+}
+
+<div class="detail-wrap">
+    <h1 class="detail-title">@Model.Title</h1>
+
+    <div class="detail-grid">
+        <div>
+            <div class="card">
+                <div class="gallery-main">
+                    @if (galleryImages.Any())
+                    {
+                        <div class="preview-shell">
+                            <button type="button" class="preview-nav prev" id="detailPreviewPrev" aria-label="@R("Detail_PreviewPrev", "Ảnh trước")">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="preview"
+                                    id="detailMainTrigger"
+                                    data-vr-url="@vrUrl"
+                                    data-current-index="0"
+                                    style="text-decoration:none;">
+                                <span class="badge" id="detailVrBadge" style="@(mainIsVr ? "" : "display:none;")">@R("Detail_VrBadge", "VR 360°")</span>
+                                <img id="detailMainImg" src="@FixUrl(mainImage)" alt="@Model.Title" loading="lazy" decoding="async" />
+                                <div class="play" id="detailPlayOverlay" style="@(mainIsVr ? "" : "display:none;")">
+                                    <div class="btn"><span>@R("Common_Play", "PLAY")</span></div>
+                                </div>
+                            </button>
+
+                            <button type="button" class="preview-nav next" id="detailPreviewNext" aria-label="@R("Detail_PreviewNext", "Ảnh tiếp theo")">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+
+                            <div class="preview-counter" id="detailPreviewCounter">
+                                @(galleryImages.Count > 0 ? "1/" + galleryImages.Count : "0/0")
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                       <div class="gallery-empty">@notUpdatedText</div>
+                    }
+                </div>
+
+                @if (galleryImages.Any())
+                {
+                    <div class="gallery-strip" id="detailGalleryStrip">
+                        @for (int i = 0; i < galleryImages.Count; i++)
+                        {
+                            var g = galleryImages[i];
+                            var thumbUrl = !string.IsNullOrWhiteSpace(g.ThumbUrl) ? g.ThumbUrl : g.ImageUrl;
+                            var isVrThumb = (Model.IsVrAvailable && g.IsCover);
+
+                            <button type="button"
+                                    class="gallery-thumb js-detail-thumb @(i == 0 ? "is-active" : "")"
+                                    data-index="@i"
+                                    data-full="@FixUrl(g.ImageUrl)"
+                                    data-thumb="@FixUrl(thumbUrl)"
+                                    data-is-vr="@(isVrThumb ? "1" : "0")"
+                                    title="@Model.Title">
+                                @if (isVrThumb)
+                                {
+                                    <span class="thumb-vr-badge">VR</span>
+                                }
+                                <img src="@FixUrl(thumbUrl)" alt="@Model.Title" loading="lazy" decoding="async" />
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="gallery-empty">@R("Common_Updating", "Đang cập nhật.")</div>
+                }
+            </div>
+
+            <div class="card mobile-summary">
+                <div class="detail-price-row">
+                    <div class="detail-price-line">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <span class="detail-price-text">@MoneyText.ToPriceShort(Model.Price, Model.ListingType)</span>
+                    </div>
+
+                    <button type="button"
+                            class="detail-fav-btn js-fav-toggle"
+                            data-id="@Model.PropertyId"
+                            title="@R("Favorite_Title","Yêu thích")">
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="meta detail-summary-meta">
+                    <span class="detail-summary-chip">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <span>@Model.Area @R("Common_Unit_m2", "m²")</span>
+                    </span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model?.PropertyType))
+                    {
+                        <span class="detail-summary-chip">
+                            <i class="fa-solid fa-house"></i>
+                            <span>@Model.PropertyType</span>
+                        </span>
+                    }
+                </div>
+
+                <div class="addr detail-summary-address">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>
+                        @Model.AddressLine
+                        @if (!string.IsNullOrWhiteSpace(Model.CityName))
+                        {
+                            @(", " + Model.CityName)
+                        }
+                    </span>
+                </div>
+
+                @if (inforTags.Any())
+                {
+                    <div class="detail-infor-tags">
+                        @foreach (var tag in inforTags)
+                        {
+                            <span class="detail-infor-tag">@tag</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="house-info-section">
+                <div class="card basic-info-card">
+                    <div class="basic-info-wrap">
+                       
+                        <h3 class="section-title">@R("Detail_BasicInfo", "Thông tin cơ bản")</h3>
+
+                        <div class="basic-info-grid">
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Area", "Diện tích:")</div>
+                                <div class="basic-info-value">@basicAreaText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_PropertyType", "Loại hình:")</div>
+                                <div class="basic-info-value">@basicPropertyTypeText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Orientation", "Hướng:")</div>
+                                <div class="basic-info-value">@basicOrientationText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Updated", "Thời gian bảo trì/cập nhật:")</div>
+                                <div class="basic-info-value">@basicUpdatedText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_MoveIn", "Tình trạng vào ở:")</div>
+                                <div class="basic-info-value">@basicMoveInText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Floor", "Tầng:")</div>
+                                <div class="basic-info-value">@basicFloorText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Water", "Nước sinh hoạt:")</div>
+                                <div class="basic-info-value">@basicWaterText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_Electricity", "Điện sử dụng:")</div>
+                                <div class="basic-info-value">@basicElectricityText</div>
+                            </div>
+
+                            <div class="basic-info-item">
+                                <div class="basic-info-label">@R("Detail_Basic_LeaseTerm", "Thời hạn thuê:")</div>
+                                <div class="basic-info-value">@basicLeaseTermText</div>
+                            </div>
+                        </div>
+
+                        @*<div class="basic-info-item basic-info-item_if">
+                                <div class="basic-info-label">@R("Detail_Basic_Viewing", "Xem nhà:")</div>
+                                <div class="basic-info-value">@basicViewingText</div>
+                            </div>*@
+                    </div>
+                </div>
+
+                <div class="card desc-card">
+                    <h3 class="section-title">@R("Detail_Description", "Mô tả")</h3>
+                    <div style="color:#334155; line-height:1.7;">
+                        @Html.Raw((Model.Description ?? "").Replace("\r\n", "<br />").Replace("\n", "<br />"))
+                    </div>
+                </div>
+
+                <div class="card mobile-only-card" style="margin-top:18px;">
+                    <h3 class="section-title">@R("Detail_Amenities", "Tiện ích / Nội thất")</h3>
+
+                    @if (amenityItems == null || !amenityItems.Any())
+                    {
+                       <div class="muted">@notUpdatedText</div>
+                    }
+                    else
+                    {
+                        <div class="amenity-list">
+                            @foreach (var a in amenityItems)
+                            {
+                                <div class="amenity-chip">
+                                    @if (!string.IsNullOrWhiteSpace(a.IconUrl))
+                                    {
+                                        <img src="@FixUrl(a.IconUrl)" alt="@a.Name" class="amenity-icon" loading="lazy" decoding="async" />
+                                    }
+                                    <span class="amenity-text">@a.Name</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mobile-only-card mobile-map-card" style="margin-top:18px;">
+                <h3 class="section-title">@R("Detail_MapTitle", "Vị trí trên bản đồ")</h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.MapEmbedUrl))
+                {
+                    <div class="map-wrap">
+                        <a class="map-open" href="@mapOpenUrl" target="_blank" rel="noopener">
+                            <i class="fa-solid fa-diamond-turn-right"></i> @R("Detail_Directions", "Chỉ đường")
+                        </a>
+                        <iframe src="@Model.MapEmbedUrl" loading="lazy"></iframe>
+                    </div>
+                }
+                else
+                {
+                    <div class="muted">@R("Detail_NoMap", "Chưa có dữ liệu bản đồ.")</div>
+                }
+            </div>
+
+            <div class="card detail-similar is-collapsed" id="detailSimilarSection" style="margin-top:18px;">
+                <h3 class="section-title">@R("Detail_Similar", "Căn hộ tương tự")</h3>
+
+                @if (Model.Similar == null || !Model.Similar.Any())
+                {
+                    <div class="muted">@R("Common_NoData", "Chưa có dữ liệu.")</div>
+                }
+                else
+                {
+                    var similarItems = (Model.Similar ?? new List<PropertyListItemViewModel>())
+                        .Take(15)
+                        .ToList();
+
+                    <div class="similar-scroll" id="detailSimilarGrid">
+                        @Html.Partial("~/Views/Home/_PropertyCardList.cshtml", similarItems)
+                    </div>
+
+                    if (similarItems.Count > 2)
+                    {
+                        <div class="detail-similar-more-wrap">
+                            <button type="button" class="detail-similar-more-btn" id="detailSimilarMoreBtn">
+                                <span class="js-more-text">@R("Common_ViewMore", "Xem thêm")</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <aside class="right">
+            <div class="card">
+                <div class="detail-price-row">
+                    <div class="detail-price-line">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <span class="detail-price-text">@MoneyText.ToPriceShort(Model.Price, Model.ListingType)</span>
+                    </div>
+
+                    <button type="button"
+                            class="detail-fav-btn js-fav-toggle"
+                            data-id="@Model.PropertyId"
+                            title="@R("Favorite_Title","Yêu thích")">
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="meta detail-summary-meta">
+                    <span class="detail-summary-chip">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <span>@Model.Area @R("Common_Unit_m2", "m²")</span>
+                    </span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model?.PropertyType))
+                    {
+                        <span class="detail-summary-chip">
+                            <i class="fa-solid fa-house"></i>
+                            <span>@Model.PropertyType</span>
+                        </span>
+                    }
+                </div>
+
+                <div class="addr detail-summary-address">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>@Model.AddressLine</span>
+                </div>
+
+                @if (inforTags.Any())
+                {
+                    <div class="detail-infor-tags">
+                        @foreach (var tag in inforTags)
+                        {
+                            <span class="detail-infor-tag">@tag</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="card amenity-map-card">
+                <h3 class="section-title">@R("Detail_Amenities", "Tiện ích / Nội thất")</h3>
+
+                @if (amenityItems == null || !amenityItems.Any())
+                {
+                   <div class="muted">@notUpdatedText</div>
+                }
+                else
+                {
+                    <div class="amenity-list">
+                        @foreach (var a in amenityItems)
+                        {
+                            <div class="amenity-chip">
+                                @if (!string.IsNullOrWhiteSpace(a.IconUrl))
+                                {
+                                    <img src="@FixUrl(a.IconUrl)" alt="@a.Name" class="amenity-icon" loading="lazy" decoding="async" />
+                                }
+                                <span class="amenity-text">@a.Name</span>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="amenity-map-section">
+                    <h3 class="section-title">@R("Detail_MapTitle", "Vị trí trên bản đồ")</h3>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.MapEmbedUrl))
+                    {
+                        <div class="map-wrap">
+                            <a class="map-open" href="@mapOpenUrl" target="_blank" rel="noopener">
+                                <i class="fa-solid fa-diamond-turn-right"></i> @R("Detail_Directions", "Chỉ đường")
+                            </a>
+                            <iframe src="@Model.MapEmbedUrl" loading="lazy"></iframe>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="muted">@R("Detail_NoMap", "Chưa có dữ liệu bản đồ.")</div>
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<div class="detail-lightbox" id="detailLightbox" aria-hidden="true">
+    <div class="detail-lightbox-inner" id="detailLightboxInner">
+        <div class="detail-lightbox-tools">
+            <button type="button" class="detail-lightbox-tool" id="detailZoomOut" aria-label="Zoom out">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+            </button>
+            <button type="button" class="detail-lightbox-tool" id="detailZoomReset" aria-label="Reset zoom">
+                <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <button type="button" class="detail-lightbox-tool" id="detailZoomIn" aria-label="Zoom in">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </button>
+            <div class="detail-lightbox-zoom-text" id="detailLightboxZoomText">100%</div>
+        </div>
+
+        <button type="button" class="detail-lightbox-close" id="detailLightboxClose" aria-label="Close">×</button>
+
+        <button type="button" class="detail-lightbox-nav prev" id="detailLightboxPrev" aria-label="Previous">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div class="detail-lightbox-stage" id="detailLightboxStage">
+            <img src="" alt="@Model.Title" class="detail-lightbox-img" id="detailLightboxImg" />
+        </div>
+
+        <button type="button" class="detail-lightbox-nav next" id="detailLightboxNext" aria-label="Next">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div class="detail-lightbox-counter" id="detailLightboxCounter">1/1</div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+    (function () {
+        var $thumbs = $(".js-detail-thumb");
+        if (!$thumbs.length) return;
+
+        var gallery = [];
+        $thumbs.each(function () {
+            gallery.push({
+                index: parseInt($(this).attr("data-index"), 10) || 0,
+                full: $(this).attr("data-full") || "",
+                thumb: $(this).attr("data-thumb") || "",
+                isVr: $(this).attr("data-is-vr") === "1"
+            });
+        });
+
+        var currentIndex = 0;
+        var vrUrl = $("#detailMainTrigger").attr("data-vr-url") || "";
+        var $mainImg = $("#detailMainImg");
+        var $vrBadge = $("#detailVrBadge");
+        var $play = $("#detailPlayOverlay");
+        var $hint = $("#detailPreviewHint");
+        var $counter = $("#detailPreviewCounter");
+
+        var $lightbox = $("#detailLightbox");
+        var $lightboxImg = $("#detailLightboxImg");
+        var $lightboxCounter = $("#detailLightboxCounter");
+        var $zoomText = $("#detailLightboxZoomText");
+
+        var galleryStrip = document.getElementById("detailGalleryStrip");
+        var lightboxInner = document.getElementById("detailLightboxInner");
+        var lightboxStage = document.getElementById("detailLightboxStage");
+        var lightboxImgEl = document.getElementById("detailLightboxImg");
+
+        var normalIndexes = gallery.filter(function (x) { return !x.isVr; }).map(function (x) { return x.index; });
+        var lightboxPos = 0;
+
+        var zoomScale = 1;
+        var minZoom = 1;
+        var maxZoom = 4;
+        var panX = 0;
+        var panY = 0;
+        var swipeOffsetX = 0;
+
+        var justSwipedPreview = false;
+        var justSwipedLightbox = false;
+
+        var preloadCache = {};
+
+        function getItem(index) {
+            if (index < 0 || index >= gallery.length) return null;
+            return gallery[index];
+        }
+
+        function normalizeIndex(index) {
+            if (!gallery.length) return 0;
+            if (index < 0) return gallery.length - 1;
+            if (index >= gallery.length) return 0;
+            return index;
+        }
+
+        function preloadImage(url) {
+            url = (url || "").trim();
+            if (!url || preloadCache[url]) return;
+
+            preloadCache[url] = true;
+            var img = new Image();
+            img.decoding = "async";
+            img.src = url;
+        }
+
+        function preloadAround(index) {
+            if (!gallery.length) return;
+
+            var around = [
+                index,
+                normalizeIndex(index + 1),
+                normalizeIndex(index - 1),
+                normalizeIndex(index + 2),
+                normalizeIndex(index - 2)
+            ];
+
+            var used = {};
+            for (var i = 0; i < around.length; i++) {
+                var idx = around[i];
+                if (used[idx]) continue;
+                used[idx] = true;
+
+                var item = getItem(idx);
+                if (item && item.full) {
+                    preloadImage(item.full);
+                }
+                if (item && item.thumb) {
+                    preloadImage(item.thumb);
+                }
+            }
+        }
+
+        function centerActiveThumb(index, smooth) {
+            if (!galleryStrip) return;
+
+            var btn = galleryStrip.querySelector('.js-detail-thumb[data-index="' + index + '"]');
+            if (!btn) return;
+
+            var stripRect = galleryStrip.getBoundingClientRect();
+            var btnRect = btn.getBoundingClientRect();
+
+            var currentScroll = galleryStrip.scrollLeft;
+            var delta = (btnRect.left - stripRect.left) - ((stripRect.width - btnRect.width) / 2);
+            var target = currentScroll + delta;
+
+            var maxScroll = galleryStrip.scrollWidth - galleryStrip.clientWidth;
+            if (maxScroll <= 0) return;
+
+            target = Math.max(0, Math.min(target, maxScroll));
+
+            galleryStrip.scrollTo({
+                left: target,
+                behavior: smooth ? "smooth" : "auto"
+            });
+        }
+
+        function renderPreview(index, smoothThumb) {
+            var item = getItem(index);
+            if (!item) return;
+
+            currentIndex = index;
+
+            $mainImg.attr("src", item.full);
+            $counter.text((index + 1) + "/" + gallery.length);
+
+            $(".js-detail-thumb").removeClass("is-active");
+            $('.js-detail-thumb[data-index="' + index + '"]').addClass("is-active");
+
+            if (item.isVr) {
+                $vrBadge.show();
+                $play.show();
+                $hint.removeClass("danger").text('@HttpUtility.JavaScriptStringEncode(R("Detail_ClickToVr", "Click ảnh để vào màn VR"))');
+            } else {
+                $vrBadge.hide();
+                $play.hide();
+                $hint.addClass("danger").text('@HttpUtility.JavaScriptStringEncode(R("Detail_ClickToZoom", "Click ảnh để phóng to"))');
+            }
+
+            centerActiveThumb(index, smoothThumb !== false);
+            preloadAround(index);
+        }
+
+        function movePreview(step) {
+            if (!gallery.length) return;
+
+            var next = currentIndex + step;
+            if (next < 0) next = gallery.length - 1;
+            if (next >= gallery.length) next = 0;
+
+            renderPreview(next, true);
+        }
+
+        function openLightboxByGalleryIndex(galleryIndex) {
+            if (!normalIndexes.length) return;
+
+            var foundPos = normalIndexes.indexOf(galleryIndex);
+            if (foundPos < 0) return;
+
+            lightboxPos = foundPos;
+            renderLightbox();
+            $lightbox.addClass("is-open").attr("aria-hidden", "false");
+            $("body").css("overflow", "hidden");
+        }
+
+        function closeLightbox() {
+            $lightbox.removeClass("is-open").attr("aria-hidden", "true");
+            $("body").css("overflow", "");
+            resetLightboxTransform(true);
+        }
+
+        function renderLightbox() {
+            if (!normalIndexes.length) return;
+
+            var galleryIndex = normalIndexes[lightboxPos];
+            var item = getItem(galleryIndex);
+            if (!item) return;
+
+            $lightboxImg.attr("src", item.full);
+            $lightboxCounter.text((lightboxPos + 1) + "/" + normalIndexes.length);
+
+            preloadAround(galleryIndex);
+
+            setTimeout(function () {
+                resetLightboxTransform(false);
+            }, 10);
+        }
+
+        function moveLightbox(step) {
+            if (!normalIndexes.length) return;
+
+            lightboxPos += step;
+            if (lightboxPos < 0) lightboxPos = normalIndexes.length - 1;
+            if (lightboxPos >= normalIndexes.length) lightboxPos = 0;
+
+            renderLightbox();
+        }
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function getPanBounds() {
+            if (!lightboxInner || !lightboxImgEl) return { x: 0, y: 0 };
+
+            var baseW = lightboxImgEl.clientWidth;
+            var baseH = lightboxImgEl.clientHeight;
+            var stageW = lightboxStage ? lightboxStage.clientWidth : lightboxInner.clientWidth;
+            var stageH = lightboxStage ? lightboxStage.clientHeight : lightboxInner.clientHeight;
+
+            var scaledW = baseW * zoomScale;
+            var scaledH = baseH * zoomScale;
+
+            return {
+                x: Math.max(0, (scaledW - stageW) / 2),
+                y: Math.max(0, (scaledH - stageH) / 2)
+            };
+        }
+
+        function updateZoomText() {
+            $zoomText.text(Math.round(zoomScale * 100) + "%");
+        }
+
+        function applyLightboxTransform(animated) {
+            if (!lightboxImgEl) return;
+
+            var bounds = getPanBounds();
+            if (zoomScale <= 1) {
+                panX = 0;
+                panY = 0;
+            } else {
+                panX = clamp(panX, -bounds.x, bounds.x);
+                panY = clamp(panY, -bounds.y, bounds.y);
+            }
+
+            var tx = panX + swipeOffsetX;
+            var ty = panY;
+
+            lightboxImgEl.style.transition = animated ? "transform .22s ease" : "none";
+            lightboxImgEl.style.transform = "translate3d(" + tx + "px," + ty + "px,0) scale(" + zoomScale + ")";
+            updateZoomText();
+        }
+
+        function resetLightboxTransform(animated) {
+            zoomScale = 1;
+            panX = 0;
+            panY = 0;
+            swipeOffsetX = 0;
+            lightboxImgEl.classList.remove("is-grabbing");
+            applyLightboxTransform(animated);
+        }
+
+        function setZoom(nextScale, animated) {
+            zoomScale = clamp(nextScale, minZoom, maxZoom);
+            if (zoomScale <= 1) {
+                panX = 0;
+                panY = 0;
+                swipeOffsetX = 0;
+            }
+            applyLightboxTransform(animated);
+        }
+
+        function zoomBy(step) {
+            setZoom(zoomScale + step, true);
+        }
+
+        $(document).on("click", ".js-detail-thumb", function () {
+            var index = parseInt($(this).attr("data-index"), 10) || 0;
+            renderPreview(index, true);
+        });
+
+        $("#detailPreviewPrev").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            movePreview(-1);
+        });
+
+        $("#detailPreviewNext").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            movePreview(1);
+        });
+
+        $("#detailMainTrigger").on("click", function () {
+            if (justSwipedPreview) return;
+
+            var item = getItem(currentIndex);
+            if (!item) return;
+
+            if (item.isVr && vrUrl) {
+                window.location.href = vrUrl;
+                return;
+            }
+
+            openLightboxByGalleryIndex(currentIndex);
+        });
+
+        $("#detailLightboxClose").on("click", function () {
+            closeLightbox();
+        });
+
+        $("#detailLightboxPrev").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            moveLightbox(-1);
+        });
+
+        $("#detailLightboxNext").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            moveLightbox(1);
+        });
+
+        $("#detailZoomIn").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            zoomBy(0.5);
+        });
+
+        $("#detailZoomOut").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            zoomBy(-0.5);
+        });
+
+        $("#detailZoomReset").on("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            resetLightboxTransform(true);
+        });
+
+        $("#detailLightbox").on("click", function (e) {
+            if (e.target === this) {
+                closeLightbox();
+            }
+        });
+
+        $("#detailLightboxImg").on("dblclick", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (zoomScale > 1) {
+                resetLightboxTransform(true);
+            } else {
+                setZoom(2, true);
+            }
+        });
+
+        lightboxInner.addEventListener("wheel", function (e) {
+            if (!$lightbox.hasClass("is-open")) return;
+            e.preventDefault();
+
+            if (e.deltaY < 0) {
+                zoomBy(0.25);
+            } else {
+                zoomBy(-0.25);
+            }
+        }, { passive: false });
+
+        $(document).on("keydown", function (e) {
+            if ($lightbox.hasClass("is-open")) {
+                if (e.key === "Escape") {
+                    closeLightbox();
+                } else if (e.key === "ArrowLeft") {
+                    if (zoomScale > 1) return;
+                    moveLightbox(-1);
+                } else if (e.key === "ArrowRight") {
+                    if (zoomScale > 1) return;
+                    moveLightbox(1);
+                } else if (e.key === "+" || e.key === "=") {
+                    zoomBy(0.25);
+                } else if (e.key === "-") {
+                    zoomBy(-0.25);
+                } else if (e.key === "0") {
+                    resetLightboxTransform(true);
+                }
+                return;
+            }
+
+            if (e.key === "ArrowLeft") {
+                movePreview(-1);
+            } else if (e.key === "ArrowRight") {
+                movePreview(1);
+            }
+        });
+
+        (function bindPreviewSwipe() {
+            var el = document.getElementById("detailMainTrigger");
+            if (!el) return;
+
+            var startX = 0, startY = 0, deltaX = 0, deltaY = 0, touching = false;
+
+            el.addEventListener("touchstart", function (e) {
+                if (!e.touches || !e.touches.length) return;
+                var t = e.touches[0];
+                startX = t.clientX;
+                startY = t.clientY;
+                deltaX = 0;
+                deltaY = 0;
+                touching = true;
+            }, { passive: true });
+
+            el.addEventListener("touchmove", function (e) {
+                if (!touching || !e.touches || !e.touches.length) return;
+                var t = e.touches[0];
+                deltaX = t.clientX - startX;
+                deltaY = t.clientY - startY;
+            }, { passive: true });
+
+            el.addEventListener("touchend", function () {
+                if (!touching) return;
+                touching = false;
+
+                var absX = Math.abs(deltaX);
+                var absY = Math.abs(deltaY);
+
+                if (absX > 40 && absX > absY) {
+                    justSwipedPreview = true;
+                    window.setTimeout(function () { justSwipedPreview = false; }, 220);
+
+                    if (deltaX < 0) movePreview(1);
+                    else movePreview(-1);
+                }
+            }, { passive: true });
+        })();
+
+        (function bindLightboxGestures() {
+            if (!lightboxInner || !lightboxImgEl) return;
+
+            var mode = "";
+            var touchStartX = 0, touchStartY = 0;
+            var moveX = 0, moveY = 0;
+            var startPanX = 0, startPanY = 0;
+            var startPinchDistance = 0;
+            var startScale = 1;
+            var lastTapTime = 0;
+
+            function getDistance(t1, t2) {
+                var dx = t2.clientX - t1.clientX;
+                var dy = t2.clientY - t1.clientY;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            lightboxInner.addEventListener("touchstart", function (e) {
+                if (!$lightbox.hasClass("is-open")) return;
+
+                if (e.touches.length === 2) {
+                    mode = "pinch";
+                    startPinchDistance = getDistance(e.touches[0], e.touches[1]);
+                    startScale = zoomScale;
+                    return;
+                }
+
+                if (!e.touches.length) return;
+
+                var t = e.touches[0];
+                touchStartX = t.clientX;
+                touchStartY = t.clientY;
+                moveX = 0;
+                moveY = 0;
+                startPanX = panX;
+                startPanY = panY;
+
+                mode = zoomScale > 1 ? "pan" : "swipe";
+                if (mode === "pan") {
+                    lightboxImgEl.classList.add("is-grabbing");
+                }
+            }, { passive: true });
+
+            lightboxInner.addEventListener("touchmove", function (e) {
+                if (!$lightbox.hasClass("is-open")) return;
+
+                if (mode === "pinch" && e.touches.length === 2) {
+                    var currentDistance = getDistance(e.touches[0], e.touches[1]);
+                    var scale = startScale * (currentDistance / Math.max(1, startPinchDistance));
+                    setZoom(scale, false);
+                    return;
+                }
+
+                if (!e.touches.length) return;
+
+                var t = e.touches[0];
+                moveX = t.clientX - touchStartX;
+                moveY = t.clientY - touchStartY;
+
+                if (mode === "pan") {
+                    panX = startPanX + moveX;
+                    panY = startPanY + moveY;
+                    applyLightboxTransform(false);
+                } else if (mode === "swipe") {
+                    swipeOffsetX = moveX;
+                    applyLightboxTransform(false);
+                }
+            }, { passive: true });
+
+            lightboxInner.addEventListener("touchend", function () {
+                if (!$lightbox.hasClass("is-open")) return;
+
+                lightboxImgEl.classList.remove("is-grabbing");
+
+                if (mode === "swipe") {
+                    var absX = Math.abs(moveX);
+                    var absY = Math.abs(moveY);
+
+                    if (absX > 50 && absX > absY) {
+                        justSwipedLightbox = true;
+                        window.setTimeout(function () { justSwipedLightbox = false; }, 220);
+
+                        swipeOffsetX = 0;
+                        applyLightboxTransform(true);
+
+                        if (moveX < 0) moveLightbox(1);
+                        else moveLightbox(-1);
+                    } else {
+                        var now = Date.now();
+                        if (absX < 8 && absY < 8) {
+                            if (now - lastTapTime < 280) {
+                                if (zoomScale > 1) resetLightboxTransform(true);
+                                else setZoom(2, true);
+                            }
+                            lastTapTime = now;
+                        }
+                        swipeOffsetX = 0;
+                        applyLightboxTransform(true);
+                    }
+                } else if (mode === "pan") {
+                    applyLightboxTransform(true);
+                } else if (mode === "pinch") {
+                    applyLightboxTransform(true);
+                }
+
+                mode = "";
+            }, { passive: true });
+
+            var mouseDown = false;
+            var mouseStartX = 0, mouseStartY = 0;
+            var mousePanStartX = 0, mousePanStartY = 0;
+
+            lightboxImgEl.addEventListener("mousedown", function (e) {
+                if (!$lightbox.hasClass("is-open") || zoomScale <= 1) return;
+
+                mouseDown = true;
+                mouseStartX = e.clientX;
+                mouseStartY = e.clientY;
+                mousePanStartX = panX;
+                mousePanStartY = panY;
+                lightboxImgEl.classList.add("is-grabbing");
+                e.preventDefault();
+            });
+
+            window.addEventListener("mousemove", function (e) {
+                if (!mouseDown) return;
+
+                panX = mousePanStartX + (e.clientX - mouseStartX);
+                panY = mousePanStartY + (e.clientY - mouseStartY);
+                applyLightboxTransform(false);
+            });
+
+            window.addEventListener("mouseup", function () {
+                if (!mouseDown) return;
+
+                mouseDown = false;
+                lightboxImgEl.classList.remove("is-grabbing");
+                applyLightboxTransform(true);
+            });
+        })();
+
+        renderPreview(0, false);
+
+        preloadAround(0);
+        if (window.requestIdleCallback) {
+            window.requestIdleCallback(function () {
+                preloadAround(1);
+                preloadAround(gallery.length - 1);
+            });
+        } else {
+            setTimeout(function () {
+                preloadAround(1);
+                preloadAround(gallery.length - 1);
+            }, 400);
+        }
+    })();
+    </script>
+
+    <script>
+        (function () {
+            function applyFavIds(ids) {
+                ids = ids || [];
+                var set = {};
+                for (var i = 0; i < ids.length; i++) set[String(ids[i])] = true;
+
+                $('.js-fav-toggle').each(function () {
+                    var pid = $(this).data('id');
+                    $(this).toggleClass('is-fav', !!set[String(pid)]);
+                });
+            }
+
+            if (typeof window.refreshHeaderFav === 'function') {
+                window.refreshHeaderFav().always(function () {
+                    applyFavIds(window.__favIds || []);
+                });
+                return;
+            }
+
+            $.get('@Url.Action("HeaderFavoriteInfo", "Property")')
+                .done(function (res) {
+                    if (!res) return;
+                    window.__isAuth = !!res.isAuth;
+                    window.__favIds = res.favoriteIds || [];
+                    applyFavIds(window.__favIds);
+                });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            if (window.__propertyCardMetaMoreInit) return;
+            window.__propertyCardMetaMoreInit = true;
+
+            function isMobileMetaMode() {
+                return window.matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches;
+            }
+
+            function setCardOpenState(wrap, isOpen) {
+                if (!wrap) return;
+
+                var card = wrap.closest(".property-card");
+                var btn = wrap.querySelector(".property-card-meta-more");
+
+                if (isOpen) {
+                    wrap.classList.add("is-open");
+                    if (card) card.classList.add("is-meta-open");
+                    if (btn) btn.setAttribute("aria-expanded", "true");
+                } else {
+                    wrap.classList.remove("is-open");
+                    if (card) card.classList.remove("is-meta-open");
+                    if (btn) btn.setAttribute("aria-expanded", "false");
+                }
+            }
+
+            function closeAllMetaPopups() {
+                var opened = document.querySelectorAll(".property-card-meta-more-wrap.is-open");
+                for (var i = 0; i < opened.length; i++) {
+                    setCardOpenState(opened[i], false);
+                }
+            }
+
+            document.addEventListener("click", function (e) {
+                var moreBtn = e.target.closest(".property-card-meta-more");
+                var closeBtn = e.target.closest(".property-card-meta-tooltip-close");
+                var tooltip = e.target.closest(".property-card-meta-tooltip");
+
+                if (closeBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var closeWrap = closeBtn.closest(".property-card-meta-more-wrap");
+                    setCardOpenState(closeWrap, false);
+                    return;
+                }
+
+                if (moreBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                    if (!currentWrap) return;
+
+                    if (isMobileMetaMode()) {
+                        var willOpen = !currentWrap.classList.contains("is-open");
+                        closeAllMetaPopups();
+                        setCardOpenState(currentWrap, willOpen);
+                    }
+
+                    return;
+                }
+
+                if (tooltip) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+
+                closeAllMetaPopups();
+            }, true);
+
+            document.addEventListener("keydown", function (e) {
+                var moreBtn = e.target.closest(".property-card-meta-more");
+
+                if ((e.key === "Enter" || e.key === " ") && moreBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var currentWrap = moreBtn.closest(".property-card-meta-more-wrap");
+                    if (!currentWrap) return;
+
+                    var willOpen = !currentWrap.classList.contains("is-open");
+                    closeAllMetaPopups();
+                    setCardOpenState(currentWrap, willOpen);
+                }
+
+                if (e.key === "Escape") {
+                    closeAllMetaPopups();
+                }
+            }, true);
+
+            window.addEventListener("resize", function () {
+                closeAllMetaPopups();
+            });
+        })();
+
+        (function () {
+    var section = document.getElementById("detailSimilarSection");
+    var btn = document.getElementById("detailSimilarMoreBtn");
+    if (!section || !btn) return;
+
+    var textEl = btn.querySelector(".js-more-text");
+
+    function isMobile() {
+        return window.matchMedia("(max-width: 767px)").matches;
+    }
+
+    function refreshButtonState() {
+        var cards = section.querySelectorAll(".similar-scroll > .property-card--hero");
+        var collapsedLimit = isMobile() ? 2 : 3;
+
+        if (cards.length <= collapsedLimit) {
+            btn.style.display = "none";
+        } else {
+            btn.style.display = "inline-flex";
+        }
+    }
+
+    btn.addEventListener("click", function () {
+        var expanded = section.classList.contains("is-expanded");
+
+        if (expanded) {
+            section.classList.remove("is-expanded");
+            section.classList.add("is-collapsed");
+            if (textEl) textEl.textContent = "@HttpUtility.JavaScriptStringEncode(R("Common_ViewMore", "Xem thêm"))";
+        } else {
+            section.classList.remove("is-collapsed");
+            section.classList.add("is-expanded");
+            if (textEl) textEl.textContent = "@HttpUtility.JavaScriptStringEncode(R("Common_Collapse", "Thu gọn"))";
+        }
+    });
+
+    window.addEventListener("resize", refreshButtonState);
+    refreshButtonState();
+})();
+    </script>
+}

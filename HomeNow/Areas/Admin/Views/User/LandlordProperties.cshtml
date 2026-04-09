@@ -1,0 +1,452 @@
+﻿@model Core.ViewModels.Admin.UserPropertyListVm
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Landlord Properties";
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p)) return "";
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+
+    public string FmtMoney(decimal price)
+    {
+        return string.Format("{0:N0}", price);
+    }
+
+    public string MapListing(string v)
+    {
+        v = (v ?? "").ToLower();
+        if (v == "rent") return "Cho thuê";
+        if (v == "sale") return "Bán";
+        return v;
+    }
+}
+<style>
+    .up-wrap {
+        color: #0f172a;
+    }
+
+    .up-top {
+        background: linear-gradient(135deg,#0f172a,#1e293b 55%,#2563eb);
+        color: #fff;
+        border-radius: 24px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 16px 40px rgba(15,23,42,.18);
+    }
+
+    .up-top__row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .up-title {
+        margin: 0 0 8px 0;
+        font-size: 30px;
+        font-weight: 900;
+    }
+
+    .up-sub {
+        color: rgba(255,255,255,.8);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .up-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    .up-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.1);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.14);
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .up-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .up-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-decoration: none !important;
+        border: 1px solid rgba(255,255,255,.18);
+        color: #fff !important;
+        background: rgba(255,255,255,.08);
+    }
+
+        .up-btn:hover {
+            background: rgba(255,255,255,.14);
+        }
+
+    .up-note {
+        background: #fff7ed;
+        color: #9a3412;
+        border: 1px solid #fed7aa;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 18px;
+        font-weight: 700;
+    }
+
+    .up-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(320px,1fr));
+        gap: 18px;
+    }
+
+    .pcard {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 12px 34px rgba(15,23,42,.06);
+        transition: .2s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .pcard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 40px rgba(15,23,42,.10);
+        }
+
+    .pcard__media {
+        height: 210px;
+        background: #e2e8f0;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .pcard__media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+    .pcard__empty {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg,#cbd5e1,#94a3b8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .pcard__overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(to top, rgba(15,23,42,.60), rgba(15,23,42,0) 55%);
+    }
+
+    .pcard__chips {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        z-index: 2;
+    }
+
+    .pcard__chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.95);
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid rgba(255,255,255,.9);
+    }
+
+    .pcard__chip--service-vr {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    .pcard__chip--service-mix {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .pcard__chip--service-img {
+        background: #ecfeff;
+        color: #0f766e;
+    }
+
+    .pcard__body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pcard__title {
+        font-size: 20px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.35;
+        margin: 0;
+    }
+
+    .pcard__location {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .pcard__price {
+        font-size: 28px;
+        font-weight: 900;
+        color: #111827;
+        line-height: 1;
+    }
+
+    .pcard__subprice {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .pcard__stats {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .pcard__stat {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 10px;
+        text-align: center;
+    }
+
+        .pcard__stat .k {
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .pcard__stat .v {
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+    .pcard__foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .pcard__meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .pcard__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        text-decoration: none !important;
+        font-weight: 800;
+        background: #2563eb;
+        color: #fff !important;
+        border: 1px solid #2563eb;
+        box-shadow: 0 10px 22px rgba(37,99,235,.18);
+    }
+
+        .pcard__btn:hover {
+            background: #1d4ed8;
+        }
+
+    @@media (max-width: 760px) {
+        .pcard__stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .up-title {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="up-wrap">
+    <div class="up-top">
+        <div class="up-top__row">
+            <div>
+                <h1 class="up-title">Danh sách nhà của user</h1>
+                <div class="up-sub">
+                    Xem toàn bộ bất động sản mà người dùng này đang sở hữu trong hệ thống admin.
+                </div>
+
+                <div class="up-badges">
+                    <span class="up-badge">Owner ID: #@Model.OwnerId</span>
+                    <span class="up-badge">Tên: @(string.IsNullOrWhiteSpace(Model.OwnerName) ? "(chưa có tên)" : Model.OwnerName)</span>
+                    <span class="up-badge">Role: @Model.OwnerRole</span>
+                    <span class="up-badge">Status: @Model.OwnerStatus</span>
+                    <span class="up-badge">PropertyQTY: @Model.PropertyQty</span>
+                </div>
+
+                <div class="up-badges">
+                    <span class="up-badge">Email: @(string.IsNullOrWhiteSpace(Model.OwnerEmail) ? "-" : Model.OwnerEmail)</span>
+                    <span class="up-badge">Phone: @(string.IsNullOrWhiteSpace(Model.OwnerPhone) ? "-" : Model.OwnerPhone)</span>
+                </div>
+            </div>
+
+            <div class="up-actions">
+                <a class="up-btn" href="@Url.Action("Index", "User", new { area = "Admin" })">← Quay lại Users</a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.IsLandlord)
+    {
+        <div class="up-note">
+            User này không có quyền <strong>Landlord</strong>, vì vậy phần danh sách nhà đã được khóa.
+        </div>
+    }
+    else if (Model.Items == null || Model.Items.Count == 0)
+    {
+        <div class="up-note">
+            Landlord này hiện chưa có nhà nào trong hệ thống.
+        </div>
+    }
+    else
+    {
+        <div class="up-grid">
+            @foreach (var item in Model.Items)
+            {
+                var serviceCls = "pcard__chip pcard__chip--service-img";
+                if (item.Service == "VR")
+                {
+                    serviceCls = "pcard__chip pcard__chip--service-vr";
+                }
+                else if (item.Service == "Ảnh thường + VR")
+                {
+                    serviceCls = "pcard__chip pcard__chip--service-mix";
+                }
+
+                <div class="pcard">
+                    <div class="pcard__media">
+                        @if (!string.IsNullOrWhiteSpace(item.CoverImageUrl))
+                        {
+                            <img src="@FixUrl(item.CoverImageUrl)" alt="@item.Title" />
+                        }
+                        else
+                        {
+                            <div class="pcard__empty">NO IMAGE</div>
+                        }
+
+                        <div class="pcard__overlay"></div>
+
+                        <div class="pcard__chips">
+                            <span class="@serviceCls">@item.Service</span>
+                            <span class="pcard__chip">@MapListing(item.ListingType)</span>
+                            <span class="pcard__chip">@item.PropertyType</span>
+                            <span class="pcard__chip">@item.Status</span>
+                            @if (item.IsFeatured)
+                            {
+                                <span class="pcard__chip">Featured</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="pcard__body">
+                        <h3 class="pcard__title">@item.Title</h3>
+
+                        <div class="pcard__location">
+                            @(string.IsNullOrWhiteSpace(item.WardName) ? "" : item.WardName + ", ")
+                            @(string.IsNullOrWhiteSpace(item.CityName) ? "" : item.CityName)<br />
+                            @item.AddressLine
+                        </div>
+
+                        <div>
+                            <div class="pcard__price">@FmtMoney(item.Price)</div>
+                            <div class="pcard__subprice">Diện tích: @item.AreaSqm m²</div>
+                        </div>
+
+                        <div class="pcard__stats">
+                            <div class="pcard__stat">
+                                <div class="k">View</div>
+                                <div class="v">@item.ViewCount</div>
+                            </div>
+                            <div class="pcard__stat">
+                                <div class="k">Leads</div>
+                                <div class="v">@item.LeadQty</div>
+                            </div>
+                            <div class="pcard__stat">
+                                <div class="k">Favorites</div>
+                                <div class="v">@item.FavoriteQty</div>
+                            </div>
+                            <div class="pcard__stat">
+                                <div class="k">VR</div>
+                                <div class="v">@(item.IsVrAvailable ? "Yes" : "No")</div>
+                            </div>
+                        </div>
+
+                        <div class="pcard__foot">
+                            <div class="pcard__meta">
+                                Mã nhà: #@item.PropertyId<br />
+                                Tạo lúc: @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                            <a class="pcard__btn"
+                               href="@Url.Action("PropertyDetail", "User", new { area = "Admin", id = item.PropertyId, ownerId = Model.OwnerId })">
+                                Xem detail
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

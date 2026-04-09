@@ -1,0 +1,279 @@
+﻿@model Core.ViewModels.Admin.LeadAdminDetailVm
+@using System.Linq
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Chi tiết yêu cầu đăng tin";
+    var statusList = ViewBag.StatusList as IEnumerable<SelectListItem>;
+    var landlordList = ViewBag.LandlordList as IEnumerable<SelectListItem>;
+}
+
+<h2>Chi tiết yêu cầu đăng tin #@Model.LeadId</h2>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">@TempData["ok"]</div>
+}
+@if (TempData["err"] != null)
+{
+    <div class="alert-error">@TempData["err"]</div>
+}
+
+<div class="lead-detail-grid">
+    <div class="lead-box">
+        <h3>Thông tin khách</h3>
+
+        <div class="info-row"><label>Loại lead</label><div>@Model.LeadType</div></div>
+        <div class="info-row"><label>Họ tên</label><div>@Model.GuestName</div></div>
+        <div class="info-row"><label>Điện thoại</label><div>@Model.GuestPhone</div></div>
+        <div class="info-row"><label>Địa chỉ</label><div>@Model.PropertyAddress</div></div>
+        <div class="info-row"><label>Ghi chú</label><div style="white-space:pre-line;">@Model.CustomerNotes</div></div>
+        <div class="info-row"><label>Ngày muốn liên hệ</label><div>@(Model.PreferredDate.HasValue ? Model.PreferredDate.Value.ToString("dd/MM/yyyy HH:mm") : "")</div></div>
+        <div class="info-row"><label>Ngày tạo</label><div>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div></div>
+    </div>
+
+    <div class="lead-box">
+        <h3>Xử lý lead</h3>
+
+        <div class="info-row">
+            <label>Trạng thái hiện tại</label>
+            <div>
+                <span class="status-pill status-@((Model.Status ?? "").ToLower())">@Model.Status</span>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("UpdateStatus", "Lead", new { area = "Admin" }, FormMethod.Post, new { style = "margin-top:14px;" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.LeadId" />
+
+            <div class="form-row">
+                <label>Đổi trạng thái</label>
+                <div>
+                    @Html.DropDownList("status", statusList, new { @class = "form-control" })
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <button type="submit" class="btn-primary">Cập nhật trạng thái</button>
+            </div>
+        }
+
+        <hr />
+
+        <div class="info-row"><label>Chủ nhà đang gắn</label><div>@(string.IsNullOrWhiteSpace(Model.UserDisplayName) ? "Chưa gắn" : Model.UserDisplayName)</div></div>
+        <div class="info-row"><label>Property đang gắn</label><div>@(string.IsNullOrWhiteSpace(Model.PropertyDisplayName) ? "Chưa tạo" : Model.PropertyDisplayName)</div></div>
+
+        @using (Html.BeginForm("AttachUser", "Lead", new { area = "Admin" }, FormMethod.Post, new { style = "margin-top:14px;" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.LeadId" />
+
+            <div class="form-row">
+                <label>Gắn chủ nhà</label>
+                <div>
+                    @Html.DropDownList("userId", landlordList, "-- Chọn chủ nhà --", new { @class = "form-control" })
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <button type="submit" class="btn-light">Gắn với chủ nhà</button>
+            </div>
+        }
+
+        <hr />
+
+        <div class="lead-actions">
+            <a class="btn-primary" href="@Url.Action("CreateUser", "Lead", new { area = "Admin", id = Model.LeadId })">
+                Tạo user từ lead
+            </a>
+
+            @if (Model.UserId.HasValue && Model.UserId.Value > 0)
+            {
+                <a class="btn-primary" href="@Url.Action("CreateProperty", "Lead", new { area = "Admin", id = Model.LeadId })">
+                    Tạo property
+                </a>
+
+                <a class="btn-light" href="@Url.Action("Edit", "User", new { area = "Admin", id = Model.UserId.Value })">
+                    Mở user đã tạo
+                </a>
+            }
+            else
+            {
+                <div class="lead-note">
+                    Cần gắn chủ nhà hoặc tạo user từ lead trước khi tạo property.
+                </div>
+            }
+
+            @if (Model.PropertyId.HasValue && Model.PropertyId.Value > 0)
+            {
+                <a class="btn-light" href="@Url.Action("Edit", "Property", new { area = "Admin", id = Model.PropertyId.Value })">
+                    Mở property đã tạo
+                </a>
+            }
+        </div>
+
+        <hr />
+
+        @using (Html.BeginForm("Delete", "Lead", new { area = "Admin" }, FormMethod.Post, new { onsubmit = "return confirm('Bạn có chắc muốn xóa lead này không?');" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.LeadId" />
+            <button type="submit" class="btn-danger">Xóa lead</button>
+        }
+    </div>
+</div>
+
+<style>
+    body {
+        color: black;
+    }
+
+    input[type="text"], input[type="number"], input[type="email"], input[type="url"], select, textarea {
+        color: black !important;
+    }
+    .lead-detail-grid {
+        display: grid;
+        grid-template-columns: 1.15fr .95fr;
+        gap: 18px;
+    }
+
+    .lead-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 6px 20px rgba(15,23,42,.05);
+    }
+
+        .lead-box h3 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+    .info-row, .form-row {
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        gap: 14px;
+        margin-bottom: 12px;
+        align-items: start;
+    }
+
+        .info-row label, .form-row label {
+            color: #475569;
+            font-weight: 700;
+        }
+
+    .form-control {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    .btn-primary, .btn-light, .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 700;
+        border: 0;
+        cursor: pointer;
+        margin-right: 8px;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .btn-light {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #e5e7eb;
+    }
+
+    .btn-danger {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .status-new {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .status-contacted {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-converted {
+        background: #ecfdf5;
+        color: #166534;
+    }
+
+    .status-closed {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .alert-success, .alert-error {
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #86efac;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .lead-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .lead-note {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 992px) {
+        .lead-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .info-row, .form-row {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+    }
+</style>

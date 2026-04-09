@@ -1,0 +1,902 @@
+﻿@model HomeNow.ViewModels.Admin.VrSceneUploadVm
+@using System.Globalization
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var isEdit = Model.Id.HasValue;
+
+    var panoType = ViewBag.PanoType as string;
+    var previewUrl = ViewBag.PreviewUrl as string;
+    var mrPath = ViewBag.MrPath as string;
+    var mrFallbackPath = ViewBag.MrFallbackPath as string;
+    var mrExtension = ViewBag.MrExtension as string;
+
+    var tileResolution = ViewBag.TileResolution;
+    var maxLevel = ViewBag.MaxLevel;
+    var cubeResolution = ViewBag.CubeResolution;
+
+    var currentMode = string.IsNullOrWhiteSpace(panoType) ? "equirectangular" : panoType;
+
+    var titleVi = !string.IsNullOrWhiteSpace(Request["TitleVi"])
+        ? Request["TitleVi"]
+        : (ViewBag.TitleVi ?? "").ToString();
+
+    var titleEn = !string.IsNullOrWhiteSpace(Request["TitleEn"])
+        ? Request["TitleEn"]
+        : (ViewBag.TitleEn ?? "").ToString();
+
+    var titleZh = !string.IsNullOrWhiteSpace(Request["TitleZh"])
+        ? Request["TitleZh"]
+        : (ViewBag.TitleZh ?? "").ToString();
+
+    var sceneKeyValue = !string.IsNullOrWhiteSpace(Request["SceneKey"])
+        ? Request["SceneKey"]
+        : (Model.SceneKey ?? "");
+
+    var titleValue = !string.IsNullOrWhiteSpace(Request["Title"])
+        ? Request["Title"]
+        : (Model.Title ?? "");
+
+    var hfovValue = !string.IsNullOrWhiteSpace(Request["Hfov"])
+        ? Request["Hfov"]
+        : Model.Hfov.ToString(CultureInfo.InvariantCulture);
+
+    var pitchValue = !string.IsNullOrWhiteSpace(Request["Pitch"])
+        ? Request["Pitch"]
+        : Model.Pitch.ToString(CultureInfo.InvariantCulture);
+
+    var yawValue = !string.IsNullOrWhiteSpace(Request["Yaw"])
+        ? Request["Yaw"]
+        : Model.Yaw.ToString(CultureInfo.InvariantCulture);
+
+    var hasSceneKeyError = ViewData.ModelState.ContainsKey("SceneKey") && ViewData.ModelState["SceneKey"].Errors.Count > 0;
+    var hasTitleError = ViewData.ModelState.ContainsKey("Title") && ViewData.ModelState["Title"].Errors.Count > 0;
+    var hasHfovError = ViewData.ModelState.ContainsKey("Hfov") && ViewData.ModelState["Hfov"].Errors.Count > 0;
+    var hasPitchError = ViewData.ModelState.ContainsKey("Pitch") && ViewData.ModelState["Pitch"].Errors.Count > 0;
+    var hasYawError = ViewData.ModelState.ContainsKey("Yaw") && ViewData.ModelState["Yaw"].Errors.Count > 0;
+    var hasPanoramaFileError = ViewData.ModelState.ContainsKey("PanoramaFile") && ViewData.ModelState["PanoramaFile"].Errors.Count > 0;
+}
+
+@functions{
+    public string FixUrl(string p)
+    {
+        p = (p ?? "").Trim();
+
+        if (string.IsNullOrEmpty(p))
+            return "";
+
+        if (p.StartsWith("http://", System.StringComparison.OrdinalIgnoreCase) ||
+            p.StartsWith("https://", System.StringComparison.OrdinalIgnoreCase))
+            return p;
+
+        if (p.StartsWith("~/"))
+            return Url.Content(p);
+
+        if (p.StartsWith("/"))
+            return Url.Content("~" + p);
+
+        return Url.Content("~/" + p);
+    }
+}
+
+<h2>@(isEdit ? "Edit VR Scene" : "Create VR Scene")</h2>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert-success">
+        @TempData["ok"]
+    </div>
+}
+
+@if (TempData["err"] != null)
+{
+    <div class="alert-error">
+        @TempData["err"]
+    </div>
+}
+
+@Html.ValidationSummary(false, "", new { @class = "alert-error" })
+
+<div class="page-hint">
+    Màn hình này dùng để cài đặt thông tin scene, ảnh panorama và góc nhìn camera mặc định khi người dùng mở scene này trong VR.
+</div>
+
+@using (Html.BeginForm(isEdit ? "Edit" : "Create",
+                       "VrScene",
+                       new { area = "Admin" },
+                       FormMethod.Post,
+                       new { enctype = "multipart/form-data", @class = "admin-form" }))
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.PropertyId)
+    @Html.HiddenFor(m => m.PanoramaUrl)
+
+    <div class="scene-status-card">
+        <div class="status-row">
+            <div class="status-label">Current Mode</div>
+            <div class="status-value">
+                @if ((currentMode ?? "").ToLower() == "multires")
+                {
+                    <span class="status-badge status-badge--multires">multires</span>
+                }
+                else
+                {
+                    <span class="status-badge status-badge--eq">equirectangular</span>
+                }
+            </div>
+        </div>
+
+        <div class="status-desc">
+            Chế độ hiện tại của scene. Nếu là <strong>multires</strong> thì scene đang dùng bộ tile để xem VR mượt hơn; nếu là <strong>equirectangular</strong> thì đang dùng trực tiếp ảnh panorama gốc.
+        </div>
+
+        @if ((currentMode ?? "").ToLower() == "multires")
+        {
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-item-label">Tile Resolution</span>
+                    <strong>@tileResolution</strong>
+                    <div class="status-item-desc">Kích thước mỗi tile ảnh.</div>
+                </div>
+                <div class="status-item">
+                    <span class="status-item-label">Max Level</span>
+                    <strong>@maxLevel</strong>
+                    <div class="status-item-desc">Số mức zoom tối đa của multires.</div>
+                </div>
+                <div class="status-item">
+                    <span class="status-item-label">Cube Resolution</span>
+                    <strong>@cubeResolution</strong>
+                    <div class="status-item-desc">Độ phân giải khối cube gốc.</div>
+                </div>
+                <div class="status-item status-item-wide">
+                    <span class="status-item-label">Mr Path</span>
+                    <strong>@mrPath</strong>
+                    <div class="status-item-desc">Đường dẫn tile chính.</div>
+                </div>
+                <div class="status-item status-item-wide">
+                    <span class="status-item-label">Fallback Path</span>
+                    <strong>@mrFallbackPath</strong>
+                    <div class="status-item-desc">Đường dẫn ảnh fallback khi tile chưa tải xong.</div>
+                </div>
+                <div class="status-item">
+                    <span class="status-item-label">Extension</span>
+                    <strong>@mrExtension</strong>
+                    <div class="status-item-desc">Định dạng file ảnh tile.</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="form-row">
+        <label>Scene Key</label>
+        <div>
+            <input type="text"
+                   id="sceneKeyInput"
+                   name="SceneKey"
+                   value="@sceneKeyValue"
+                   class="form-control @(hasSceneKeyError ? "input-error" : "")" />
+            <div class="field-desc">
+                Mã định danh của scene. Khi tạo mới và chọn file panorama, hệ thống sẽ tự sinh mặc định theo quy tắc:
+                <strong>tên file + MMddHHmmss</strong>.
+            </div>
+            @Html.ValidationMessage("SceneKey", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Scene Title</label>
+        <div>
+            <input type="text"
+                   id="titleInput"
+                   name="Title"
+                   value="@titleValue"
+                   class="form-control-wide @(hasTitleError ? "input-error" : "")" />
+            <div class="field-desc">
+                Tiêu đề chính của scene. Khi tạo mới và chọn file panorama, hệ thống sẽ tự lấy mặc định theo
+                <strong>tên file</strong>.
+            </div>
+            @Html.ValidationMessage("Title", "", new { @class = "field-validation" })
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Title (Tiếng Việt)</label>
+        <div>
+            <input type="text"
+                   name="TitleVi"
+                   value="@titleVi"
+                   class="form-control-wide" />
+            <div class="field-desc">
+                Tiêu đề hiển thị khi người dùng đang dùng ngôn ngữ tiếng Việt.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Title (English)</label>
+        <div>
+            <input type="text"
+                   name="TitleEn"
+                   value="@titleEn"
+                   class="form-control-wide" />
+            <div class="field-desc">
+                Tiêu đề hiển thị khi người dùng đang dùng ngôn ngữ tiếng Anh.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Title (中文)</label>
+        <div>
+            <input type="text"
+                   name="TitleZh"
+                   value="@titleZh"
+                   class="form-control-wide" />
+            <div class="field-desc">
+                Tiêu đề hiển thị khi người dùng đang dùng ngôn ngữ tiếng Trung.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Default Scene</label>
+        <div>
+            @Html.CheckBoxFor(m => m.IsDefault)
+            <div class="field-desc">
+                Nếu chọn, scene này sẽ là màn đầu tiên hiển thị khi người dùng mở VR của căn nhà.
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <h3>Camera Settings</h3>
+    <div class="section-desc">
+        Các giá trị bên dưới là góc nhìn camera mặc định khi vào scene này.
+    </div>
+
+    <div class="form-row">
+        <label>HFOV</label>
+        <div>
+            <input type="text"
+                   name="Hfov"
+                   value="@hfovValue"
+                   class="form-control @(hasHfovError ? "input-error" : "")" />
+            @Html.ValidationMessage("Hfov", "", new { @class = "field-validation" })
+            <div class="field-desc">
+                Độ mở góc nhìn ngang của camera. Giá trị <strong>nhỏ hơn</strong> sẽ nhìn <strong>gần hơn</strong>, giá trị <strong>lớn hơn</strong> sẽ nhìn <strong>xa hơn</strong>.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Pitch</label>
+        <div>
+            <input type="text"
+                   name="Pitch"
+                   value="@pitchValue"
+                   class="form-control @(hasPitchError ? "input-error" : "")" />
+            @Html.ValidationMessage("Pitch", "", new { @class = "field-validation" })
+            <div class="field-desc">
+                Góc nhìn dọc của camera. Giá trị âm = cúi xuống, giá trị dương = ngẩng lên.
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label>Yaw</label>
+        <div>
+            <input type="text"
+                   name="Yaw"
+                   value="@yawValue"
+                   class="form-control @(hasYawError ? "input-error" : "")" />
+            @Html.ValidationMessage("Yaw", "", new { @class = "field-validation" })
+            <div class="field-desc">
+                Hướng nhìn ngang của camera. Dùng để chỉnh camera quay sang trái hoặc phải khi mở scene.
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <h3>Panorama Image</h3>
+    <div class="section-desc">
+        Tải lên hoặc thay thế ảnh panorama gốc của scene này.
+    </div>
+
+    <div class="form-row">
+        <label>Upload Panorama</label>
+        <div>
+            <input type="file"
+                   name="PanoramaFile"
+                   id="panoFile"
+                   class="@(hasPanoramaFileError ? "input-error" : "")" />
+            @Html.ValidationMessage("PanoramaFile", "", new { @class = "field-validation" })
+            <div class="field-desc">
+                Chọn ảnh panorama 360 để làm nguồn cho scene. Nếu bạn chọn file mới, ảnh preview bên dưới sẽ đổi theo.
+            </div>
+        </div>
+    </div>
+
+    if (!string.IsNullOrWhiteSpace(Model.PanoramaUrl))
+    {
+        <div class="form-row">
+            <label>Current Image</label>
+            <div>
+                <img src="@FixUrl(Model.PanoramaUrl)"
+                     id="previewImg"
+                     style="max-width:400px" />
+                <div class="field-desc">
+                    Đây là ảnh panorama hiện tại đang được gắn với scene.
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <img id="previewImg"
+             style="max-width:400px;display:none" />
+    }
+
+    if (!string.IsNullOrWhiteSpace(previewUrl) && (currentMode ?? "").ToLower() == "multires")
+    {
+        <div class="form-row">
+            <label>Preview Source</label>
+            <div>
+                <div class="readonly-block">
+                    @previewUrl
+                </div>
+                <div class="field-desc">
+                    Đây là đường dẫn ảnh preview đang dùng cho multires.
+                </div>
+            </div>
+        </div>
+    }
+
+    <hr />
+
+    <div class="form-actions">
+        <button type="submit" class="btn-save">
+            Save Scene
+        </button>
+
+        <a href="@Url.Action("Index", "VrScene", new { area = "Admin", propertyId = Model.PropertyId })"
+           class="btn-back">
+            Back
+        </a>
+
+        @if (isEdit)
+        {
+            <a href="@Url.Action("Run", "VrAutoPipeline", new { area = "Admin", propertyId = Model.PropertyId })"
+               class="btn-multires">
+                Generate Multires
+            </a>
+        }
+    </div>
+}
+
+<style>
+    :root {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --divider: #e5e7eb;
+        --ring: rgba(37,99,235,.25);
+        --primary: #2563eb;
+        --primary-700: #1d4ed8;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --radius: 12px;
+        --shadow-1: 0 2px 8px rgba(15, 23, 42, 0.06);
+        --shadow-2: 0 8px 24px rgba(15, 23, 42, 0.10);
+    }
+
+    .page-hint {
+        max-width: 880px;
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #334155;
+        line-height: 1.55;
+        box-shadow: var(--shadow-1);
+    }
+
+    .admin-form {
+        max-width: 880px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: var(--shadow-1);
+    }
+
+        .admin-content > h2,
+        .admin-form > h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .admin-form h3 {
+            margin: 18px 0 12px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+    .section-desc {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+        margin: -2px 0 12px;
+    }
+
+    hr {
+        height: 0;
+        border: none;
+        border-top: 1px solid var(--divider);
+        margin: 18px 0;
+    }
+
+    .scene-status-card {
+        margin-bottom: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #f8fafc;
+        box-shadow: var(--shadow-1);
+    }
+
+    .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .status-label {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+
+    .status-value {
+        display: flex;
+        align-items: center;
+    }
+
+    .status-desc {
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.55;
+        margin-bottom: 14px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        border: 1px solid var(--border);
+    }
+
+        .status-badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+    .status-badge--multires {
+        background: rgba(37,99,235,.08);
+        border-color: rgba(37,99,235,.20);
+        color: #1d4ed8;
+    }
+
+    .status-badge--eq {
+        background: rgba(107,114,128,.08);
+        border-color: rgba(107,114,128,.18);
+        color: #4b5563;
+    }
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .status-item {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .status-item-wide {
+        grid-column: span 2;
+    }
+
+    .status-item-label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .status-item-desc {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.45;
+        margin-top: 6px;
+    }
+
+    .readonly-block {
+        width: 100%;
+        max-width: 620px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #f8fafc;
+        color: var(--text);
+        word-break: break-all;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 10px 16px;
+        align-items: start;
+        margin-bottom: 14px;
+    }
+
+        .form-row > label {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+    .field-desc {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 6px;
+        max-width: 640px;
+    }
+
+    .form-control,
+    .form-control-wide,
+    .admin-form input[type="text"],
+    .admin-form input[type="number"],
+    .admin-form input[type="email"],
+    .admin-form input[type="url"],
+    .admin-form select,
+    .admin-form textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.02);
+        transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+        font: inherit;
+    }
+
+    .form-control {
+        max-width: 380px;
+    }
+
+    .form-control-wide {
+        max-width: 620px;
+    }
+
+    .admin-form textarea {
+        resize: vertical;
+    }
+
+        .admin-form .form-control:focus,
+        .admin-form .form-control-wide:focus,
+        .admin-form input:focus,
+        .admin-form select:focus,
+        .admin-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--ring);
+        }
+
+    .admin-form input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        vertical-align: middle;
+        accent-color: var(--primary);
+    }
+
+    input[type="file"] {
+        display: inline-block;
+        max-width: 380px;
+        color: var(--muted);
+    }
+
+        input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            border: 1px solid var(--border);
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background .16s ease, transform .06s ease;
+            font-weight: 600;
+        }
+
+            input[type="file"]::file-selector-button:hover {
+                background: #e5e7eb;
+                transform: translateY(-1px);
+            }
+
+    .input-error {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,.15) !important;
+    }
+
+    #previewImg {
+        display: block;
+        margin-top: 8px;
+        max-width: 520px !important;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+    }
+
+    .btn-save {
+        background: var(--primary);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--primary-700);
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(37,99,235,.18);
+        cursor: pointer;
+        transition: transform .06s ease, filter .16s ease, box-shadow .16s ease;
+        text-decoration: none;
+    }
+
+        .btn-save:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(37,99,235,.22);
+        }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        background: #f3f4f6;
+        color: #374151;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        font-weight: 600;
+        transition: background .16s ease, transform .06s ease;
+    }
+
+        .btn-back:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+    .btn-multires {
+        display: inline-flex;
+        align-items: center;
+        background: #111827;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid #111827;
+        text-decoration: none;
+        font-weight: 700;
+        transition: background .16s ease, transform .06s ease;
+    }
+
+        .btn-multires:hover {
+            background: #0b1220;
+            transform: translateY(-1px);
+        }
+
+    .alert-success {
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #065f46;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .field-validation {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+        line-height: 1.45;
+    }
+
+    @@media (max-width: 768px) {
+        .status-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .status-item-wide {
+            grid-column: span 1;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .admin-form {
+            padding: 14px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+            .form-row > label {
+                margin-top: 0;
+            }
+
+        .form-control,
+        .form-control-wide,
+        #panoFile {
+            max-width: 100%;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        var fileInput = document.getElementById("panoFile");
+        var previewImg = document.getElementById("previewImg");
+        var sceneKeyInput = document.getElementById("sceneKeyInput");
+        var titleInput = document.getElementById("titleInput");
+        var isEdit = @(isEdit ? "true" : "false");
+
+        if (!fileInput) return;
+
+        var lastAutoSceneKey = "";
+        var lastAutoTitle = "";
+
+        function pad2(n) {
+            return n < 10 ? "0" + n : "" + n;
+        }
+
+        function buildTimestamp(d) {
+            return pad2(d.getMonth() + 1)
+                + pad2(d.getDate())
+                + pad2(d.getHours())
+                + pad2(d.getMinutes())
+                + pad2(d.getSeconds());
+        }
+
+        function getBaseName(fileName) {
+            if (!fileName) return "";
+
+            var justName = fileName.split("\\").pop().split("/").pop();
+            var lastDot = justName.lastIndexOf(".");
+
+            if (lastDot > 0) {
+                justName = justName.substring(0, lastDot);
+            }
+
+            return (justName || "").trim();
+        }
+
+        function removeDiacritics(str) {
+            if (!str) return "";
+
+            try {
+                str = str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            } catch (e) { }
+
+            return str.replace(/đ/g, "d").replace(/Đ/g, "D");
+        }
+
+        function slugify(str) {
+            str = removeDiacritics(str).toLowerCase();
+            str = str.replace(/[^a-z0-9]+/g, "-");
+            str = str.replace(/^-+|-+$/g, "");
+
+            return str || "scene";
+        }
+
+        function shouldReplace(currentValue, lastAutoValue) {
+            currentValue = (currentValue || "").trim();
+            return currentValue === "" || currentValue === lastAutoValue;
+        }
+
+        fileInput.addEventListener("change", function () {
+            var file = this.files && this.files[0] ? this.files[0] : null;
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                if (!previewImg) return;
+                previewImg.src = e.target.result;
+                previewImg.style.display = "block";
+            };
+            reader.readAsDataURL(file);
+
+            // Chỉ auto-fill khi tạo mới
+            if (isEdit) return;
+
+            var baseName = getBaseName(file.name);
+            if (!baseName) return;
+
+            var autoTitle = baseName;
+            var autoSceneKey = slugify(baseName) + "-" + buildTimestamp(new Date());
+
+            if (titleInput && shouldReplace(titleInput.value, lastAutoTitle)) {
+                titleInput.value = autoTitle;
+                lastAutoTitle = autoTitle;
+            }
+
+            if (sceneKeyInput && shouldReplace(sceneKeyInput.value, lastAutoSceneKey)) {
+                sceneKeyInput.value = autoSceneKey;
+                lastAutoSceneKey = autoSceneKey;
+            }
+        });
+    })();
+</script>
+
+<script>
+    (function () {
+        var firstError = document.querySelector('.input-error');
+        if (!firstError) return;
+
+        if (typeof firstError.scrollIntoView === "function") {
+            firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        if (typeof firstError.focus === "function") {
+            firstError.focus();
+        }
+    })();
+</script>

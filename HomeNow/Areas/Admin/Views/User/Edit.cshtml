@@ -1,0 +1,407 @@
+﻿@model Core.ViewModels.Admin.UserEditVm
+@using System.Web.Mvc
+@using System.Collections.Generic
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var isEdit = Model != null && Model.Id.HasValue;
+    ViewBag.Title = isEdit ? "Edit User" : "Create User";
+
+    var currentStatus = !string.IsNullOrWhiteSpace(Model != null ? Model.Status : null)
+        ? Model.Status.Trim().ToLower()
+        : "active";
+
+    var currentRole = !string.IsNullOrWhiteSpace(Model != null ? Model.Role : null)
+        ? Model.Role.Trim().ToLower()
+        : "landlord";
+
+    var currentEmailVerified = Model != null && Model.EmailVerified;
+
+    long? sourceLeadId = null;
+    if (ViewBag.SourceLeadId != null)
+    {
+        long tmp;
+        if (long.TryParse(ViewBag.SourceLeadId.ToString(), out tmp) && tmp > 0)
+        {
+            sourceLeadId = tmp;
+        }
+    }
+
+    var sourceLeadGuestName = ViewBag.SourceLeadGuestName == null ? "" : ViewBag.SourceLeadGuestName.ToString();
+    var sourceLeadGuestPhone = ViewBag.SourceLeadGuestPhone == null ? "" : ViewBag.SourceLeadGuestPhone.ToString();
+    var sourceLeadAddress = ViewBag.SourceLeadAddress == null ? "" : ViewBag.SourceLeadAddress.ToString();
+}
+
+<style>
+    input[type="text"], input[type="number"],
+    input[type="email"], input[type="url"],
+    select, textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(255,255,255,.04);
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    }
+
+    .ue-wrap {
+        color: #0f172a;
+        max-width: 1100px;
+    }
+
+    .ue-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .ue-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .ue-sub {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .ue-source {
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+    }
+
+    .ue-source__title {
+        font-weight: 800;
+        color: #1d4ed8;
+        margin-bottom: 8px;
+    }
+
+    .ue-source__text {
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .ue-shell {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(15,23,42,.05);
+    }
+
+    .ue-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 18px;
+    }
+
+    .ue-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 16px;
+        background: #fff;
+    }
+
+    .ue-card__title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 14px;
+    }
+
+    .ue-formgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .ue-formrow {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .ue-formrow.full {
+            grid-column: 1 / -1;
+        }
+
+    .ue-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .ue-input, .ue-select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+    }
+
+        .ue-input:focus, .ue-select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+        }
+
+    .ue-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+
+        .ue-check input {
+            width: 18px;
+            height: 18px;
+        }
+
+    .ue-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .ue-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        text-decoration: none !important;
+        font-weight: 800;
+    }
+
+    .ue-btn--primary {
+        background: #2563eb;
+        color: #fff !important;
+        border-color: #2563eb;
+    }
+
+        .ue-btn--primary:hover {
+            background: #1d4ed8;
+        }
+
+    .ue-btn--ghost {
+        background: #fff;
+        color: #0f172a !important;
+    }
+
+        .ue-btn--ghost:hover {
+            background: #f8fafc;
+        }
+
+    .ue-note {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .ue-meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .ue-meta__item {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+
+    .ue-meta__label {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .ue-meta__value {
+        color: #0f172a;
+        font-weight: 700;
+        word-break: break-word;
+    }
+
+    .field-validation-error, .validation-summary-errors {
+        color: #dc2626;
+    }
+
+    .input-validation-error {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 4px rgba(220,38,38,.08);
+    }
+
+    .validation-summary-errors ul {
+        margin: 0 0 16px 18px;
+        padding: 0;
+    }
+
+    @@media (max-width: 900px) {
+        .ue-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ue-formgrid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="ue-wrap">
+    <div class="ue-head">
+        <div>
+            <h1 class="ue-title">@(isEdit ? "Cập nhật user" : "Tạo user mới")</h1>
+            <div class="ue-sub">Quản lý bảng <strong>public.users</strong> trong khu vực Admin.</div>
+        </div>
+        <a class="ue-btn ue-btn--ghost" href="@Url.Action("Index", "User", new { area = "Admin" })">← Quay lại danh sách</a>
+    </div>
+
+    @if (sourceLeadId.HasValue)
+    {
+        <div class="ue-source">
+            <div class="ue-source__title">Đang tạo user từ yêu cầu đăng tin #@sourceLeadId.Value</div>
+            <div class="ue-source__text">
+                <div><strong>Khách hàng:</strong> @sourceLeadGuestName</div>
+                <div><strong>Điện thoại:</strong> @sourceLeadGuestPhone</div>
+                <div><strong>Địa chỉ:</strong> @sourceLeadAddress</div>
+            </div>
+        </div>
+    }
+
+    <div class="ue-shell">
+        @Html.ValidationSummary(false, "Vui lòng kiểm tra lại thông tin.")
+
+        @using (Html.BeginForm(isEdit ? "Edit" : "Create", "User", new { area = "Admin" }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+
+            if (sourceLeadId.HasValue)
+            {
+                <input type="hidden" name="sourceLeadId" value="@sourceLeadId.Value" />
+            }
+
+            <div class="ue-grid">
+                <div class="ue-card">
+                    <div class="ue-card__title">Thông tin chính</div>
+
+                    <div class="ue-formgrid">
+                        <div class="ue-formrow full">
+                            <label class="ue-label">Tên hiển thị *</label>
+                            @Html.TextBoxFor(m => m.DisplayName, new { @class = "ue-input", placeholder = "Ví dụ: Nguyễn Văn A" })
+                            @Html.ValidationMessageFor(m => m.DisplayName)
+                        </div>
+
+                        <div class="ue-formrow">
+                            <label class="ue-label">Email</label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "ue-input", placeholder = "example@email.com", type = "email" })
+                            @Html.ValidationMessageFor(m => m.Email)
+                        </div>
+
+                        <div class="ue-formrow">
+                            <label class="ue-label">Số điện thoại</label>
+                            @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "ue-input", placeholder = "098xxxxxxx" })
+                            @Html.ValidationMessageFor(m => m.PhoneNumber)
+                        </div>
+
+                        <div class="ue-formrow">
+                            <label class="ue-label">Trạng thái *</label>
+                            @Html.DropDownListFor(m => m.Status,
+                            new List<SelectListItem>
+                            {
+                                new SelectListItem { Text = "active", Value = "active", Selected = currentStatus == "active" },
+                                new SelectListItem { Text = "pending", Value = "pending", Selected = currentStatus == "pending" },
+                                new SelectListItem { Text = "blocked", Value = "blocked", Selected = currentStatus == "blocked" }
+                            },
+                            "-- Chọn trạng thái --",
+                            new { @class = "ue-select" })
+                            @Html.ValidationMessageFor(m => m.Status)
+                        </div>
+
+                        <div class="ue-formrow">
+                            <label class="ue-label">Vai trò *</label>
+                            @Html.DropDownListFor(m => m.Role,
+                            new List<SelectListItem>
+                            {
+                                new SelectListItem { Text = "landlord", Value = "landlord", Selected = currentRole == "landlord" },
+                                new SelectListItem { Text = "user", Value = "user", Selected = currentRole == "user" },
+                                new SelectListItem { Text = "admin", Value = "admin", Selected = currentRole == "admin" }
+                            },
+                            "-- Chọn vai trò --",
+                            new { @class = "ue-select" })
+                            @Html.ValidationMessageFor(m => m.Role)
+                        </div>
+
+                        <div class="ue-formrow full">
+                            <label class="ue-label">Xác thực email</label>
+                            <label class="ue-check">
+                                @if (currentEmailVerified)
+                                {
+                                    @Html.CheckBoxFor(m => m.EmailVerified, new { @checked = "checked" })
+                                }
+                                else
+                                {
+                                    @Html.CheckBoxFor(m => m.EmailVerified)
+                                }
+                                <span>Đánh dấu user này đã xác thực email</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="ue-actions">
+                        <button type="submit" class="ue-btn ue-btn--primary">@(isEdit ? "Lưu thay đổi" : "Tạo user")</button>
+                        <a class="ue-btn ue-btn--ghost" href="@Url.Action("Index", "User", new { area = "Admin" })">Hủy</a>
+                    </div>
+                </div>
+
+                <div class="ue-card">
+                    <div class="ue-card__title">Thông tin hệ thống</div>
+
+                    <div class="ue-meta">
+                        <div class="ue-meta__item">
+                            <div class="ue-meta__label">ID</div>
+                            <div class="ue-meta__value">@(Model.Id.HasValue ? Model.Id.Value.ToString() : "(sẽ tự sinh sau khi lưu)")</div>
+                        </div>
+                        <div class="ue-meta__item">
+                            <div class="ue-meta__label">Có mật khẩu</div>
+                            <div class="ue-meta__value">@(Model.HasPassword ? "Có" : "Chưa có / đăng nhập kiểu khác")</div>
+                        </div>
+                        <div class="ue-meta__item">
+                            <div class="ue-meta__label">Ngày tạo</div>
+                            <div class="ue-meta__value">@(Model.CreatedAt.HasValue ? Model.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")</div>
+                        </div>
+                        <div class="ue-meta__item">
+                            <div class="ue-meta__label">Email verified at</div>
+                            <div class="ue-meta__value">@(Model.EmailVerifiedAt.HasValue ? Model.EmailVerifiedAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")</div>
+                        </div>
+                    </div>
+
+                    <div style="height:14px"></div>
+                    <div class="ue-note">
+                        Ghi chú:<br />
+                        - Form này không sửa <strong>password_hash</strong> để tránh ảnh hưởng logic đăng nhập hiện tại.<br />
+                        - Cần nhập ít nhất <strong>Email</strong> hoặc <strong>Số điện thoại</strong>.<br />
+                        - Nếu hệ thống của bạn có thêm role/status khác, chỉ cần bổ sung option trong dropdown và phần normalize ở controller.
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
